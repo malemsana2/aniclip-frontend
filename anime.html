@@ -676,38 +676,7 @@
             return await res.json();
         }
 
-        function getStaticJsonUrlChain(path) {
-            const jsDelivrUrl = `https://cdn.jsdelivr.net/gh/adsjust460/aniclips-jsons@main/${path}`;
-            const gitHubRawUrl = `https://raw.githubusercontent.com/adsjust460/aniclips-jsons/main/${path}`;
-
-            const chain = [];
-            const jsonJsdelivr = true;
-            if (jsonJsdelivr === true) {
-                chain.push(jsDelivrUrl,);
-            } else {
-                chain.push(gitHubRawUrl);
-            }
-            return chain;
-        }
-
         async function fetchAnimeMetadata(slug) {
-            const urlChain = getStaticJsonUrlChain(`${slug}/meta.json`);
-
-            for (const url of urlChain) {
-                try {
-                    const res = await fetch(url);
-                    if (res.ok) {
-                        const data = await res.json();
-                        console.log("⚡ [StaticJSON] Loaded metadata:", url);
-                        const { episodes, ...animeMeta } = data;
-                        return { anime: animeMeta, episodes: episodes || [] };
-                    }
-                } catch (e) {
-                    console.warn(`[StaticJSON] Fetch failed for ${url}:`, e.message);
-                }
-            }
-
-            console.log("⚠️ [API Fallback] Fetching metadata from backend API for:", slug);
             const [anime, episodes] = await Promise.all([
                 safeFetch(`/animes/${slug}`),
                 safeFetch(`/animes/${slug}/episodes`)
@@ -716,23 +685,6 @@
         }
 
         async function fetchEpisodeClips(slug, epNum, signal) {
-            const urlChain = getStaticJsonUrlChain(`${slug}/ep${epNum}.json`);
-
-            for (const url of urlChain) {
-                try {
-                    const res = await fetch(url, { signal });
-                    if (res.ok) {
-                        const data = await res.json();
-                        console.log(`⚡ [StaticJSON] Loaded Ep ${epNum} clips:`, url);
-                        return data;
-                    }
-                } catch (e) {
-                    if (e.name === 'AbortError') throw e;
-                    console.warn(`[StaticJSON] Ep ${epNum} fetch failed for ${url}:`, e.message);
-                }
-            }
-
-            console.log(`⚠️ [API Fallback] Fetching Ep ${epNum} clips from backend API`);
             return await safeFetch(`/animes/${slug}/episodes/${epNum}/clips`, { signal });
         }
 
