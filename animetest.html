@@ -16,6 +16,8 @@
     <script src="https://cdn.jsdelivr.net/npm/mp4-muxer/build/mp4-muxer.js"></script>
     <!-- Client-side ZIP packer (STORE mode for MP4s) -->
     <script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>
+    <!-- Client-side ZIP packer (STORE mode for MP4s) -->
+    <script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>
 
     <!-- Adsterra in page push in (Social bar) - async so it never blocks first paint -->
     <script async src="https://pl30794986.profitableratecpmnetwork.com/e7/d6/57/e7d65715dc9c4d8e9f6b6776a81f6e99.js"></script>
@@ -141,6 +143,7 @@
             -webkit-touch-callout: none;
             -webkit-user-select: none;
             user-select: none;
+            isolation: isolate;
         }
 
         .clip-card img,
@@ -199,13 +202,18 @@
         }
 
         /* Bulk Selection Mode */
-        .clip-card.bulk-selected {
-            outline: 2px solid #3b82f6;
-            outline-offset: -2px;
+        .clip-card.bulk-selected::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border: 2px solid #3b82f6;
+            border-radius: inherit;
+            pointer-events: none;
+            z-index: 30;
         }
 
-        .clip-card.bulk-selected .clip-thumb {
-            opacity: 0.55;
+        .clip-card.bulk-selected:not(:hover) .clip-thumb {
+            opacity: 1;
         }
 
         #bulk-modal {
@@ -460,41 +468,41 @@
 
     <!-- Bulk Selection Floating Bottom Action Bar -->
     <div id="bulk-action-bar"
-        class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-2xl bg-slate-900/95 border border-blue-500/40 rounded-2xl px-4 py-3 shadow-[0_10px_40px_rgba(0,0,0,0.7)] backdrop-blur-xl flex flex-wrap items-center justify-between gap-3 translate-y-24 opacity-0 invisible transition-all duration-200">
-        <div class="flex items-center gap-2.5">
-            <span class="w-8 h-8 rounded-xl bg-blue-600/20 border border-blue-500/30 text-blue-400 flex items-center justify-center shrink-0">
-                <span class="material-symbols-rounded text-lg">checklist</span>
+        class="fixed bottom-3 inset-x-3 mx-auto z-40 max-w-2xl bg-slate-900/95 border border-blue-500/40 rounded-2xl px-3 py-2.5 sm:px-4 sm:py-3 shadow-[0_10px_40px_rgba(0,0,0,0.7)] backdrop-blur-xl flex flex-wrap items-center justify-between gap-2 translate-y-24 opacity-0 invisible transition-all duration-200">
+        <div class="flex items-center gap-2 min-w-0">
+            <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-blue-600/20 border border-blue-500/30 text-blue-400 flex items-center justify-center shrink-0">
+                <span class="material-symbols-rounded text-base sm:text-lg">checklist</span>
             </span>
-            <div>
-                <div class="text-xs font-bold text-white"><span id="bulk-selected-count">0</span> clips selected</div>
-                <div class="text-[10px] text-slate-400">Tap clips on the grid to toggle</div>
+            <div class="min-w-0">
+                <div class="text-xs font-bold text-white whitespace-nowrap"><span id="bulk-selected-count">0</span> selected</div>
+                <div class="hidden sm:block text-[10px] text-slate-400">Tap clips on the grid to toggle</div>
             </div>
         </div>
-        <div class="flex items-center gap-1.5 sm:gap-2 ml-auto">
+        <div class="flex items-center gap-1.5 sm:gap-2 ml-auto shrink-0">
             <button type="button" onclick="selectAllCurrentEpisode()"
-                class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-semibold text-slate-200 transition-colors">
+                class="px-2 sm:px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-semibold text-slate-200 transition-colors whitespace-nowrap">
                 Select All
             </button>
             <button type="button" onclick="clearBulkSelection()"
-                class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-semibold text-slate-400 hover:text-white transition-colors">
+                class="px-2 sm:px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-semibold text-slate-400 hover:text-white transition-colors whitespace-nowrap">
                 Clear
             </button>
             <button type="button" onclick="toggleBulkMode(false)"
-                class="px-2.5 py-1.5 rounded-lg bg-slate-800/70 hover:bg-slate-700 text-[11px] font-semibold text-slate-400 hover:text-white transition-colors">
+                class="px-2 sm:px-2.5 py-1.5 rounded-lg bg-slate-800/70 hover:bg-slate-700 text-[11px] font-semibold text-slate-400 hover:text-white transition-colors whitespace-nowrap">
                 Cancel
             </button>
             <button id="bulk-open-config-btn" type="button" onclick="openBulkConfigModal()" disabled
-                class="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 disabled:bg-slate-800 disabled:text-slate-500 disabled:pointer-events-none text-white text-xs font-bold shadow-lg shadow-blue-600/20 flex items-center gap-1.5 transition-all">
+                class="px-3 sm:px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 disabled:bg-slate-800 disabled:text-slate-500 disabled:pointer-events-none text-white text-xs font-bold shadow-lg shadow-blue-600/20 flex items-center gap-1 transition-all whitespace-nowrap">
                 <span class="material-symbols-rounded text-base">folder_zip</span>
                 <span>Download</span>
             </button>
         </div>
     </div>
 
-    <!-- Bulk Download Modal (Phase 1: Config | Phase 2: Non-Skippable VAST Video Ad | Phase 3: ZIP Progress) -->
+    <!-- Bulk Download Modal (Config | Combined Large Non-Skippable VAST Video Ad + ZIP Progress) -->
     <div id="bulk-modal"
-        class="fixed inset-0 z-[65] p-4 flex items-center justify-center bg-slate-950/85 backdrop-blur-md">
-        <div class="relative w-full max-w-lg bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden"
+        class="fixed inset-0 z-[65] p-3 sm:p-6 flex items-center justify-center bg-slate-950/90 backdrop-blur-md">
+        <div id="bulk-modal-dialog" class="relative w-full max-w-lg max-h-[94vh] overflow-y-auto custom-scrollbar bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl transition-all duration-200"
             onclick="event.stopPropagation()">
 
             <!-- Phase 1: Config Screen -->
@@ -506,7 +514,10 @@
                         </div>
                         <div>
                             <h3 class="text-base font-bold text-white">Bulk Download Setup</h3>
-                            <p class="text-[11px] text-slate-400"><span id="bulk-config-count">0</span> clips queued for ZIP</p>
+                            <p class="text-[11px] text-slate-400 flex items-center gap-2">
+                                <span><span id="bulk-config-count">0</span> clips queued</span>
+                                <span id="bulk-config-est-size" class="font-mono text-blue-300"></span>
+                            </p>
                         </div>
                     </div>
                     <button type="button" onclick="closeBulkModal()"
@@ -573,76 +584,81 @@
                 </div>
             </div>
 
-            <!-- Phase 2: Non-Skippable HilltopAds VAST Video Ad -->
-            <div id="bulk-phase-ad" class="hidden flex-col">
-                <div class="px-4 py-3 bg-slate-950 border-b border-white/5 flex items-center justify-between">
-                    <div class="flex items-center gap-2">
-                        <span class="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-500/30 text-amber-300 text-[10px] font-bold uppercase tracking-wider">Sponsored Ad</span>
-                        <span id="vast-countdown-text" class="text-xs font-mono text-slate-300">Loading ad...</span>
-                    </div>
-                    <button id="vast-mute-btn" type="button" onclick="toggleVastMute()"
-                        class="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white transition-colors" title="Mute/Unmute Ad">
-                        <span id="vast-mute-icon" class="material-symbols-rounded text-lg">volume_up</span>
-                    </button>
-                </div>
-
-                <div class="relative bg-black aspect-16-9 w-full flex items-center justify-center overflow-hidden">
-                    <video id="vast-video-player" class="w-full h-full object-contain cursor-pointer" playsinline></video>
-                    <div id="vast-loading-overlay" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/90 z-10">
-                        <div class="player-spinner-ring mb-3"></div>
-                        <span class="text-xs font-bold text-slate-300 tracking-wide">Preparing Sponsored Video...</span>
-                    </div>
-                    <div id="vast-click-hint" class="hidden absolute bottom-2 right-2 px-2 py-1 rounded bg-black/70 text-[10px] text-slate-300 pointer-events-none">
-                        Learn More ↗
-                    </div>
-                </div>
-
-                <div class="px-4 py-2.5 bg-slate-950/90 border-t border-white/5 flex items-center justify-between text-[11px] text-slate-400">
-                    <span id="vast-bg-prep-status" class="truncate">Preparing your clips in the background...</span>
-                    <span class="text-slate-500 shrink-0 ml-2">Non-skippable</span>
-                </div>
-            </div>
-
-            <!-- Phase 3: ZIP Packing & Download Progress -->
-            <div id="bulk-phase-progress" class="hidden p-6 space-y-5">
-                <div class="flex items-center justify-between border-b border-white/5 pb-3.5">
-                    <div class="flex items-center gap-2.5">
-                        <div class="w-9 h-9 rounded-xl bg-blue-600/20 border border-blue-500/30 text-blue-400 flex items-center justify-center">
-                            <span id="bulk-progress-icon" class="material-symbols-rounded text-xl animate-spin">progress_activity</span>
+            <!-- Phase 2: Combined Large Non-Skippable VAST Video Ad + ZIP Download Progress -->
+            <div id="bulk-phase-progress" class="hidden flex-col">
+                <div id="bulk-ad-wrapper" class="border-b border-white/10 bg-slate-950">
+                    <div class="px-4 py-2.5 bg-slate-950 border-b border-white/5 flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-500/30 text-amber-300 text-[10px] font-bold uppercase tracking-wider">Non-Skippable Ad</span>
+                            <span id="vast-countdown-text" class="text-xs font-mono text-slate-300">Loading ad...</span>
                         </div>
-                        <div>
-                            <h3 id="bulk-progress-title" class="text-base font-bold text-white">Packing Your ZIP...</h3>
-                            <p id="bulk-progress-subtitle" class="text-[11px] text-slate-400">Starting download...</p>
+                        <button id="vast-mute-btn" type="button" onclick="toggleVastMute()"
+                            class="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white transition-colors" title="Mute/Unmute Ad">
+                            <span id="vast-mute-icon" class="material-symbols-rounded text-lg">volume_up</span>
+                        </button>
+                    </div>
+
+                    <div class="relative bg-black aspect-16-9 w-full max-h-[56vh] flex items-center justify-center overflow-hidden">
+                        <video id="vast-video-player" class="w-full h-full object-contain cursor-pointer" playsinline></video>
+                        <div id="vast-loading-overlay" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/90 z-10">
+                            <div class="player-spinner-ring mb-2.5"></div>
+                            <span class="text-xs font-bold text-slate-300 tracking-wide">Loading Sponsored Video...</span>
+                        </div>
+                        <div id="vast-fallback-banner" class="hidden absolute inset-0 flex items-center justify-center gap-4 bg-slate-950 p-4 z-10"></div>
+                        <div id="vast-click-hint" class="hidden absolute bottom-3 right-3 px-2.5 py-1 rounded bg-black/75 border border-white/10 text-[11px] text-slate-200 pointer-events-none z-20">
+                            Learn More ↗
+                        </div>
+                        <div class="absolute bottom-0 inset-x-0 h-1 bg-white/10 z-20 pointer-events-none">
+                            <div id="vast-ad-progress-bar" class="h-full bg-amber-400 w-0 transition-all duration-200"></div>
                         </div>
                     </div>
                 </div>
 
-                <div class="space-y-2">
-                    <div class="flex justify-between text-xs font-mono text-slate-300">
-                        <span id="bulk-progress-count">0 / 0 clips</span>
-                        <span id="bulk-progress-pct">0%</span>
+                <!-- ZIP Packing & Download Progress -->
+                <div class="p-4 sm:p-5 space-y-3.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-xl bg-blue-600/20 border border-blue-500/30 text-blue-400 flex items-center justify-center shrink-0">
+                                <span id="bulk-progress-icon" class="material-symbols-rounded text-lg animate-spin">progress_activity</span>
+                            </div>
+                            <div>
+                                <h3 id="bulk-progress-title" class="text-sm font-bold text-white">Packing Your ZIP...</h3>
+                                <p id="bulk-progress-subtitle" class="text-[11px] text-slate-400">Starting download...</p>
+                            </div>
+                        </div>
+                        <div class="text-right font-mono text-xs">
+                            <div id="bulk-progress-speed" class="text-blue-400 font-bold">0 KB/s</div>
+                            <div id="bulk-progress-bytes" class="text-[11px] text-slate-400">0 MB / ~0 MB</div>
+                        </div>
                     </div>
-                    <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
-                        <div id="bulk-progress-bar" class="h-full bg-blue-600 w-0 transition-all duration-300"></div>
+
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between text-xs font-mono text-slate-300">
+                            <span id="bulk-progress-count">0 / 0 clips</span>
+                            <span id="bulk-progress-pct" class="font-bold text-white">0%</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+                            <div id="bulk-progress-bar" class="h-full bg-blue-600 w-0 transition-all duration-200"></div>
+                        </div>
                     </div>
-                </div>
 
-                <div id="bulk-progress-errors" class="hidden p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-300"></div>
+                    <div id="bulk-progress-errors" class="hidden p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-300"></div>
 
-                <div class="flex items-center justify-end gap-2.5 pt-1">
-                    <button id="bulk-cancel-dl-btn" type="button" onclick="cancelBulkDownload()"
-                        class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-red-500/20 hover:text-red-300 border border-slate-700 text-xs font-bold text-slate-300 transition-colors">
-                        Cancel
-                    </button>
-                    <button id="bulk-save-again-btn" type="button" onclick="triggerBulkZipSave()"
-                        class="hidden px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white shadow-lg flex items-center gap-1.5 transition-colors">
-                        <span class="material-symbols-rounded text-base">download</span>
-                        <span>Save ZIP</span>
-                    </button>
-                    <button id="bulk-done-btn" type="button" onclick="finishBulkModal()"
-                        class="hidden px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white transition-colors">
-                        Done
-                    </button>
+                    <div class="flex items-center justify-end gap-2.5 pt-1">
+                        <button id="bulk-cancel-dl-btn" type="button" onclick="cancelBulkDownload()"
+                            class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-red-500/20 hover:text-red-300 border border-slate-700 text-xs font-bold text-slate-300 transition-colors">
+                            Cancel
+                        </button>
+                        <button id="bulk-save-again-btn" type="button" onclick="triggerBulkZipSave()"
+                            class="hidden px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white shadow-lg flex items-center gap-1.5 transition-colors">
+                            <span class="material-symbols-rounded text-base">download</span>
+                            <span>Save ZIP</span>
+                        </button>
+                        <button id="bulk-done-btn" type="button" onclick="finishBulkModal()"
+                            class="hidden px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white transition-colors">
+                            Done
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -2003,9 +2019,6 @@
                         <div class="absolute inset-0 flex items-center justify-center animate-pulse"><span class="material-symbols-rounded text-slate-700 text-2xl">image</span></div>
                         <img src="" loading="lazy" draggable="false" class="clip-thumb absolute inset-0 w-full h-full object-cover opacity-80 group-hover:opacity-0 transition-opacity z-10 hidden select-none pointer-events-none">
                         <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-20 pointer-events-none"><span class="material-symbols-rounded text-4xl text-white">play_circle</span></div>
-                        <div class="bulk-check-badge ${state.bulkMode ? 'flex' : 'hidden'} absolute top-1.5 right-1.5 w-6 h-6 rounded-full border-2 ${isSelected ? 'bg-blue-600 border-white text-white' : 'bg-black/60 border-white/60 text-transparent'} items-center justify-center z-30 transition-all shadow">
-                            <span class="material-symbols-rounded text-sm font-bold">check</span>
-                        </div>
                         <span class="absolute bottom-1 right-1 bg-black/70 text-white text-[10px] px-1 rounded z-20 font-mono">10s</span>
                     </div>`}).join('')}</div>`;
 
@@ -3351,16 +3364,6 @@
                 }
             }
 
-            document.querySelectorAll('.clip-card .bulk-check-badge').forEach(badge => {
-                if (state.bulkMode) {
-                    badge.classList.remove('hidden');
-                    badge.classList.add('flex');
-                } else {
-                    badge.classList.add('hidden');
-                    badge.classList.remove('flex');
-                }
-            });
-
             if (!state.bulkMode) {
                 clearBulkSelection();
             } else {
@@ -3397,20 +3400,7 @@
 
         function setCardSelectedVisual(cardEl, isSelected) {
             if (!cardEl) return;
-            const badge = cardEl.querySelector('.bulk-check-badge');
-            if (isSelected) {
-                cardEl.classList.add('bulk-selected');
-                if (badge) {
-                    badge.classList.remove('bg-black/60', 'border-white/60', 'text-transparent');
-                    badge.classList.add('bg-blue-600', 'border-white', 'text-white');
-                }
-            } else {
-                cardEl.classList.remove('bulk-selected');
-                if (badge) {
-                    badge.classList.add('bg-black/60', 'border-white/60', 'text-transparent');
-                    badge.classList.remove('bg-blue-600', 'border-white', 'text-white');
-                }
-            }
+            cardEl.classList.toggle('bulk-selected', Boolean(isSelected));
         }
 
         function selectAllCurrentEpisode() {
@@ -3443,21 +3433,21 @@
 
         function setBulkModalPhase(phase) {
             state.bulkPhase = phase;
-            const phases = {
-                config: document.getElementById('bulk-phase-config'),
-                ad: document.getElementById('bulk-phase-ad'),
-                progress: document.getElementById('bulk-phase-progress')
-            };
-            Object.entries(phases).forEach(([k, el]) => {
-                if (!el) return;
-                if (k === phase || (phase === 'done' && k === 'progress')) {
-                    el.classList.remove('hidden');
-                    if (k === 'ad') el.classList.add('flex');
-                } else {
-                    el.classList.add('hidden');
-                    if (k === 'ad') el.classList.remove('flex');
-                }
-            });
+            const dialog = document.getElementById('bulk-modal-dialog');
+            const cfg = document.getElementById('bulk-phase-config');
+            const prog = document.getElementById('bulk-phase-progress');
+            const showProg = (phase === 'progress' || phase === 'done');
+            if (dialog) {
+                dialog.classList.toggle('max-w-lg', !showProg);
+                dialog.classList.toggle('max-w-4xl', showProg);
+            }
+            if (cfg) {
+                cfg.classList.toggle('hidden', phase !== 'config');
+            }
+            if (prog) {
+                prog.classList.toggle('hidden', !showProg);
+                prog.classList.toggle('flex', showProg);
+            }
         }
 
         function applyBulkAudioProbeUI(status, isDual = false) {
@@ -3521,6 +3511,55 @@
             }
         }
 
+        function parseFormattedSizeToBytes(str) {
+            if (!str) return 0;
+            const m = String(str).match(/([\d.]+)\s*(KB|MB|GB)/i);
+            if (!m) return 0;
+            const val = parseFloat(m[1]);
+            const unit = m[2].toUpperCase();
+            if (unit === 'KB') return val * 1024;
+            if (unit === 'MB') return val * 1024 * 1024;
+            if (unit === 'GB') return val * 1024 * 1024 * 1024;
+            return 0;
+        }
+
+        function formatSpeed(bytesPerSec) {
+            if (!bytesPerSec || bytesPerSec <= 0) return '0 KB/s';
+            const mb = bytesPerSec / (1024 * 1024);
+            if (mb >= 0.1) return mb.toFixed(1) + ' MB/s';
+            return Math.round(bytesPerSec / 1024) + ' KB/s';
+        }
+
+        async function estimateBulkConfigSize() {
+            const el = document.getElementById('bulk-config-est-size');
+            if (!el) return;
+            const items = Array.from(state.selectedClips.values());
+            if (!items.length) { el.textContent = ''; return; }
+            const quality = state.bulkQuality;
+            el.textContent = '· Est. ...';
+
+            const sample = items[0];
+            const previewRaw = sample.clip.sources?.preview || sample.clip.video_url || '';
+            const hqRaw = sample.clip.sources?.hq || sample.clip.videohq_url || '';
+            const url = (quality === 'hq' && hqRaw) ? hqRaw : previewRaw;
+
+            let sampleBytes = 0;
+            if (decryptedBufferCache[url]) {
+                sampleBytes = decryptedBufferCache[url].byteLength;
+            } else {
+                const sizeStr = await fetchFileSize(url, sample.clip.id);
+                sampleBytes = parseFormattedSizeToBytes(sizeStr);
+            }
+
+            if (state.bulkPhase !== 'config' || state.bulkQuality !== quality) return;
+            if (sampleBytes > 0) {
+                const estTotal = sampleBytes * items.length;
+                el.textContent = `· ~${formatBytesToMb(estTotal) || '0 MB'}`;
+            } else {
+                el.textContent = '';
+            }
+        }
+
         function openBulkConfigModal() {
             if (state.selectedClips.size === 0) return;
             const modal = document.getElementById('bulk-modal');
@@ -3533,6 +3572,7 @@
 
             const firstItem = state.selectedClips.values().next().value;
             probeBulkDualAudio(firstItem);
+            estimateBulkConfigSize();
         }
 
         function closeBulkModal() {
@@ -3550,6 +3590,7 @@
                     ? "bulk-qual-btn p-3 rounded-xl border border-blue-500 bg-blue-600/20 text-left transition-all"
                     : "bulk-qual-btn p-3 rounded-xl border border-slate-800 bg-slate-950/60 text-left transition-all hover:border-slate-700";
             });
+            if (state.bulkPhase === 'config') estimateBulkConfigSize();
         }
 
         function setBulkAudio(audio) {
@@ -3585,7 +3626,10 @@
                 const xmlText = await res.text();
                 const doc = new DOMParser().parseFromString(xmlText, 'text/xml');
                 const adEl = doc.querySelector('Ad');
-                if (!adEl) return null;
+                if (!adEl) {
+                    console.warn("[VAST] No <Ad> returned (no-fill). Response:", xmlText.slice(0, 200));
+                    return null;
+                }
 
                 const impressions = Array.from(adEl.querySelectorAll('Impression')).map(n => n.textContent.trim()).filter(Boolean);
                 const tracking = {};
@@ -3597,7 +3641,7 @@
                     }
                 });
 
-                const wrapperUri = adEl.querySelector('Wrapper > VASTAdTagURI')?.textContent?.trim();
+                const wrapperUri = adEl.querySelector('Wrapper VASTAdTagURI')?.textContent?.trim();
                 if (wrapperUri) {
                     const inner = await fetchAndParseVast(wrapperUri, depth + 1);
                     if (!inner) return null;
@@ -3614,7 +3658,7 @@
                         type: (m.getAttribute('type') || '').toLowerCase(),
                         width: parseInt(m.getAttribute('width') || '0', 10)
                     }))
-                    .filter(m => m.url && (m.type.includes('mp4') || m.type.includes('webm') || m.url.endsWith('.mp4')));
+                    .filter(m => m.url && (m.type.includes('mp4') || m.type.includes('webm') || m.type.includes('octet-stream') || /\.(mp4|webm)(\?|$)/i.test(m.url)));
 
                 if (!mediaFiles.length) return null;
                 mediaFiles.sort((a, b) => (b.type.includes('mp4') ? 1 : 0) - (a.type.includes('mp4') ? 1 : 0) || b.width - a.width);
@@ -3644,25 +3688,55 @@
             if (icon) icon.textContent = v.muted ? 'volume_off' : 'volume_up';
         }
 
-        async function playNonSkippableVastAd() {
+        function showVastFallbackBanner() {
+            const fallback = document.getElementById('vast-fallback-banner');
+            const overlay = document.getElementById('vast-loading-overlay');
+            const countdownEl = document.getElementById('vast-countdown-text');
+            const muteBtn = document.getElementById('vast-mute-btn');
+            const adBar = document.getElementById('vast-ad-progress-bar');
+            if (overlay) overlay.classList.add('hidden');
+            if (countdownEl) countdownEl.textContent = 'Sponsored';
+            if (muteBtn) muteBtn.classList.add('hidden');
+            if (adBar) adBar.style.width = '0%';
+            if (fallback) {
+                fallback.innerHTML = '';
+                const count = window.innerWidth >= 700 ? 2 : 1;
+                for (let i = 0; i < count; i++) {
+                    const wrap = document.createElement('div');
+                    wrap.className = 'w-[300px] h-[250px] rounded-xl overflow-hidden border border-white/10 bg-slate-900/60 shrink-0';
+                    wrap.appendChild(createAdsterraBannerIframe(1));
+                    fallback.appendChild(wrap);
+                }
+                fallback.classList.remove('hidden');
+            }
+        }
+
+        async function playNonSkippableVastAd(signal) {
+            const video = document.getElementById('vast-video-player');
+            const overlay = document.getElementById('vast-loading-overlay');
+            const fallback = document.getElementById('vast-fallback-banner');
+            const countdownEl = document.getElementById('vast-countdown-text');
+            const clickHint = document.getElementById('vast-click-hint');
+            const muteBtn = document.getElementById('vast-mute-btn');
+            const muteIcon = document.getElementById('vast-mute-icon');
+            const adBar = document.getElementById('vast-ad-progress-bar');
+
+            if (fallback) { fallback.classList.add('hidden'); fallback.innerHTML = ''; }
+            if (muteBtn) muteBtn.classList.remove('hidden');
+            if (overlay) overlay.classList.remove('hidden');
+            if (countdownEl) countdownEl.textContent = 'Loading ad...';
+            if (clickHint) clickHint.classList.add('hidden');
+            if (adBar) adBar.style.width = '0%';
+
             if (!state.hilltopVastUrl) {
-                console.info("HilltopAds VAST URL not configured; skipping to ZIP progress.");
+                showVastFallbackBanner();
                 return;
             }
 
-            setBulkModalPhase('ad');
-            const video = document.getElementById('vast-video-player');
-            const overlay = document.getElementById('vast-loading-overlay');
-            const countdownEl = document.getElementById('vast-countdown-text');
-            const clickHint = document.getElementById('vast-click-hint');
-            const muteIcon = document.getElementById('vast-mute-icon');
-
-            overlay.classList.remove('hidden');
-            countdownEl.textContent = 'Loading ad...';
-            clickHint.classList.add('hidden');
-
             const vast = await fetchAndParseVast(state.hilltopVastUrl);
+            if (signal?.aborted) return;
             if (!vast || !vast.mediaUrl) {
+                showVastFallbackBanner();
                 return;
             }
 
@@ -3670,20 +3744,25 @@
                 let settled = false;
                 let firedQuartiles = { start: false, firstQuartile: false, midpoint: false, thirdQuartile: false, complete: false };
 
-                const cleanupAndResolve = () => {
+                const cleanupAndResolve = (showFallback = true) => {
                     if (settled) return;
                     settled = true;
                     clearTimeout(safetyTimer);
+                    if (signal) signal.removeEventListener('abort', onAbort);
                     video.pause();
                     video.removeAttribute('src');
                     video.load();
                     video.onclick = null;
+                    if (showFallback && !signal?.aborted) showVastFallbackBanner();
                     resolve();
                 };
 
+                const onAbort = () => cleanupAndResolve(false);
+                if (signal) signal.addEventListener('abort', onAbort);
+
                 // Safety timeout if media stalls before playing
                 const safetyTimer = setTimeout(() => {
-                    if (video.readyState < 2) cleanupAndResolve();
+                    if (video.readyState < 2) cleanupAndResolve(true);
                 }, state.vastAdTimeoutMs || 7000);
 
                 video.src = vast.mediaUrl;
@@ -3714,8 +3793,9 @@
                     const cur = video.currentTime || 0;
                     if (dur > 0) {
                         const rem = Math.max(0, Math.ceil(dur - cur));
-                        countdownEl.textContent = `Ad · ${rem}s remaining`;
+                        countdownEl.textContent = `${rem}s remaining`;
                         const pct = cur / dur;
+                        if (adBar) adBar.style.width = `${Math.min(100, pct * 100)}%`;
                         if (!firedQuartiles.start && cur > 0.1) {
                             firedQuartiles.start = true;
                             fireTrackingBeacons(vast.impressions);
@@ -3749,9 +3829,11 @@
         }
 
         // --- BULK FETCH, DECRYPT, OPTIONAL REMUX & ZIP PACKER ---
-        async function fetchAndDecryptClipBytes(url, clipId, signal) {
+        async function fetchAndDecryptClipBytes(url, clipId, signal, onChunk = null) {
             if (decryptedBufferCache[url]) {
-                return new Uint8Array(decryptedBufferCache[url]);
+                const cached = new Uint8Array(decryptedBufferCache[url]);
+                if (onChunk) onChunk(cached.byteLength, cached.byteLength);
+                return cached;
             }
 
             const parts = clipId.split('-');
@@ -3804,7 +3886,33 @@
             }
 
             if (!response || !response.ok) throw new Error(`Failed to fetch clip ${clipId}`);
-            const ciphertext = new Uint8Array(await response.arrayBuffer());
+
+            const contentLength = parseInt(response.headers.get('Content-Length') || '0', 10) || 0;
+            let ciphertext;
+            if (response.body && response.body.getReader) {
+                const reader = response.body.getReader();
+                const chunks = [];
+                let received = 0;
+                while (true) {
+                    if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    chunks.push(value);
+                    received += value.length;
+                    if (onChunk) onChunk(value.length, contentLength || received);
+                }
+                ciphertext = new Uint8Array(received);
+                let pos = 0;
+                for (const chunk of chunks) {
+                    ciphertext.set(chunk, pos);
+                    pos += chunk.length;
+                }
+            } else {
+                const buf = await response.arrayBuffer();
+                ciphertext = new Uint8Array(buf);
+                if (onChunk) onChunk(ciphertext.byteLength, contentLength || ciphertext.byteLength);
+            }
+
             const decryptedBuffer = await crypto.subtle.decrypt(
                 { name: 'AES-CTR', counter: clipIv, length: 128 },
                 epCrypto.key,
@@ -3813,7 +3921,7 @@
             return new Uint8Array(decryptedBuffer);
         }
 
-        async function prepareClipForZip(item, quality, audioChoice, signal) {
+        async function prepareClipForZip(item, quality, audioChoice, signal, onChunk = null) {
             const { clip, epNum, serial } = item;
             const previewRaw = clip.sources?.preview || clip.video_url || "";
             const hqRaw = clip.sources?.hq || clip.videohq_url || "";
@@ -3821,7 +3929,7 @@
             const targetUrl = useHq ? hqRaw : previewRaw;
             const suffix = useHq ? 'HQ' : 'Fast';
 
-            let mp4Bytes = await fetchAndDecryptClipBytes(targetUrl, clip.id, signal);
+            let mp4Bytes = await fetchAndDecryptClipBytes(targetUrl, clip.id, signal, onChunk);
             let audioTag = '';
 
             if (window.MP4Box && window.Mp4Muxer) {
@@ -3851,13 +3959,32 @@
             setTimeout(() => a.remove(), 150);
         }
 
-        function updateBulkProgressUI(done, total, subtitle, isComplete = false, failedCount = 0) {
-            const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+        function updateBulkProgressUI({
+            done,
+            total,
+            subtitle,
+            isComplete = false,
+            failedCount = 0,
+            receivedBytes = 0,
+            estTotalBytes = 0,
+            speedBps = 0,
+            isExactTotal = false
+        }) {
+            let pct = 0;
+            if (isComplete) {
+                pct = 100;
+            } else if (estTotalBytes > 0) {
+                pct = Math.min(99, Math.round((receivedBytes / estTotalBytes) * 100));
+            } else if (total > 0) {
+                pct = Math.round((done / total) * 100);
+            }
+
             const countEl = document.getElementById('bulk-progress-count');
             const pctEl = document.getElementById('bulk-progress-pct');
             const barEl = document.getElementById('bulk-progress-bar');
             const subEl = document.getElementById('bulk-progress-subtitle');
-            const bgStatus = document.getElementById('vast-bg-prep-status');
+            const bytesEl = document.getElementById('bulk-progress-bytes');
+            const speedEl = document.getElementById('bulk-progress-speed');
             const iconEl = document.getElementById('bulk-progress-icon');
             const titleEl = document.getElementById('bulk-progress-title');
             const cancelBtn = document.getElementById('bulk-cancel-dl-btn');
@@ -3869,7 +3996,15 @@
             if (pctEl) pctEl.textContent = `${pct}%`;
             if (barEl) barEl.style.width = `${pct}%`;
             if (subEl) subEl.textContent = subtitle;
-            if (bgStatus) bgStatus.textContent = `Background prep: ${done}/${total} clips ready (${pct}%)`;
+
+            if (bytesEl) {
+                const recvStr = formatBytesToMb(receivedBytes) || '0 MB';
+                const totalStr = formatBytesToMb(estTotalBytes) || '0 MB';
+                bytesEl.textContent = `${recvStr} / ${isExactTotal ? '' : '~'}${totalStr}`;
+            }
+            if (speedEl) {
+                speedEl.textContent = isComplete ? 'Complete' : formatSpeed(speedBps);
+            }
 
             if (failedCount > 0 && errEl) {
                 errEl.classList.remove('hidden');
@@ -3913,6 +4048,9 @@
             const total = items.length;
             let completed = 0;
             let failed = 0;
+            let receivedBytes = 0;
+            const knownClipSizes = new Map();
+            const defaultPerClipBytes = (quality === 'hq' ? 6 : 2.2) * 1024 * 1024;
             const zipChunks = [];
 
             const zip = new fflate.Zip((err, data, final) => {
@@ -3920,7 +4058,49 @@
                 if (data && data.length) zipChunks.push(data);
             });
 
-            updateBulkProgressUI(0, total, 'Downloading & decrypting clips...');
+            let lastSpeedTime = performance.now();
+            let bytesSinceLastSpeed = 0;
+            let smoothedSpeed = 0;
+            let lastUiUpdate = 0;
+
+            const computeEstTotal = () => {
+                let knownSum = 0;
+                knownClipSizes.forEach(v => { knownSum += v; });
+                const knownCount = knownClipSizes.size;
+                const avg = knownCount > 0 ? (knownSum / knownCount) : defaultPerClipBytes;
+                const remaining = Math.max(0, total - knownCount);
+                return {
+                    estTotalBytes: knownSum + remaining * avg,
+                    isExactTotal: knownCount === total
+                };
+            };
+
+            const refreshProgress = (subtitle, force = false) => {
+                const now = performance.now();
+                const dt = (now - lastSpeedTime) / 1000;
+                if (dt >= 0.35) {
+                    const instSpeed = bytesSinceLastSpeed / dt;
+                    smoothedSpeed = smoothedSpeed > 0 ? (smoothedSpeed * 0.6 + instSpeed * 0.4) : instSpeed;
+                    bytesSinceLastSpeed = 0;
+                    lastSpeedTime = now;
+                }
+                if (!force && now - lastUiUpdate < 150) return;
+                lastUiUpdate = now;
+                const { estTotalBytes, isExactTotal } = computeEstTotal();
+                updateBulkProgressUI({
+                    done: completed,
+                    total,
+                    subtitle,
+                    isComplete: false,
+                    failedCount: failed,
+                    receivedBytes,
+                    estTotalBytes,
+                    speedBps: smoothedSpeed,
+                    isExactTotal
+                });
+            };
+
+            refreshProgress('Downloading & decrypting clips...', true);
 
             const CONCURRENCY = 2;
             let cursor = 0;
@@ -3931,7 +4111,20 @@
                     const idx = cursor++;
                     const item = items[idx];
                     try {
-                        const { filename, bytes } = await prepareClipForZip(item, quality, audioChoice, signal);
+                        const { filename, bytes } = await prepareClipForZip(
+                            item,
+                            quality,
+                            audioChoice,
+                            signal,
+                            (chunkLen, clipTotalLen) => {
+                                receivedBytes += chunkLen;
+                                bytesSinceLastSpeed += chunkLen;
+                                if (clipTotalLen > 0) {
+                                    knownClipSizes.set(item.clip.id, clipTotalLen);
+                                }
+                                refreshProgress(`Downloading ${completed + 1} of ${total}...`);
+                            }
+                        );
                         if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
                         const entry = new fflate.ZipPassThrough(filename);
                         zip.add(entry);
@@ -3942,7 +4135,7 @@
                         failed++;
                     }
                     completed++;
-                    updateBulkProgressUI(completed, total, `Processed ${completed} of ${total} clips...`, false, failed);
+                    refreshProgress(`Processed ${completed} of ${total} clips...`, true);
                 }
             }
 
@@ -3954,8 +4147,12 @@
             state.bulkZipBlobUrl = URL.createObjectURL(zipBlob);
             state.bulkZipFilename = `aniclips.site-${state.animeSlug}-bulk-${total - failed}clips.zip`;
 
-            updateBulkProgressUI(total, total, `Packed ${total - failed} clip(s) into ZIP`, true, failed);
             trackDownload();
+            return {
+                total,
+                failed,
+                receivedBytes: zipBlob.size || receivedBytes
+            };
         }
 
         async function startBulkDownloadFlow() {
@@ -3965,24 +4162,52 @@
             state.bulkAbortController = new AbortController();
             const signal = state.bulkAbortController.signal;
 
-            // Start packing clips in background while non-skippable VAST ad plays
-            const packPromise = runBulkZipPack(items, state.bulkQuality, state.bulkAudio, signal);
-
-            await playNonSkippableVastAd();
-
-            if (signal.aborted) return;
             setBulkModalPhase('progress');
 
+            let adFinished = false;
+            const adPromise = playNonSkippableVastAd(signal).then(() => { adFinished = true; });
+            const packPromise = runBulkZipPack(items, state.bulkQuality, state.bulkAudio, signal)
+                .then((res) => {
+                    if (!signal.aborted && !adFinished) {
+                        updateBulkProgressUI({
+                            done: res.total,
+                            total: res.total,
+                            subtitle: 'ZIP packed! Finishing sponsored video...',
+                            isComplete: false,
+                            failedCount: res.failed,
+                            receivedBytes: res.receivedBytes,
+                            estTotalBytes: res.receivedBytes,
+                            isExactTotal: true
+                        });
+                    }
+                    return res;
+                });
+
             try {
-                await packPromise;
-                if (!signal.aborted) {
+                const [, packRes] = await Promise.all([adPromise, packPromise]);
+                if (!signal.aborted && packRes) {
+                    updateBulkProgressUI({
+                        done: packRes.total,
+                        total: packRes.total,
+                        subtitle: `Packed ${packRes.total - packRes.failed} clip(s) into ZIP`,
+                        isComplete: true,
+                        failedCount: packRes.failed,
+                        receivedBytes: packRes.receivedBytes,
+                        estTotalBytes: packRes.receivedBytes,
+                        isExactTotal: true
+                    });
                     state.bulkPhase = 'done';
                     triggerBulkZipSave();
                 }
             } catch (e) {
                 if (e.name !== 'AbortError') {
                     console.error('Bulk download error:', e);
-                    updateBulkProgressUI(0, items.length, 'Failed to build ZIP. Please try again.', false, 0);
+                    updateBulkProgressUI({
+                        done: 0,
+                        total: items.length,
+                        subtitle: 'Failed to build ZIP. Please try again.',
+                        isComplete: false
+                    });
                 }
             }
         }
