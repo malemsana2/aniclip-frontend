@@ -62,7 +62,7 @@
   "image": "https://aniclips.site/blogs/assets/we-are-being-robbed.webp",
   "author": "Previous Stomach",
   "authorTitle": "Creator & Lead Developer",
-  "featured": true
+  "featured": false
 },
 {
   "id": "how-to-use-aniclips",
@@ -76,5 +76,18 @@
   "author": "Previous Stomach",
   "authorTitle": "Creator & Lead Developer",
   "featured": false
+},
+{
+  "id": "one-year-of-aniclips",
+  "title": "One Year of AniClips: Dual Audio, Faster Grids & What's Next",
+  "slug": "one-year-of-aniclips.html",
+  "date": "December 4, 2026",
+  "readTime": "4 min read",
+  "category": "Creator Notes",
+  "excerpt": "We hit our 1st anniversary on December 1st! Here's a look at Dual Audio downloads (English & Japanese), a lightning-fast single-episode grid, an update on AniClips v5, and a warning about the aniclips.net copycat.",
+  "image": "https://aniclips.site/blogs/assets/one-year-of-aniclips-poster.webp",
+  "author": "Previous Stomach",
+  "authorTitle": "Creator & Lead Developer",
+  "featured": true
 }
 ]
