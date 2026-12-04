@@ -920,6 +920,7 @@
                 if (scroll) document.getElementById('active-episode-row')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 return;
             }
+            const isEpisodeChange = state.currentFocusIdx !== null && state.currentFocusIdx !== idx;
             for (const m of [...state.mountedEpisodes]) {
                 unmountEpisode(m);
             }
@@ -928,6 +929,9 @@
             renderBottomNav(idx);
             populateNavGrid();
             mountEpisode(idx);
+            if (isEpisodeChange) {
+                refreshBannerAds();
+            }
             if (scroll) {
                 document.getElementById('active-episode-row')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }
@@ -1918,7 +1922,7 @@
             return iframe;
         }
 
-        function renderResponsiveBanners(slotContainer) {
+        function renderResponsiveBanners(slotContainer, force = false) {
             if (!slotContainer) return;
             const availableWidth = slotContainer.clientWidth || slotContainer.offsetWidth || window.innerWidth;
             if (availableWidth <= 0) return;
@@ -1928,7 +1932,7 @@
             // Check if already rendered with the exact same count and width
             const prevCount = parseInt(slotContainer.dataset.adCount || '0', 10);
             const prevWidth = parseInt(slotContainer.dataset.adWidth || '0', 10);
-            if (slotContainer.dataset.adLoaded === 'true' && prevCount === config.count && Math.abs(prevWidth - config.width) < 5) {
+            if (!force && slotContainer.dataset.adLoaded === 'true' && prevCount === config.count && Math.abs(prevWidth - config.width) < 5) {
                 return;
             }
 
@@ -1945,6 +1949,23 @@
                 adWrap.appendChild(createAdsterraBannerIframe(config.scale));
                 slotContainer.appendChild(adWrap);
             }
+        }
+
+        const BANNER_REFRESH_INTERVAL_MS = 5 * 60 * 1000;
+        let bannerRefreshTimer = null;
+
+        function resetBannerRefreshTimer() {
+            clearInterval(bannerRefreshTimer);
+            bannerRefreshTimer = setInterval(() => {
+                refreshBannerAds();
+            }, BANNER_REFRESH_INTERVAL_MS);
+        }
+
+        function refreshBannerAds() {
+            document.querySelectorAll('.ad-slot-container').forEach(slot => {
+                renderResponsiveBanners(slot, true);
+            });
+            resetBannerRefreshTimer();
         }
 
         let adObserver = null;
@@ -1967,6 +1988,7 @@
 
             window.removeEventListener('resize', handleAdResize);
             window.addEventListener('resize', handleAdResize);
+            resetBannerRefreshTimer();
         }
 
         function handleAdResize() {
