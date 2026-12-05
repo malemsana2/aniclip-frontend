@@ -377,6 +377,107 @@
                 </div>
             </section>
 
+            <!-- Feature 3: Bulk Download -->
+            <section class="space-y-6 pt-4">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-[10px] font-bold text-blue-400 uppercase tracking-widest">
+                    <span class="material-symbols-rounded text-xs">folder_zip</span>
+                    Workflow Upgrade
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-black text-white tracking-tight">
+                    3. Bulk Download (Multi-Clip ZIP Export)
+                </h2>
+                <p class="text-base sm:text-lg text-slate-300 leading-relaxed">
+                    This is another one you've been asking for all the time—Bulk Download was easily one of the most
+                    requested features from editors, so I finally built and shipped it. When you're putting together an
+                    edit from a single fight or dialogue sequence, grabbing clips one by one gets old fast. Now you can
+                    hit the <strong class="text-white">Bulk</strong> button right in the episode header to turn the grid
+                    into selection mode.
+                </p>
+                <p class="text-base sm:text-lg text-slate-300 leading-relaxed">
+                    Tap the clips you want—or hit <strong class="text-white">Select All</strong>—and click
+                    <strong class="text-blue-400">Download</strong>. AniClips fetches your selected clips and packs them
+                    straight into a single <strong class="text-white">.zip</strong> file with live progress and download
+                    speed tracking, so everything lands in one clean archive ready for your timeline.
+                </p>
+
+                <!-- Screenshots 4 & 5: Bulk Button & Selection Mode -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div>
+                        <div class="relative rounded-xl overflow-hidden border border-slate-800 bg-slate-950">
+                            <div
+                                class="bg-[#0b0f19] px-4 py-2 border-b border-slate-800 flex justify-between items-center select-none">
+                                <div class="flex gap-1.5">
+                                    <div class="w-2 h-2 rounded-full bg-red-500/60"></div>
+                                    <div class="w-2 h-2 rounded-full bg-yellow-500/60"></div>
+                                    <div class="w-2 h-2 rounded-full bg-green-500/60"></div>
+                                </div>
+                                <div class="text-[9px] font-mono text-slate-500 tracking-wider">aniclips.site</div>
+                                <div class="w-10"></div>
+                            </div>
+                            <img
+                                src="assets/bulk-button.jpg"
+                                alt="AniClips episode header showing the Bulk toggle button"
+                                class="w-full object-cover">
+                        </div>
+                        <p class="text-[10px] text-slate-500 uppercase tracking-widest font-bold text-center mt-3">
+                            Screenshot 4 — Hit Bulk in the episode bar to enter selection mode.
+                        </p>
+                    </div>
+
+                    <div>
+                        <div class="relative rounded-xl overflow-hidden border border-slate-800 bg-slate-950">
+                            <div
+                                class="bg-[#0b0f19] px-4 py-2 border-b border-slate-800 flex justify-between items-center select-none">
+                                <div class="flex gap-1.5">
+                                    <div class="w-2 h-2 rounded-full bg-red-500/60"></div>
+                                    <div class="w-2 h-2 rounded-full bg-yellow-500/60"></div>
+                                    <div class="w-2 h-2 rounded-full bg-green-500/60"></div>
+                                </div>
+                                <div class="text-[9px] font-mono text-slate-500 tracking-wider">aniclips.site</div>
+                                <div class="w-10"></div>
+                            </div>
+                            <img
+                                src="assets/bulk-select.jpg"
+                                alt="AniClips bulk selection mode with multiple clips selected"
+                                class="w-full object-cover">
+                        </div>
+                        <p class="text-[10px] text-slate-500 uppercase tracking-widest font-bold text-center mt-3">
+                            Screenshot 5 — Tap clips to select, or use Select All and Download.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Screenshot 6: ZIP Packing Progress -->
+                <div>
+                    <div class="relative group">
+                        <div
+                            class="absolute -inset-1 bg-gradient-to-r from-blue-600/5 to-indigo-600/5 rounded-xl blur opacity-20 group-hover:opacity-30 transition duration-500">
+                        </div>
+                        <div class="relative rounded-xl overflow-hidden border border-slate-800 bg-slate-950">
+                            <div
+                                class="bg-[#0b0f19] px-4 py-2 border-b border-slate-800 flex justify-between items-center select-none">
+                                <div class="flex gap-1.5">
+                                    <div class="w-2 h-2 rounded-full bg-red-500/60"></div>
+                                    <div class="w-2 h-2 rounded-full bg-yellow-500/60"></div>
+                                    <div class="w-2 h-2 rounded-full bg-green-500/60"></div>
+                                </div>
+                                <div class="text-[9px] font-mono text-slate-500 tracking-wider">
+                                    aniclips.site
+                                </div>
+                                <div class="w-10"></div>
+                            </div>
+                            <img
+                                src="assets/bulk-zip-progress.png"
+                                alt="AniClips packing selected clips into a ZIP archive with live progress"
+                                class="w-full object-cover">
+                        </div>
+                    </div>
+                    <p class="text-[10px] text-slate-500 uppercase tracking-widest font-bold text-center mt-3">
+                        Screenshot 6 — Live progress bar while packing your selected clips into a ZIP.
+                    </p>
+                </div>
+            </section>
+
             <!-- Copycat Warning: aniclips.net -->
             <section class="space-y-6 pt-4">
                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/10 border border-red-500/20 text-[10px] font-bold text-red-400 uppercase tracking-widest">
@@ -438,7 +539,7 @@
                         </div>
                     </div>
                     <p class="text-[10px] text-slate-500 uppercase tracking-widest font-bold text-center mt-3">
-                        Screenshot 4 — Even AI tools have been misled into naming the copycat as the original.
+                        Screenshot 7 — Even AI tools have been misled into naming the copycat as the original.
                     </p>
                 </div>
             </section>
