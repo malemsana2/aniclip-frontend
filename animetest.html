@@ -501,8 +501,8 @@
 
     <!-- Bulk Download Modal (Config | Combined Large Non-Skippable VAST Video Ad + ZIP Progress) -->
     <div id="bulk-modal"
-        class="fixed inset-0 z-[65] p-2 sm:p-4 flex items-center justify-center bg-slate-950/90 backdrop-blur-md">
-        <div id="bulk-modal-dialog" class="relative w-full max-w-lg max-h-[90vh] overflow-y-auto custom-scrollbar bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl transition-all duration-200"
+        class="fixed inset-0 z-[65] p-3 sm:p-6 flex items-center justify-center bg-slate-950/90 backdrop-blur-md">
+        <div id="bulk-modal-dialog" class="relative w-full max-w-lg max-h-[94vh] overflow-y-auto custom-scrollbar bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl transition-all duration-200"
             onclick="event.stopPropagation()">
 
             <!-- Phase 1: Config Screen -->
@@ -598,13 +598,13 @@
                         </button>
                     </div>
 
-                    <div class="relative bg-black aspect-16-9 w-full max-h-[46vh] flex items-center justify-center overflow-hidden">
+                    <div class="relative bg-black aspect-16-9 w-full max-h-[56vh] flex items-center justify-center overflow-hidden">
                         <video id="vast-video-player" class="w-full h-full object-contain cursor-pointer" playsinline></video>
                         <div id="vast-loading-overlay" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/90 z-10">
                             <div class="player-spinner-ring mb-2.5"></div>
                             <span class="text-xs font-bold text-slate-300 tracking-wide">Loading Sponsored Video...</span>
                         </div>
-                        <div id="vast-fallback-banner" class="hidden absolute inset-0 flex items-center justify-center gap-3 bg-slate-950 p-2 z-10"></div>
+                        <div id="vast-fallback-banner" class="hidden absolute inset-0 flex items-center justify-center gap-4 bg-slate-950 p-4 z-10"></div>
                         <div id="vast-click-hint" class="hidden absolute bottom-3 right-3 px-2.5 py-1 rounded bg-black/75 border border-white/10 text-[11px] text-slate-200 pointer-events-none z-20">
                             Learn More ↗
                         </div>
@@ -615,7 +615,7 @@
                 </div>
 
                 <!-- ZIP Packing & Download Progress -->
-                <div class="p-3.5 sm:p-4 space-y-2.5">
+                <div class="p-4 sm:p-5 space-y-3.5">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div class="flex items-center gap-2.5">
                             <div class="w-8 h-8 rounded-xl bg-blue-600/20 border border-blue-500/30 text-blue-400 flex items-center justify-center shrink-0">
@@ -1052,6 +1052,15 @@
                 </div>
                 <div id="active-episode-content" class="ep-content min-h-[160px]"></div>
                 <div id="bottom-ep-nav" class="mt-8 pt-6 border-t border-slate-800/80"></div>
+                <div class="ad-banner-row mt-6 mb-2.5 p-1 sm:p-2.5 rounded-xl bg-slate-900/30 border border-white/5 shadow-sm flex flex-col items-center w-full overflow-hidden">
+                    <div class="w-full flex items-center justify-between mb-1 px-1">
+                        <span class="text-[9px] uppercase font-bold tracking-widest text-slate-500 flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-blue-500/50"></span> Sponsored
+                        </span>
+                        <span class="text-[9px] text-slate-600 uppercase font-semibold">Advertisement</span>
+                    </div>
+                    <div class="ad-slot-container w-full flex flex-nowrap justify-center items-center gap-1 sm:gap-2.5 overflow-hidden" data-ad-loaded="false"></div>
+                </div>
             </div>`;
 
             els.wrapper.innerHTML = html;
@@ -3439,7 +3448,7 @@
             const showProg = (phase === 'progress' || phase === 'done');
             if (dialog) {
                 dialog.classList.toggle('max-w-lg', !showProg);
-                dialog.classList.toggle('max-w-3xl', showProg);
+                dialog.classList.toggle('max-w-4xl', showProg);
             }
             if (cfg) {
                 cfg.classList.toggle('hidden', phase !== 'config');
