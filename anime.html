@@ -822,6 +822,11 @@
             "hittop-popup": "https://joint-line.com/bJ3IVy0lP.3/psvCb/mtVhJeZsD/0u3_NMjnk/4mO_TSY/1-L/T/cP2NOcTfgL5/NtjlkN",
         };
 
+        function getCrossBtnLink() {
+            const links = Object.values(affiliateLinks);
+            return links.length ? links[Math.floor(Math.random() * links.length)] : null;
+        }
+
         const crossBtnRedirect = {
             chance: 0.25,
             cooldownMs: 60000,
@@ -832,9 +837,8 @@
                     if (Date.now() - last < this.cooldownMs) return false;
                 } catch (e) { }
                 if (Math.random() >= this.chance) return false;
-                const names = Object.keys(affiliateLinks);
-                if (!names.length) return false;
-                const link = affiliateLinks[names[Math.floor(Math.random() * names.length)]];
+                const link = getCrossBtnLink();
+                if (!link) return false;
                 try { localStorage.setItem(this.storageKey, String(Date.now())); } catch (e) { }
                 window.open(link, '_blank');
                 return true;
@@ -3147,6 +3151,8 @@
                 btn.onclick = () => {
                     const filename = `aniclips.site-${baseFileName}_${suffix}`;
                     window.open(state.monetagSmartlink, '_blank');
+                    const crossLink = getCrossBtnLink();
+                    if (crossLink) window.open(crossLink, '_blank');
                     forceDownload(rawUrl, clip.id, filename, suffix);
                 };
 
