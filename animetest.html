@@ -2061,6 +2061,12 @@
                 holdTimer = setTimeout(() => {
                     isHolding = true;
                     card.dataset.suppressNextClick = '1';
+                    document.querySelectorAll('.clip-card.touch-hovering').forEach(other => {
+                        if (other !== card) {
+                            other.classList.remove('touch-hovering');
+                            stopPreview(other, other.getAttribute('data-clip-id'));
+                        }
+                    });
                     card.classList.add('touch-hovering');
                     if (hoverUrl) playPreview(card, hoverUrl, clipId, epIdx);
                 }, 260);
@@ -2076,13 +2082,15 @@
                 }
             }, { passive: true });
 
-            const endHold = () => {
+            const endHold = (e) => {
                 clearTimeout(holdTimer);
                 holdTimer = null;
                 if (isHolding) {
                     isHolding = false;
-                    card.classList.remove('touch-hovering');
-                    stopPreview(card, clipId);
+                    if (e.type === 'touchcancel') {
+                        card.classList.remove('touch-hovering');
+                        stopPreview(card, clipId);
+                    }
                     setTimeout(() => { delete card.dataset.suppressNextClick; }, 350);
                 }
             };
