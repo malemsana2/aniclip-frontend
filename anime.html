@@ -2969,6 +2969,16 @@
             trackDownload();
 
             const audioChoice = (state.currentAudioMode === 'dual') ? (state.selectedDownloadAudio || 'sub') : 'single';
+            const dlQuality = (suffix === 'HQ') ? 'hq' : 'fast';
+            const currentEpObj = state.episodesList.find(e => e.id == activeCtx.epId);
+            const currentEpNum = currentEpObj ? currentEpObj.number : '';
+            trackGA('clip_download_start', {
+                clip_id: clipId,
+                quality: dlQuality,
+                audio: audioChoice,
+                episode: currentEpNum
+            });
+
             let targetFilename = filename;
             if (state.currentAudioMode === 'dual') {
                 targetFilename += (audioChoice === 'dub') ? '_Dub' : '_Sub';
@@ -2983,6 +2993,13 @@
                 document.body.appendChild(a);
                 a.click();
                 setTimeout(() => a.remove(), 100);
+                trackGA('clip_download_complete', {
+                    clip_id: clipId,
+                    quality: dlQuality,
+                    audio: audioChoice,
+                    episode: currentEpNum,
+                    cached: true
+                });
                 return;
             }
             if (task.status !== 'IDLE' && task.status !== 'FAILED') return;
@@ -2996,9 +3013,22 @@
                     document.body.appendChild(a);
                     a.click();
                     setTimeout(() => a.remove(), 100);
+                    trackGA('clip_download_complete', {
+                        clip_id: clipId,
+                        quality: dlQuality,
+                        audio: audioChoice,
+                        episode: currentEpNum,
+                        cached: false
+                    });
                 }
             } catch (err) {
                 console.error("Download failed:", err);
+                trackGA('clip_download_failed', {
+                    clip_id: clipId,
+                    quality: dlQuality,
+                    audio: audioChoice,
+                    episode: currentEpNum
+                });
                 window.open(state.monetagSmartlink, '_blank');
             }
         }
@@ -3049,6 +3079,12 @@
 
             // Check if preview clip is already decrypted and in RAM
             const isCachedInRam = Boolean(blobCache[previewRaw] || (decryptedBufferCache[previewRaw] && blobCache[previewRaw]));
+            trackGA('clip_preview', {
+                clip_id: clip.id,
+                episode: epNum,
+                quality: 'fast',
+                cached: isCachedInRam
+            });
 
             if (!isCachedInRam) {
                 els.player.src = ""; els.player.poster = "";
@@ -3522,6 +3558,7 @@
 
         function openBulkConfigModal() {
             if (state.selectedClips.size === 0) return;
+            trackGA('bulk_mode_open', { clip_count: state.selectedClips.size });
             const modal = document.getElementById('bulk-modal');
             document.getElementById('bulk-config-count').textContent = state.selectedClips.size;
             setBulkQuality(state.bulkQuality);
@@ -4119,6 +4156,14 @@
             const items = Array.from(state.selectedClips.values());
             if (!items.length) return;
 
+            const bulkQual = state.bulkQuality === 'hq' ? 'hq' : 'fast';
+            const bulkAudio = state.bulkAudio || 'sub';
+            trackGA('bulk_download_start', {
+                clip_count: items.length,
+                quality: bulkQual,
+                audio: bulkAudio
+            });
+
             state.bulkAbortController = new AbortController();
             const signal = state.bulkAbortController.signal;
 
@@ -4157,11 +4202,24 @@
                         isExactTotal: true
                     });
                     state.bulkPhase = 'done';
+                    trackGA('bulk_download_complete', {
+                        clip_count: packRes.total - packRes.failed,
+                        failed_count: packRes.failed,
+                        total_selected: packRes.total,
+                        quality: bulkQual,
+                        audio: bulkAudio,
+                        zip_size_mb: Number(((packRes.receivedBytes || 0) / (1024 * 1024)).toFixed(2))
+                    });
                     triggerBulkZipSave();
                 }
             } catch (e) {
                 if (e.name !== 'AbortError') {
                     console.error('Bulk download error:', e);
+                    trackGA('bulk_download_failed', {
+                        clip_count: items.length,
+                        quality: bulkQual,
+                        audio: bulkAudio
+                    });
                     updateBulkProgressUI({
                         done: 0,
                         total: items.length,
@@ -4173,6 +4231,10 @@
         }
 
         function cancelBulkDownload() {
+            trackGA('bulk_download_cancel', {
+                clip_count: state.selectedClips.size,
+                quality: state.bulkQuality === 'hq' ? 'hq' : 'fast'
+            });
             if (state.bulkAbortController) {
                 state.bulkAbortController.abort();
                 state.bulkAbortController = null;
@@ -4184,6 +4246,42 @@
             closeBulkModal();
             toggleBulkMode(false);
         }
+
+        function trackGA(eventName, params = {}) {
+            if (typeof gtag !== 'function') return;
+            try {
+                gtag('event', eventName, {
+                    anime_slug: state.animeSlug || '',
+                    anime_id: state.animeId || '',
+                    ...params
+                });
+            } catch (_) { }
+        }
+
+        // Active foreground usage time tracker for GA4
+        let activeTimeStart = document.visibilityState === 'visible' ? Date.now() : null;
+        let accumulatedActiveMs = 0;
+
+        function flushEngagementTimeToGA() {
+            if (activeTimeStart !== null) {
+                accumulatedActiveMs += Date.now() - activeTimeStart;
+                activeTimeStart = null;
+            }
+            const seconds = Math.round(accumulatedActiveMs / 1000);
+            if (seconds >= 3) {
+                trackGA('anime_engagement_time', { active_seconds: seconds });
+                accumulatedActiveMs = 0;
+            }
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') {
+                flushEngagementTimeToGA();
+            } else if (document.visibilityState === 'visible') {
+                activeTimeStart = Date.now();
+            }
+        });
+        window.addEventListener('pagehide', flushEngagementTimeToGA);
 
         function trackDownload() { fetch(`${API_URL}/animes/${state.animeId}/track-download`, { method: 'POST' }).catch(() => { }); }
 

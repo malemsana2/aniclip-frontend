@@ -827,6 +827,12 @@
                     }
 
                     spin.classList.add('hidden');
+                    if (typeof gtag === 'function' && query.trim().length >= 2) {
+                        gtag('event', 'search', {
+                            search_term: query.trim(),
+                            results_count: matches.length
+                        });
+                    }
                     if (matches.length === 0) {
                         list.innerHTML = `<div class="p-8 text-center"><span class="material-symbols-rounded text-3xl text-slate-700 mb-2">sentiment_dissatisfied</span><p class="text-xs text-slate-500">No matches</p></div>`;
                         document.getElementById('search-footer').classList.add('hidden');
