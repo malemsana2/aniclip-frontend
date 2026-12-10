@@ -77,7 +77,7 @@
     <!-- HEADER -->
     <nav class="sticky top-0 h-14 border-b border-white/5 flex items-center px-6 bg-slate-950/80 backdrop-blur z-40">
         <div class="flex items-center gap-4">
-            <a href="admin.html"
+            <a href="admin"
                 class="w-8 h-8 rounded-full hover:bg-white/5 flex items-center justify-center text-slate-500 hover:text-white transition-all">
                 <span class="material-symbols-rounded">arrow_back</span>
             </a>
@@ -128,29 +128,39 @@
                 </div>
                 <!-- Lifetime Stats -->
                 <div class="mt-4 grid grid-cols-2 gap-2">
-                    <div class="bg-slate-950/50 p-3 rounded-lg border border-white/5 flex flex-col items-center justify-center text-center">
+                    <div
+                        class="bg-slate-950/50 p-3 rounded-lg border border-white/5 flex flex-col items-center justify-center text-center">
                         <span class="material-symbols-rounded text-purple-500 mb-1 text-xl">visibility</span>
                         <span id="lifetime-visits" class="text-sm font-black text-white">0</span>
-                        <span class="text-[8px] uppercase tracking-widest text-slate-500 font-bold mt-1">Lifetime Visits</span>
+                        <span class="text-[8px] uppercase tracking-widest text-slate-500 font-bold mt-1">Lifetime
+                            Visits</span>
                     </div>
-                    <div class="bg-slate-950/50 p-3 rounded-lg border border-white/5 flex flex-col items-center justify-center text-center">
+                    <div
+                        class="bg-slate-950/50 p-3 rounded-lg border border-white/5 flex flex-col items-center justify-center text-center">
                         <span class="material-symbols-rounded text-emerald-500 mb-1 text-xl">download</span>
                         <span id="lifetime-downloads" class="text-sm font-black text-white">0</span>
-                        <span class="text-[8px] uppercase tracking-widest text-slate-500 font-bold mt-1">Lifetime Downloads</span>
+                        <span class="text-[8px] uppercase tracking-widest text-slate-500 font-bold mt-1">Lifetime
+                            Downloads</span>
                     </div>
                     <!-- Warm Backup -->
-                    <div class="bg-slate-950/50 p-3 rounded-lg border border-white/5 flex flex-col items-center justify-center text-center">
+                    <div
+                        class="bg-slate-950/50 p-3 rounded-lg border border-white/5 flex flex-col items-center justify-center text-center">
                         <span class="material-symbols-rounded text-blue-400 mb-1 text-xl">cloud_sync</span>
                         <span class="text-sm font-black text-white leading-tight">
-                            <span id="warm-backup-count">0</span><span class="text-slate-500 text-[10px] font-bold">/<span id="warm-backup-total">?</span></span>
+                            <span id="warm-backup-count">0</span><span
+                                class="text-slate-500 text-[10px] font-bold">/<span
+                                    id="warm-backup-total">?</span></span>
                         </span>
-                        <span class="text-[8px] uppercase tracking-widest text-slate-500 font-bold mt-1">Warm Backup</span>
+                        <span class="text-[8px] uppercase tracking-widest text-slate-500 font-bold mt-1">Warm
+                            Backup</span>
                     </div>
                     <!-- Cold Backup — dims when not backed up, highlights when done -->
-                    <div id="cold-backup-cell" class="bg-slate-950/50 p-3 rounded-lg border border-white/5 flex flex-col items-center justify-center text-center opacity-30 transition-opacity duration-300">
+                    <div id="cold-backup-cell"
+                        class="bg-slate-950/50 p-3 rounded-lg border border-white/5 flex flex-col items-center justify-center text-center opacity-30 transition-opacity duration-300">
                         <span class="material-symbols-rounded text-amber-400 mb-1 text-xl">archive</span>
                         <span id="cold-backup-parts" class="text-sm font-black text-white">—</span>
-                        <span class="text-[8px] uppercase tracking-widest text-slate-500 font-bold mt-1">Cold Backup</span>
+                        <span class="text-[8px] uppercase tracking-widest text-slate-500 font-bold mt-1">Cold
+                            Backup</span>
                     </div>
                 </div>
             </div>
@@ -180,7 +190,7 @@
                         placeholder="Enter series synopsis..."></textarea>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-6 mt-2">
+                <div class="flex items-center gap-6 mt-2">
                     <label class="flex items-center gap-3 cursor-pointer group">
                         <input type="checkbox" id="anime-featured"
                             class="w-4 h-4 rounded border-slate-700 bg-slate-900 text-blue-600 focus:ring-0">
@@ -306,9 +316,12 @@
     </aside>
 
     <script>
-        const API_URL = 'https://aniclip-backend.onrender.com/api';
+        const API_URL = 'https://api.aniclips.site/api';
         const ADMIN_KEY = localStorage.getItem('aniclip_admin_key');
         const slug = new URLSearchParams(window.location.search).get('name');
+
+        // Fallback toggle variable: 1 for jsdelivr, 2 for github raw direct url
+        let FALLBACK_LEVEL = 2;
 
         let currentAnimeId = null;
         let currentMalId = null;
@@ -317,6 +330,37 @@
         // Reprocess State
         let isReprocessMode = false;
         let selectedClipsToReprocess = new Set();
+
+        const getJsDelivrUrl = (url) => {
+            if (!url) return "";
+            if (url.includes('cdn.jsdelivr.net/gh/')) {
+                return url;
+            }
+            if (url.includes('raw.githubusercontent.com/')) {
+                const parts = url.split('raw.githubusercontent.com/');
+                if (parts.length > 1) {
+                    const subParts = parts[1].split('/');
+                    if (subParts.length >= 3) {
+                        const owner = subParts[0];
+                        const repo = subParts[1];
+                        const branch = subParts[2];
+                        const path = subParts.slice(3).join('/');
+                        return `https://cdn.jsdelivr.net/gh/${owner}/${repo}@${branch}/${path}`;
+                    }
+                }
+            }
+            return url;
+        };
+
+        const getGitHubUrl = (url) => {
+            if (!url) return "";
+            if (url.includes('cdn.jsdelivr.net/gh/')) {
+                return url
+                    .replace('cdn.jsdelivr.net/gh/', 'raw.githubusercontent.com/')
+                    .replace('@', '/'); // jsDelivr uses @ for versions/branches, GitHub uses /
+            }
+            return url;
+        };
 
         // --- DECRYPTION ENGINE ---
         const cryptoCache = {};
@@ -356,7 +400,36 @@
                 const epCrypto = await getEpisodeCrypto(malId, epNum);
                 const clipIv = await deriveClipIV(epCrypto.ivSeed, clipId);
 
-                const res = await fetch(url);
+                // Build fallback chain based on configuration
+                const jsDelivrUrl = getJsDelivrUrl(url);
+                const gitHubUrl = getGitHubUrl(url);
+                const urlsToTry = [];
+                if (FALLBACK_LEVEL === 1) {
+                    if (jsDelivrUrl) urlsToTry.push(jsDelivrUrl);
+                    if (gitHubUrl && gitHubUrl !== jsDelivrUrl) urlsToTry.push(gitHubUrl);
+                } else if (FALLBACK_LEVEL === 2) {
+                    if (gitHubUrl) urlsToTry.push(gitHubUrl);
+                    if (jsDelivrUrl && jsDelivrUrl !== gitHubUrl) urlsToTry.push(jsDelivrUrl);
+                } else {
+                    urlsToTry.push(url);
+                }
+
+                let res;
+                let lastError;
+                for (const targetUrl of urlsToTry) {
+                    try {
+                        res = await fetch(targetUrl);
+                        if (res.ok) break;
+                        lastError = new Error(`Fetch failed with status ${res.status}`);
+                    } catch (err) {
+                        lastError = err;
+                    }
+                }
+
+                if (!res || !res.ok) {
+                    throw lastError || new Error("Failed to fetch all fallback URLs");
+                }
+
                 const ciphertext = await res.arrayBuffer();
                 const decryptedBuffer = await crypto.subtle.decrypt({ name: "AES-CTR", counter: clipIv, length: 128 }, epCrypto.key, ciphertext);
 
@@ -384,7 +457,7 @@
         function stopPreview(el) { const v = el.querySelector('video'); if (v) v.pause(); }
 
         async function init() {
-            if (!ADMIN_KEY) window.location.href = 'auth.html';
+            if (!ADMIN_KEY) window.location.href = 'auth';
             if (slug) {
                 await loadSeriesMetadata();
                 await loadEpisodes();
@@ -410,7 +483,7 @@
                 document.getElementById('poster-preview').src = anime.poster_url || 'https://placehold.co/300x400?text=No+Poster';
                 updateBgPreview();
                 document.getElementById('page-title').innerText = `Editing: ${anime.title || anime.name}`;
-                
+
                 // Populate Hot-Merged Stats
                 if (document.getElementById('lifetime-visits')) {
                     document.getElementById('lifetime-visits').innerText = (anime.visit_count || 0).toLocaleString();
@@ -681,7 +754,7 @@
                     headers: { 'Authorization': `Bearer ${ADMIN_KEY}` }
                 });
                 if (res.ok) {
-                    window.location.href = 'admin.html';
+                    window.location.href = 'admin';
                 } else {
                     alert("Failed to delete series.");
                 }
