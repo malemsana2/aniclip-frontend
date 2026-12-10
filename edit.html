@@ -121,7 +121,11 @@
                         class="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity"
                         src="https://placehold.co/300x400?text=Poster">
                     <div
-                        class="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
+                        class="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black to-transparent opacity-0 group-hover:opacity-100 transition-opacity space-y-2">
+                        <label class="w-full bg-blue-600/90 hover:bg-blue-500 text-white text-[10px] font-black uppercase tracking-widest py-1.5 rounded flex items-center justify-center gap-1.5 cursor-pointer transition-colors">
+                            <span class="material-symbols-rounded text-sm">cloud_upload</span> Upload Poster
+                            <input type="file" accept="image/*" class="hidden" onchange="if (this.files[0]) uploadEditImage(this.files[0], 'poster'); this.value='';">
+                        </label>
                         <input type="text" id="anime-poster" onchange="updatePreview()" placeholder="Poster URL"
                             class="w-full bg-black/50 backdrop-blur-md border border-white/10 text-[10px] p-2 rounded text-white outline-none">
                     </div>
@@ -207,7 +211,13 @@
                             <span class="material-symbols-rounded text-sm text-purple-400">wallpaper</span>
                             Background Featured Image (16:9)
                         </label>
-                        <button type="button" onclick="clearBgPreview()" class="text-[9px] font-bold text-slate-500 hover:text-red-400 uppercase">Clear</button>
+                        <div class="flex items-center gap-3">
+                            <label class="text-[9px] font-black text-purple-400 hover:text-purple-300 uppercase cursor-pointer flex items-center gap-1">
+                                <span class="material-symbols-rounded text-[13px]">cloud_upload</span> Upload
+                                <input type="file" accept="image/*" class="hidden" onchange="if (this.files[0]) uploadEditImage(this.files[0], 'bg'); this.value='';">
+                            </label>
+                            <button type="button" onclick="clearBgPreview()" class="text-[9px] font-bold text-slate-500 hover:text-red-400 uppercase">Clear</button>
+                        </div>
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
                         <div class="aspect-video rounded-lg bg-black border border-white/10 overflow-hidden flex items-center justify-center">
@@ -1088,6 +1098,38 @@
         function clearBgPreview() {
             document.getElementById('anime-background').value = '';
             updateBgPreview();
+        }
+
+        async function uploadEditImage(file, type) {
+            const status = document.getElementById('save-status');
+            status.innerText = 'Compressing & uploading to ImgBB...';
+            status.style.opacity = '1';
+            try {
+                const dataUrl = await new Promise((resolve, reject) => {
+                    const r = new FileReader();
+                    r.onload = () => resolve(r.result);
+                    r.onerror = () => reject(new Error('Failed to read file'));
+                    r.readAsDataURL(file);
+                });
+                const slug = document.getElementById('anime-slug').value || 'anime';
+                const res = await fetch(`${API_URL}/admin/upload-image`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${ADMIN_KEY}` },
+                    body: JSON.stringify({ image: dataUrl, name: `${slug}-${type}` })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || data.error || `HTTP ${res.status}`);
+                if (type === 'poster') {
+                    document.getElementById('anime-poster').value = data.url;
+                    updatePreview();
+                } else {
+                    document.getElementById('anime-background').value = data.url;
+                    updateBgPreview();
+                }
+                status.innerText = `Uploaded WebP (${Math.round((data.size || 0) / 1024)} KB) — click Save Changes`;
+            } catch (e) {
+                status.innerText = `Upload Failed: ${e.message}`;
+            }
         }
 
         function closeDrawer() {

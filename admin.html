@@ -348,13 +348,21 @@
                 <div id="settings-panel-${key}" class="${isOpen ? '' : 'hidden'} mt-3 pt-3 border-t border-white/10 space-y-3">
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <!-- Custom Poster Upload-like Box -->
-                        <div class="border-2 border-dashed border-white/10 hover:border-blue-500/40 rounded-xl p-3 bg-slate-900/50 transition-colors">
+                        <div class="border-2 border-dashed border-white/10 hover:border-blue-500/40 rounded-xl p-3 bg-slate-900/50 transition-colors"
+                            ondragover="event.preventDefault()"
+                            ondrop="event.preventDefault(); if (event.dataTransfer.files[0]) handleFeaturedFileUpload(event.dataTransfer.files[0], ${a.id}, '${key}', 'poster', '${escapeHtml(a.slug)}')">
                             <div class="flex items-center justify-between mb-2">
                                 <span class="text-[10px] font-black uppercase tracking-widest text-slate-300 flex items-center gap-1.5">
                                     <span class="material-symbols-rounded text-[15px] text-blue-400">image</span>
                                     Custom Poster (3:4)
                                 </span>
-                                <button onclick="clearFeaturedField('${key}', 'poster')" class="text-[9px] font-bold text-slate-500 hover:text-red-400 uppercase">Clear</button>
+                                <div class="flex items-center gap-2">
+                                    <label class="text-[9px] font-black text-blue-400 hover:text-blue-300 uppercase cursor-pointer flex items-center gap-1">
+                                        <span class="material-symbols-rounded text-[13px]">cloud_upload</span> Upload
+                                        <input type="file" accept="image/*" class="hidden" onchange="if (this.files[0]) handleFeaturedFileUpload(this.files[0], ${a.id}, '${key}', 'poster', '${escapeHtml(a.slug)}'); this.value='';">
+                                    </label>
+                                    <button onclick="clearFeaturedField('${key}', 'poster')" class="text-[9px] font-bold text-slate-500 hover:text-red-400 uppercase">Clear</button>
+                                </div>
                             </div>
                             <div class="flex gap-3 items-start">
                                 <div class="w-16 h-24 rounded-lg bg-slate-950 border border-white/10 overflow-hidden flex-shrink-0 flex items-center justify-center">
@@ -367,23 +375,31 @@
                                 <div class="flex-grow space-y-1.5">
                                     <input type="url" id="feat-poster-input-${key}" value="${escapeHtml(a.poster_url || '')}"
                                         oninput="previewFeaturedImage('${key}', 'poster')"
-                                        placeholder="Paste direct image link (e.g. https://i.ibb.co/...)"
+                                        placeholder="Paste URL or upload/drop image..."
                                         class="w-full bg-slate-950 border border-slate-800 focus:border-blue-500 rounded-lg px-3 py-2 text-[11px] text-slate-200 outline-none font-mono">
                                     <p id="feat-poster-status-${key}" class="text-[9px] font-bold text-slate-500">
-                                        ${a.poster_url ? 'Image link ready' : 'Paste a direct ImgBB / CDN image URL'}
+                                        ${a.poster_url ? 'Image link ready' : 'Drop image, click Upload, or paste URL'}
                                     </p>
                                 </div>
                             </div>
                         </div>
 
                         <!-- Custom Background Upload-like Box -->
-                        <div class="border-2 border-dashed border-white/10 hover:border-purple-500/40 rounded-xl p-3 bg-slate-900/50 transition-colors">
+                        <div class="border-2 border-dashed border-white/10 hover:border-purple-500/40 rounded-xl p-3 bg-slate-900/50 transition-colors"
+                            ondragover="event.preventDefault()"
+                            ondrop="event.preventDefault(); if (event.dataTransfer.files[0]) handleFeaturedFileUpload(event.dataTransfer.files[0], ${a.id}, '${key}', 'bg', '${escapeHtml(a.slug)}')">
                             <div class="flex items-center justify-between mb-2">
                                 <span class="text-[10px] font-black uppercase tracking-widest text-slate-300 flex items-center gap-1.5">
                                     <span class="material-symbols-rounded text-[15px] text-purple-400">wallpaper</span>
                                     Custom Background (16:9)
                                 </span>
-                                <button onclick="clearFeaturedField('${key}', 'bg')" class="text-[9px] font-bold text-slate-500 hover:text-red-400 uppercase">Clear</button>
+                                <div class="flex items-center gap-2">
+                                    <label class="text-[9px] font-black text-purple-400 hover:text-purple-300 uppercase cursor-pointer flex items-center gap-1">
+                                        <span class="material-symbols-rounded text-[13px]">cloud_upload</span> Upload
+                                        <input type="file" accept="image/*" class="hidden" onchange="if (this.files[0]) handleFeaturedFileUpload(this.files[0], ${a.id}, '${key}', 'bg', '${escapeHtml(a.slug)}'); this.value='';">
+                                    </label>
+                                    <button onclick="clearFeaturedField('${key}', 'bg')" class="text-[9px] font-bold text-slate-500 hover:text-red-400 uppercase">Clear</button>
+                                </div>
                             </div>
                             <div class="space-y-2">
                                 <div class="w-full h-20 rounded-lg bg-slate-950 border border-white/10 overflow-hidden flex items-center justify-center">
@@ -398,10 +414,10 @@
                                 </div>
                                 <input type="url" id="feat-bg-input-${key}" value="${escapeHtml(a.background_url || '')}"
                                     oninput="previewFeaturedImage('${key}', 'bg')"
-                                    placeholder="Paste direct background link (e.g. https://i.ibb.co/...)"
+                                    placeholder="Paste URL or upload/drop image..."
                                     class="w-full bg-slate-950 border border-slate-800 focus:border-purple-500 rounded-lg px-3 py-2 text-[11px] text-slate-200 outline-none font-mono">
                                 <p id="feat-bg-status-${key}" class="text-[9px] font-bold text-slate-500">
-                                    ${a.background_url ? 'Background link ready' : 'Paste a direct ImgBB / CDN image URL'}
+                                    ${a.background_url ? 'Background link ready' : 'Drop image, click Upload, or paste URL'}
                                 </p>
                             </div>
                         </div>
@@ -560,6 +576,46 @@
             const input = document.getElementById(`feat-${type}-input-${key}`);
             input.value = '';
             previewFeaturedImage(key, type);
+        }
+
+        function readFileAsDataUrl(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = () => reject(new Error('Failed to read image file'));
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function handleFeaturedFileUpload(file, id, key, type, slug) {
+            const status = document.getElementById(`feat-${type}-status-${key}`);
+            const input = document.getElementById(`feat-${type}-input-${key}`);
+            if (!file.type.startsWith('image/')) {
+                status.className = 'text-[9px] font-bold text-red-400';
+                status.innerText = 'Please select a valid image file';
+                return;
+            }
+
+            status.className = 'text-[9px] font-bold text-blue-400';
+            status.innerText = 'Compressing to 1080p WebP & uploading to ImgBB...';
+
+            try {
+                const dataUrl = await readFileAsDataUrl(file);
+                const res = await safeRequest('/admin/upload-image', 'POST', {
+                    image: dataUrl,
+                    name: `${slug || id}-${type}`
+                });
+                input.value = res.url;
+                previewFeaturedImage(key, type);
+                const kb = res.size ? Math.round(res.size / 1024) : '?';
+                status.className = 'text-[9px] font-bold text-emerald-400';
+                status.innerText = `Uploaded WebP (${kb} KB) — saving...`;
+                await saveFeaturedImages(id, key);
+            } catch (e) {
+                status.className = 'text-[9px] font-bold text-red-400';
+                status.innerText = e.message || 'Upload failed';
+                showError(e.message);
+            }
         }
 
         async function saveFeaturedImages(id, key) {
