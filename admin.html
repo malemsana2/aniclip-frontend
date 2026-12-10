@@ -42,15 +42,15 @@
                 </div>
                 <div class="h-6 w-px bg-white/10"></div>
                 <div class="flex items-center gap-6 text-[10px] font-black uppercase tracking-widest">
-                    <a href="admin" class="text-blue-400 flex items-center gap-2"><span
+                    <a href="admin.html" class="text-blue-400 flex items-center gap-2"><span
                             class="material-symbols-rounded text-sm">dashboard</span> Main Panel</a>
-                    <a href="production"
+                    <a href="production.html"
                         class="text-slate-500 hover:text-white transition-colors flex items-center gap-2"><span
                             class="material-symbols-rounded text-sm">precision_manufacturing</span> Production</a>
-                    <a href="storage"
+                    <a href="storage.html"
                         class="text-slate-500 hover:text-white transition-colors flex items-center gap-2"><span
                             class="material-symbols-rounded text-sm">database</span> Storage</a>
-                    <a href="ad-dash"
+                    <a href="ad-dash.html"
                         class="text-slate-500 hover:text-white transition-colors flex items-center gap-2"><span
                             class="material-symbols-rounded text-sm">monitoring</span> Ad Revenue</a>
                 </div>
@@ -71,8 +71,7 @@
             </div>
             <div class="stat-tile flex items-center gap-3 px-6 min-w-[160px]">
                 <div class="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-400">
-                    <span class="material-symbols-rounded">download</span>
-                </div>
+                    <span class="material-symbols-rounded">download</span></div>
                 <div class="flex items-baseline gap-2"><span id="stat-downloads"
                         class="text-xl font-black text-white">0</span><span
                         class="text-[9px] font-black text-emerald-500 uppercase tracking-tighter">Downloads</span></div>
@@ -83,15 +82,18 @@
                 <div class="flex items-baseline gap-2"><span id="stat-visits"
                         class="text-xl font-black text-white">0</span><span
                         class="text-[9px] font-black text-purple-500 uppercase tracking-tighter">Visits</span></div>
-
+                
                 <!-- History Trigger -->
-                <button onclick="toggleHistoryModal()"
-                    class="absolute right-2 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-all bg-slate-800 hover:bg-slate-700 p-1.5 rounded-md text-slate-400 hover:text-white"
-                    title="View Detailed History">
+                <button onclick="toggleHistoryModal()" class="absolute right-2 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-all bg-slate-800 hover:bg-slate-700 p-1.5 rounded-md text-slate-400 hover:text-white" title="View Detailed History">
                     <span class="material-symbols-rounded text-[16px]">history</span>
                 </button>
             </div>
-            <div class="flex-grow flex items-center px-6 justify-end">
+            <div class="flex-grow flex items-center px-6 justify-end gap-3">
+                <button onclick="toggleFeaturedModal()" id="featured-trigger-btn"
+                    class="flex items-center gap-2 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-400 px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all">
+                    <span class="material-symbols-rounded text-[16px]">star</span>
+                    <span>Featured (<span id="featured-count-badge">0</span>/5)</span>
+                </button>
                 <input type="text" id="lib-search" onkeyup="filterLibrary()" placeholder="Filter library..."
                     class="w-64 bg-slate-900 border border-slate-800 text-slate-200 pl-4 pr-4 py-1.5 rounded-lg focus:border-blue-500 outline-none text-xs font-medium">
             </div>
@@ -99,15 +101,12 @@
     </div>
 
     <!-- History Modal -->
-    <div id="history-modal"
-        class="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300">
-        <div class="bg-slate-900 border border-white/10 w-full max-w-md rounded-2xl shadow-2xl overflow-hidden scale-95 transition-transform duration-300"
-            id="history-modal-content">
+    <div id="history-modal" class="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300">
+        <div class="bg-slate-900 border border-white/10 w-full max-w-md rounded-2xl shadow-2xl overflow-hidden scale-95 transition-transform duration-300" id="history-modal-content">
             <div class="p-4 border-b border-white/5 flex items-center justify-between bg-slate-950/50">
                 <div class="flex items-center gap-3">
                     <span class="material-symbols-rounded text-blue-500">analytics</span>
-                    <h2 class="text-[10px] font-black uppercase tracking-widest text-white">System Analytics History
-                    </h2>
+                    <h2 class="text-[10px] font-black uppercase tracking-widest text-white">System Analytics History</h2>
                 </div>
                 <button onclick="toggleHistoryModal()" class="text-slate-500 hover:text-white transition-colors">
                     <span class="material-symbols-rounded">close</span>
@@ -115,8 +114,7 @@
             </div>
             <div class="max-h-[400px] overflow-y-auto">
                 <table class="w-full text-left">
-                    <thead
-                        class="bg-slate-950/80 text-[8px] font-black text-slate-500 uppercase sticky top-0 border-b border-white/5">
+                    <thead class="bg-slate-950/80 text-[8px] font-black text-slate-500 uppercase sticky top-0 border-b border-white/5">
                         <tr>
                             <th class="px-6 py-3">Date</th>
                             <th class="px-6 py-3 text-right">Visits</th>
@@ -130,6 +128,61 @@
             </div>
             <div class="p-3 bg-slate-950/50 border-t border-white/5 text-center">
                 <p class="text-[8px] font-bold text-slate-600 uppercase tracking-widest">Full Activity History Log</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Featured Anime Controller Modal -->
+    <div id="featured-modal" class="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300 p-4">
+        <div class="bg-slate-900 border border-white/10 w-full max-w-4xl rounded-2xl shadow-2xl overflow-hidden scale-95 transition-transform duration-300 flex flex-col max-h-[90vh]" id="featured-modal-content">
+            <div class="p-4 border-b border-white/5 flex items-center justify-between bg-slate-950/60">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center text-amber-400">
+                        <span class="material-symbols-rounded">star</span>
+                    </div>
+                    <div>
+                        <h2 class="text-xs font-black uppercase tracking-widest text-white">Featured Anime Controller</h2>
+                        <p class="text-[10px] text-slate-400">Select up to 5 spotlight animes and paste direct image links (e.g. ImgBB) for custom poster &amp; hero background.</p>
+                    </div>
+                </div>
+                <button onclick="toggleFeaturedModal()" class="text-slate-500 hover:text-white transition-colors p-1">
+                    <span class="material-symbols-rounded">close</span>
+                </button>
+            </div>
+
+            <!-- Modal Body: Currently Featured + All Animes -->
+            <div class="p-4 overflow-y-auto space-y-6 flex-grow">
+                <!-- Currently Featured Section -->
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-[10px] font-black uppercase tracking-widest text-amber-400 flex items-center gap-1.5">
+                            <span class="material-symbols-rounded text-[15px]">star</span>
+                            Currently Featured (<span id="featured-section-count">0</span>)
+                        </h3>
+                        <span id="featured-limit-warning" class="hidden text-[10px] font-bold text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2.5 py-1 rounded-md">
+                            More than 5 featured: public API shows the newest 5.
+                        </span>
+                    </div>
+                    <div id="featured-list" class="space-y-3">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+
+                <!-- All Animes Bottom List -->
+                <div class="border-t border-white/10 pt-5">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                        <h3 class="text-[10px] font-black uppercase tracking-widest text-slate-300 flex items-center gap-1.5">
+                            <span class="material-symbols-rounded text-[15px] text-blue-400">library_books</span>
+                            All Animes — Select to Feature or Edit Background/Poster
+                        </h3>
+                        <input type="text" id="featured-all-search" oninput="renderAllAnimesInModal()"
+                            placeholder="Search all animes..."
+                            class="w-60 bg-slate-950 border border-slate-800 text-slate-200 px-3 py-1.5 rounded-lg focus:border-blue-500 outline-none text-xs">
+                    </div>
+                    <div id="featured-all-list" class="space-y-2">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -175,7 +228,7 @@
     </main>
 
     <script>
-        const API_URL = 'https://api.aniclips.site/api';
+        const API_URL = 'https://aniclip-backend.onrender.com/api';
         const ADMIN_KEY = localStorage.getItem('aniclip_admin_key');
         let tableCache = [];
 
@@ -194,7 +247,7 @@
         }
 
         async function init() {
-            if (!ADMIN_KEY) { window.location.href = 'auth'; return; }
+            if (!ADMIN_KEY) { window.location.href = 'auth.html'; return; }
             document.getElementById('api-error-banner').classList.add('hidden');
             document.getElementById('lib-body').innerHTML = `<tr><td colspan="3" class="p-20 text-center text-slate-600 text-[10px] font-black uppercase tracking-widest italic animate-pulse">Establishing secure link...</td></tr>`;
 
@@ -207,6 +260,7 @@
 
                 tableCache = await safeFetch('/admin/animes');
                 renderTable(tableCache);
+                updateFeaturedUI();
 
                 // Fetch history in the background so it doesn't block the main render
                 safeFetch('/admin/history').then(history => renderHistory(history)).catch(e => {
@@ -236,17 +290,315 @@
                     <div class="flex items-center gap-4">
                         <img src="${a.poster_url || 'https://placehold.co/40x50'}" class="w-8 h-10 object-cover rounded bg-slate-800 border border-white/5">
                         <div>
-                            <div class="text-xs font-bold text-white group-hover:text-blue-400 transition-colors">${a.title || a.name || a.slug}</div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-bold text-white group-hover:text-blue-400 transition-colors">${a.title || a.name || a.slug}</span>
+                                ${a.is_featured ? '<span class="text-[8px] font-black uppercase tracking-widest bg-amber-500/15 text-amber-400 border border-amber-500/30 px-1.5 py-0.5 rounded">Featured</span>' : ''}
+                            </div>
                             <div class="text-[9px] text-slate-500 font-mono mt-0.5">${a.slug || a.name}</div>
                         </div>
                     </div>
                 </td>
                 <td class="px-6 py-4"><span class="text-[10px] font-black text-emerald-400 uppercase">Secure</span></td>
                 <td class="px-6 py-4 text-right">
-                    <a href="edit?name=${a.slug || a.name}" class="bg-slate-800 hover:bg-blue-600 text-white px-3 py-1 rounded text-[9px] font-black uppercase transition-all">Edit Metadata</a>
+                    <a href="edit.html?name=${a.slug || a.name}" class="bg-slate-800 hover:bg-blue-600 text-white px-3 py-1 rounded text-[9px] font-black uppercase transition-all">Edit Metadata</a>
                 </td>
             </tr>
             `).join('');
+        }
+
+        async function safeRequest(endpoint, method, body) {
+            const res = await fetch(`${API_URL}${endpoint}`, {
+                method,
+                headers: {
+                    'Authorization': `Bearer ${ADMIN_KEY}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(body)
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.detail || data.error || `HTTP ${res.status}`);
+            return data;
+        }
+
+        async function toggleFeaturedQuick(id, nextState) {
+            try {
+                const res = await safeRequest(`/admin/animes/${id}/featured`, 'PUT', { is_featured: nextState });
+                const idx = tableCache.findIndex(a => a.id === id);
+                if (idx !== -1 && res.anime) tableCache[idx] = res.anime;
+                filterLibrary();
+                updateFeaturedUI();
+            } catch (e) {
+                showError(e.message);
+            }
+        }
+
+        const openSettingsKeys = new Set();
+
+        function renderSettingsDrawer(a, scope) {
+            const key = `${scope}-${a.id}`;
+            const isOpen = openSettingsKeys.has(key);
+            return `
+                <div id="settings-panel-${key}" class="${isOpen ? '' : 'hidden'} mt-3 pt-3 border-t border-white/10 space-y-3">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Custom Poster Upload-like Box -->
+                        <div class="border-2 border-dashed border-white/10 hover:border-blue-500/40 rounded-xl p-3 bg-slate-900/50 transition-colors">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[10px] font-black uppercase tracking-widest text-slate-300 flex items-center gap-1.5">
+                                    <span class="material-symbols-rounded text-[15px] text-blue-400">image</span>
+                                    Custom Poster (3:4)
+                                </span>
+                                <button onclick="clearFeaturedField('${key}', 'poster')" class="text-[9px] font-bold text-slate-500 hover:text-red-400 uppercase">Clear</button>
+                            </div>
+                            <div class="flex gap-3 items-start">
+                                <div class="w-16 h-24 rounded-lg bg-slate-950 border border-white/10 overflow-hidden flex-shrink-0 flex items-center justify-center">
+                                    <img id="feat-poster-preview-${key}" src="${escapeHtml(a.poster_url || '')}"
+                                        onload="setPreviewState('feat-poster-status-${key}', true)"
+                                        onerror="setPreviewState('feat-poster-status-${key}', false, this)"
+                                        class="w-full h-full object-cover ${a.poster_url ? '' : 'hidden'}">
+                                    <span class="material-symbols-rounded text-slate-700 text-2xl ${a.poster_url ? 'hidden' : ''}" id="feat-poster-placeholder-${key}">add_photo_alternate</span>
+                                </div>
+                                <div class="flex-grow space-y-1.5">
+                                    <input type="url" id="feat-poster-input-${key}" value="${escapeHtml(a.poster_url || '')}"
+                                        oninput="previewFeaturedImage('${key}', 'poster')"
+                                        placeholder="Paste direct image link (e.g. https://i.ibb.co/...)"
+                                        class="w-full bg-slate-950 border border-slate-800 focus:border-blue-500 rounded-lg px-3 py-2 text-[11px] text-slate-200 outline-none font-mono">
+                                    <p id="feat-poster-status-${key}" class="text-[9px] font-bold text-slate-500">
+                                        ${a.poster_url ? 'Image link ready' : 'Paste a direct ImgBB / CDN image URL'}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Custom Background Upload-like Box -->
+                        <div class="border-2 border-dashed border-white/10 hover:border-purple-500/40 rounded-xl p-3 bg-slate-900/50 transition-colors">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[10px] font-black uppercase tracking-widest text-slate-300 flex items-center gap-1.5">
+                                    <span class="material-symbols-rounded text-[15px] text-purple-400">wallpaper</span>
+                                    Custom Background (16:9)
+                                </span>
+                                <button onclick="clearFeaturedField('${key}', 'bg')" class="text-[9px] font-bold text-slate-500 hover:text-red-400 uppercase">Clear</button>
+                            </div>
+                            <div class="space-y-2">
+                                <div class="w-full h-20 rounded-lg bg-slate-950 border border-white/10 overflow-hidden flex items-center justify-center">
+                                    <img id="feat-bg-preview-${key}" src="${escapeHtml(a.background_url || '')}"
+                                        onload="setPreviewState('feat-bg-status-${key}', true)"
+                                        onerror="setPreviewState('feat-bg-status-${key}', false, this)"
+                                        class="w-full h-full object-cover ${a.background_url ? '' : 'hidden'}">
+                                    <div class="flex flex-col items-center text-slate-700 ${a.background_url ? 'hidden' : ''}" id="feat-bg-placeholder-${key}">
+                                        <span class="material-symbols-rounded text-xl">panorama</span>
+                                        <span class="text-[9px] font-bold uppercase tracking-widest mt-0.5">16:9 Hero Backdrop</span>
+                                    </div>
+                                </div>
+                                <input type="url" id="feat-bg-input-${key}" value="${escapeHtml(a.background_url || '')}"
+                                    oninput="previewFeaturedImage('${key}', 'bg')"
+                                    placeholder="Paste direct background link (e.g. https://i.ibb.co/...)"
+                                    class="w-full bg-slate-950 border border-slate-800 focus:border-purple-500 rounded-lg px-3 py-2 text-[11px] text-slate-200 outline-none font-mono">
+                                <p id="feat-bg-status-${key}" class="text-[9px] font-bold text-slate-500">
+                                    ${a.background_url ? 'Background link ready' : 'Paste a direct ImgBB / CDN image URL'}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex justify-end">
+                        <button onclick="saveFeaturedImages(${a.id}, '${key}')" id="save-feat-btn-${key}"
+                            class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-1.5">
+                            <span class="material-symbols-rounded text-[14px]">save</span> Save Poster &amp; Background
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleAnimeSettings(key) {
+            const panel = document.getElementById(`settings-panel-${key}`);
+            if (!panel) return;
+            const isHidden = panel.classList.toggle('hidden');
+            if (isHidden) openSettingsKeys.delete(key);
+            else openSettingsKeys.add(key);
+        }
+
+        function updateFeaturedUI() {
+            const featured = tableCache.filter(a => a.is_featured);
+
+            document.getElementById('featured-count-badge').innerText = featured.length;
+            document.getElementById('featured-section-count').innerText = featured.length;
+            const warn = document.getElementById('featured-limit-warning');
+            if (featured.length > 5) warn.classList.remove('hidden');
+            else warn.classList.add('hidden');
+
+            const list = document.getElementById('featured-list');
+            if (featured.length === 0) {
+                list.innerHTML = `
+                    <div class="border-2 border-dashed border-white/10 rounded-xl p-8 text-center">
+                        <span class="material-symbols-rounded text-3xl text-slate-600 mb-1">star_outline</span>
+                        <p class="text-xs font-bold text-slate-400">No featured animes selected yet.</p>
+                        <p class="text-[10px] text-slate-500 mt-1">Select any anime from the list below to add it here.</p>
+                    </div>`;
+            } else {
+                list.innerHTML = featured.map(a => {
+                    const key = `feat-${a.id}`;
+                    return `
+                        <div class="bg-slate-950/70 border border-amber-500/20 rounded-xl p-3">
+                            <div class="flex items-center justify-between gap-3">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <img src="${escapeHtml(a.poster_url || 'https://placehold.co/40x50')}" class="w-8 h-10 object-cover rounded bg-slate-800 border border-white/10 flex-shrink-0">
+                                    <div class="min-w-0">
+                                        <div class="text-xs font-black text-white truncate">${escapeHtml(a.title || a.slug)}</div>
+                                        <div class="text-[10px] font-mono text-slate-500 truncate">${escapeHtml(a.slug)} ${a.background_url ? '• <span class="text-purple-400">Custom BG set</span>' : ''}</div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-2 flex-shrink-0">
+                                    <button onclick="toggleAnimeSettings('${key}')"
+                                        class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-1">
+                                        <span class="material-symbols-rounded text-[14px]">tune</span> Settings
+                                    </button>
+                                    <button onclick="toggleFeaturedQuick(${a.id}, false)"
+                                        class="bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 text-red-400 px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all">
+                                        Unfeature
+                                    </button>
+                                </div>
+                            </div>
+                            ${renderSettingsDrawer(a, 'feat')}
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            renderAllAnimesInModal();
+        }
+
+        function renderAllAnimesInModal() {
+            const container = document.getElementById('featured-all-list');
+            const q = (document.getElementById('featured-all-search')?.value || '').toLowerCase();
+            const filtered = tableCache.filter(a =>
+                (a.title || '').toLowerCase().includes(q) || (a.slug || a.name || '').toLowerCase().includes(q)
+            );
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="p-6 text-center text-slate-500 text-xs">No matching animes found.</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(a => {
+                const key = `all-${a.id}`;
+                return `
+                    <div class="bg-slate-950/50 border border-white/5 hover:border-white/15 rounded-xl p-3 transition-colors">
+                        <div class="flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <img src="${escapeHtml(a.poster_url || 'https://placehold.co/40x50')}" class="w-8 h-10 object-cover rounded bg-slate-800 border border-white/10 flex-shrink-0">
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-xs font-bold text-white truncate">${escapeHtml(a.title || a.slug)}</span>
+                                        ${a.is_featured ? '<span class="text-[8px] font-black uppercase tracking-widest bg-amber-500/15 text-amber-400 border border-amber-500/30 px-1.5 py-0.5 rounded flex-shrink-0">Featured</span>' : ''}
+                                    </div>
+                                    <div class="text-[10px] font-mono text-slate-500 truncate">${escapeHtml(a.slug)} ${a.background_url ? '• <span class="text-purple-400">BG set</span>' : ''}</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 flex-shrink-0">
+                                <button onclick="toggleAnimeSettings('${key}')"
+                                    class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-1">
+                                    <span class="material-symbols-rounded text-[14px]">tune</span> Settings
+                                </button>
+                                <button onclick="toggleFeaturedQuick(${a.id}, ${!a.is_featured})"
+                                    class="${a.is_featured ? 'bg-amber-500/20 text-amber-400 border border-amber-500/40 hover:bg-red-500/20 hover:text-red-400 hover:border-red-500/30' : 'bg-amber-500 hover:bg-amber-400 text-slate-950'} px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all">
+                                    ${a.is_featured ? 'Featured ✓' : 'Select'}
+                                </button>
+                            </div>
+                        </div>
+                        ${renderSettingsDrawer(a, 'all')}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function previewFeaturedImage(key, type) {
+            const input = document.getElementById(`feat-${type}-input-${key}`);
+            const img = document.getElementById(`feat-${type}-preview-${key}`);
+            const placeholder = document.getElementById(`feat-${type}-placeholder-${key}`);
+            const status = document.getElementById(`feat-${type}-status-${key}`);
+            const url = input.value.trim();
+
+            if (!url) {
+                img.classList.add('hidden');
+                img.removeAttribute('src');
+                if (placeholder) placeholder.classList.remove('hidden');
+                status.className = 'text-[9px] font-bold text-slate-500';
+                status.innerText = 'Cleared (will save as empty)';
+                return;
+            }
+
+            if (placeholder) placeholder.classList.add('hidden');
+            img.classList.remove('hidden');
+            status.className = 'text-[9px] font-bold text-blue-400';
+            status.innerText = 'Loading preview...';
+            img.src = url;
+        }
+
+        function setPreviewState(statusId, ok, imgEl) {
+            const status = document.getElementById(statusId);
+            if (!status) return;
+            if (ok) {
+                status.className = 'text-[9px] font-bold text-emerald-400';
+                status.innerText = 'Preview loaded';
+            } else {
+                if (imgEl && !imgEl.getAttribute('src')) return;
+                status.className = 'text-[9px] font-bold text-amber-400';
+                status.innerText = 'Could not preview URL (check direct image link)';
+            }
+        }
+
+        function clearFeaturedField(key, type) {
+            const input = document.getElementById(`feat-${type}-input-${key}`);
+            input.value = '';
+            previewFeaturedImage(key, type);
+        }
+
+        async function saveFeaturedImages(id, key) {
+            const btn = document.getElementById(`save-feat-btn-${key}`);
+            const posterUrl = document.getElementById(`feat-poster-input-${key}`).value.trim();
+            const bgUrl = document.getElementById(`feat-bg-input-${key}`).value.trim();
+            const originalHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<span class="material-symbols-rounded text-[14px] animate-spin">sync</span> Saving...';
+
+            try {
+                const res = await safeRequest(`/admin/animes/${id}/featured`, 'PUT', {
+                    poster_url: posterUrl,
+                    background_url: bgUrl
+                });
+                const idx = tableCache.findIndex(a => a.id === id);
+                if (idx !== -1 && res.anime) tableCache[idx] = res.anime;
+                filterLibrary();
+                updateFeaturedUI();
+                const refreshedBtn = document.getElementById(`save-feat-btn-${key}`);
+                if (refreshedBtn) {
+                    refreshedBtn.innerHTML = '<span class="material-symbols-rounded text-[14px]">check</span> Saved!';
+                    setTimeout(() => { refreshedBtn.innerHTML = originalHtml; refreshedBtn.disabled = false; }, 1200);
+                }
+            } catch (e) {
+                showError(e.message);
+                btn.innerHTML = originalHtml;
+                btn.disabled = false;
+            }
+        }
+
+        function toggleFeaturedModal() {
+            const modal = document.getElementById('featured-modal');
+            const content = document.getElementById('featured-modal-content');
+            const isVisible = !modal.classList.contains('opacity-0');
+
+            if (isVisible) {
+                modal.classList.add('opacity-0', 'pointer-events-none');
+                content.classList.add('scale-95');
+            } else {
+                updateFeaturedUI();
+                modal.classList.remove('opacity-0', 'pointer-events-none');
+                content.classList.remove('scale-95');
+            }
         }
 
         function renderHistory(data) {
@@ -283,7 +635,7 @@
             renderTable(tableCache.filter(a => (a.title || '').toLowerCase().includes(q) || (a.slug || a.name || '').toLowerCase().includes(q)));
         }
 
-        function logout() { localStorage.removeItem('aniclip_admin_key'); window.location.href = 'auth'; }
+        function logout() { localStorage.removeItem('aniclip_admin_key'); window.location.href = 'auth.html'; }
 
         window.onload = init;
     </script>

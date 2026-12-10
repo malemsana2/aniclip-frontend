@@ -77,7 +77,7 @@
     <!-- HEADER -->
     <nav class="sticky top-0 h-14 border-b border-white/5 flex items-center px-6 bg-slate-950/80 backdrop-blur z-40">
         <div class="flex items-center gap-4">
-            <a href="admin"
+            <a href="admin.html"
                 class="w-8 h-8 rounded-full hover:bg-white/5 flex items-center justify-center text-slate-500 hover:text-white transition-all">
                 <span class="material-symbols-rounded">arrow_back</span>
             </a>
@@ -128,39 +128,29 @@
                 </div>
                 <!-- Lifetime Stats -->
                 <div class="mt-4 grid grid-cols-2 gap-2">
-                    <div
-                        class="bg-slate-950/50 p-3 rounded-lg border border-white/5 flex flex-col items-center justify-center text-center">
+                    <div class="bg-slate-950/50 p-3 rounded-lg border border-white/5 flex flex-col items-center justify-center text-center">
                         <span class="material-symbols-rounded text-purple-500 mb-1 text-xl">visibility</span>
                         <span id="lifetime-visits" class="text-sm font-black text-white">0</span>
-                        <span class="text-[8px] uppercase tracking-widest text-slate-500 font-bold mt-1">Lifetime
-                            Visits</span>
+                        <span class="text-[8px] uppercase tracking-widest text-slate-500 font-bold mt-1">Lifetime Visits</span>
                     </div>
-                    <div
-                        class="bg-slate-950/50 p-3 rounded-lg border border-white/5 flex flex-col items-center justify-center text-center">
+                    <div class="bg-slate-950/50 p-3 rounded-lg border border-white/5 flex flex-col items-center justify-center text-center">
                         <span class="material-symbols-rounded text-emerald-500 mb-1 text-xl">download</span>
                         <span id="lifetime-downloads" class="text-sm font-black text-white">0</span>
-                        <span class="text-[8px] uppercase tracking-widest text-slate-500 font-bold mt-1">Lifetime
-                            Downloads</span>
+                        <span class="text-[8px] uppercase tracking-widest text-slate-500 font-bold mt-1">Lifetime Downloads</span>
                     </div>
                     <!-- Warm Backup -->
-                    <div
-                        class="bg-slate-950/50 p-3 rounded-lg border border-white/5 flex flex-col items-center justify-center text-center">
+                    <div class="bg-slate-950/50 p-3 rounded-lg border border-white/5 flex flex-col items-center justify-center text-center">
                         <span class="material-symbols-rounded text-blue-400 mb-1 text-xl">cloud_sync</span>
                         <span class="text-sm font-black text-white leading-tight">
-                            <span id="warm-backup-count">0</span><span
-                                class="text-slate-500 text-[10px] font-bold">/<span
-                                    id="warm-backup-total">?</span></span>
+                            <span id="warm-backup-count">0</span><span class="text-slate-500 text-[10px] font-bold">/<span id="warm-backup-total">?</span></span>
                         </span>
-                        <span class="text-[8px] uppercase tracking-widest text-slate-500 font-bold mt-1">Warm
-                            Backup</span>
+                        <span class="text-[8px] uppercase tracking-widest text-slate-500 font-bold mt-1">Warm Backup</span>
                     </div>
                     <!-- Cold Backup — dims when not backed up, highlights when done -->
-                    <div id="cold-backup-cell"
-                        class="bg-slate-950/50 p-3 rounded-lg border border-white/5 flex flex-col items-center justify-center text-center opacity-30 transition-opacity duration-300">
+                    <div id="cold-backup-cell" class="bg-slate-950/50 p-3 rounded-lg border border-white/5 flex flex-col items-center justify-center text-center opacity-30 transition-opacity duration-300">
                         <span class="material-symbols-rounded text-amber-400 mb-1 text-xl">archive</span>
                         <span id="cold-backup-parts" class="text-sm font-black text-white">—</span>
-                        <span class="text-[8px] uppercase tracking-widest text-slate-500 font-bold mt-1">Cold
-                            Backup</span>
+                        <span class="text-[8px] uppercase tracking-widest text-slate-500 font-bold mt-1">Cold Backup</span>
                     </div>
                 </div>
             </div>
@@ -190,7 +180,7 @@
                         placeholder="Enter series synopsis..."></textarea>
                 </div>
 
-                <div class="flex items-center gap-6 mt-2">
+                <div class="flex flex-wrap items-center gap-6 mt-2">
                     <label class="flex items-center gap-3 cursor-pointer group">
                         <input type="checkbox" id="anime-featured"
                             class="w-4 h-4 rounded border-slate-700 bg-slate-900 text-blue-600 focus:ring-0">
@@ -198,6 +188,31 @@
                             class="text-[11px] font-bold text-slate-400 group-hover:text-white uppercase tracking-widest">Feature
                             on Home</span>
                     </label>
+                </div>
+
+                <!-- Background Featured Poster / Hero Image -->
+                <div class="mt-2 bg-slate-950/60 border border-white/5 rounded-xl p-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
+                            <span class="material-symbols-rounded text-sm text-purple-400">wallpaper</span>
+                            Background Featured Image (16:9)
+                        </label>
+                        <button type="button" onclick="clearBgPreview()" class="text-[9px] font-bold text-slate-500 hover:text-red-400 uppercase">Clear</button>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+                        <div class="aspect-video rounded-lg bg-black border border-white/10 overflow-hidden flex items-center justify-center">
+                            <img id="bg-preview" src="" class="w-full h-full object-cover hidden"
+                                onload="this.classList.remove('hidden'); document.getElementById('bg-placeholder').classList.add('hidden');"
+                                onerror="this.classList.add('hidden'); document.getElementById('bg-placeholder').classList.remove('hidden');">
+                            <span id="bg-placeholder" class="text-[9px] font-bold uppercase tracking-widest text-slate-600">No Background</span>
+                        </div>
+                        <div class="md:col-span-2">
+                            <input type="url" id="anime-background" oninput="updateBgPreview()"
+                                placeholder="Paste direct image link (e.g. https://i.ibb.co/...)"
+                                class="input-dark font-mono text-xs">
+                            <p class="text-[9px] text-slate-500 mt-1.5">Used as the hero background when featured (can be set even before featuring).</p>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
@@ -291,12 +306,9 @@
     </aside>
 
     <script>
-        const API_URL = 'https://api.aniclips.site/api';
+        const API_URL = 'https://aniclip-backend.onrender.com/api';
         const ADMIN_KEY = localStorage.getItem('aniclip_admin_key');
         const slug = new URLSearchParams(window.location.search).get('name');
-
-        // Fallback toggle variable: 1 for jsdelivr, 2 for github raw direct url
-        let FALLBACK_LEVEL = 2;
 
         let currentAnimeId = null;
         let currentMalId = null;
@@ -305,37 +317,6 @@
         // Reprocess State
         let isReprocessMode = false;
         let selectedClipsToReprocess = new Set();
-
-        const getJsDelivrUrl = (url) => {
-            if (!url) return "";
-            if (url.includes('cdn.jsdelivr.net/gh/')) {
-                return url;
-            }
-            if (url.includes('raw.githubusercontent.com/')) {
-                const parts = url.split('raw.githubusercontent.com/');
-                if (parts.length > 1) {
-                    const subParts = parts[1].split('/');
-                    if (subParts.length >= 3) {
-                        const owner = subParts[0];
-                        const repo = subParts[1];
-                        const branch = subParts[2];
-                        const path = subParts.slice(3).join('/');
-                        return `https://cdn.jsdelivr.net/gh/${owner}/${repo}@${branch}/${path}`;
-                    }
-                }
-            }
-            return url;
-        };
-
-        const getGitHubUrl = (url) => {
-            if (!url) return "";
-            if (url.includes('cdn.jsdelivr.net/gh/')) {
-                return url
-                    .replace('cdn.jsdelivr.net/gh/', 'raw.githubusercontent.com/')
-                    .replace('@', '/'); // jsDelivr uses @ for versions/branches, GitHub uses /
-            }
-            return url;
-        };
 
         // --- DECRYPTION ENGINE ---
         const cryptoCache = {};
@@ -375,36 +356,7 @@
                 const epCrypto = await getEpisodeCrypto(malId, epNum);
                 const clipIv = await deriveClipIV(epCrypto.ivSeed, clipId);
 
-                // Build fallback chain based on configuration
-                const jsDelivrUrl = getJsDelivrUrl(url);
-                const gitHubUrl = getGitHubUrl(url);
-                const urlsToTry = [];
-                if (FALLBACK_LEVEL === 1) {
-                    if (jsDelivrUrl) urlsToTry.push(jsDelivrUrl);
-                    if (gitHubUrl && gitHubUrl !== jsDelivrUrl) urlsToTry.push(gitHubUrl);
-                } else if (FALLBACK_LEVEL === 2) {
-                    if (gitHubUrl) urlsToTry.push(gitHubUrl);
-                    if (jsDelivrUrl && jsDelivrUrl !== gitHubUrl) urlsToTry.push(jsDelivrUrl);
-                } else {
-                    urlsToTry.push(url);
-                }
-
-                let res;
-                let lastError;
-                for (const targetUrl of urlsToTry) {
-                    try {
-                        res = await fetch(targetUrl);
-                        if (res.ok) break;
-                        lastError = new Error(`Fetch failed with status ${res.status}`);
-                    } catch (err) {
-                        lastError = err;
-                    }
-                }
-
-                if (!res || !res.ok) {
-                    throw lastError || new Error("Failed to fetch all fallback URLs");
-                }
-
+                const res = await fetch(url);
                 const ciphertext = await res.arrayBuffer();
                 const decryptedBuffer = await crypto.subtle.decrypt({ name: "AES-CTR", counter: clipIv, length: 128 }, epCrypto.key, ciphertext);
 
@@ -432,7 +384,7 @@
         function stopPreview(el) { const v = el.querySelector('video'); if (v) v.pause(); }
 
         async function init() {
-            if (!ADMIN_KEY) window.location.href = 'auth';
+            if (!ADMIN_KEY) window.location.href = 'auth.html';
             if (slug) {
                 await loadSeriesMetadata();
                 await loadEpisodes();
@@ -453,10 +405,12 @@
                 document.getElementById('anime-slug').value = anime.name || '';
                 document.getElementById('anime-desc').value = anime.description || '';
                 document.getElementById('anime-poster').value = anime.poster_url || '';
+                document.getElementById('anime-background').value = anime.background_url || '';
                 document.getElementById('anime-featured').checked = anime.is_featured || false;
                 document.getElementById('poster-preview').src = anime.poster_url || 'https://placehold.co/300x400?text=No+Poster';
+                updateBgPreview();
                 document.getElementById('page-title').innerText = `Editing: ${anime.title || anime.name}`;
-
+                
                 // Populate Hot-Merged Stats
                 if (document.getElementById('lifetime-visits')) {
                     document.getElementById('lifetime-visits').innerText = (anime.visit_count || 0).toLocaleString();
@@ -727,7 +681,7 @@
                     headers: { 'Authorization': `Bearer ${ADMIN_KEY}` }
                 });
                 if (res.ok) {
-                    window.location.href = 'admin';
+                    window.location.href = 'admin.html';
                 } else {
                     alert("Failed to delete series.");
                 }
@@ -747,6 +701,7 @@
                 title: document.getElementById('anime-title').value,
                 description: document.getElementById('anime-desc').value,
                 poster_url: document.getElementById('anime-poster').value,
+                background_url: document.getElementById('anime-background').value.trim(),
                 is_featured: document.getElementById('anime-featured').checked
             };
 
@@ -1042,6 +997,24 @@
 
         function updatePreview() {
             document.getElementById('poster-preview').src = document.getElementById('anime-poster').value;
+        }
+
+        function updateBgPreview() {
+            const url = document.getElementById('anime-background').value.trim();
+            const img = document.getElementById('bg-preview');
+            const placeholder = document.getElementById('bg-placeholder');
+            if (!url) {
+                img.classList.add('hidden');
+                img.removeAttribute('src');
+                placeholder.classList.remove('hidden');
+                return;
+            }
+            img.src = url;
+        }
+
+        function clearBgPreview() {
+            document.getElementById('anime-background').value = '';
+            updateBgPreview();
         }
 
         function closeDrawer() {
