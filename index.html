@@ -426,52 +426,57 @@
 
         // --- 1. DATA FETCHERS ---
 
+        let homeDataPromise = null;
+
         async function ensureHomeData() {
             if (homeData) return homeData;
-            if (isHomeDataLoading) {
-                while (isHomeDataLoading) {
-                    await new Promise(r => setTimeout(r, 50));
-                }
-                return homeData;
-            }
-            isHomeDataLoading = true;
-            try {
-                // 1. Fetch home manifest from raw GitHub (no-cache to always get active hash)
-                const manifestRes = await fetch(HOME_MANIFEST_URL, { cache: 'no-cache' });
-                if (!manifestRes.ok) throw new Error("Failed to fetch home manifest");
-                const manifest = await manifestRes.json();
-                const activeHash = manifest.current_hash;
+            if (homeDataPromise) return homeDataPromise;
 
-                // 2. Check disk cache (localStorage) for exact version
-                const cachedHash = localStorage.getItem('ac_home_hash');
-                const cachedData = localStorage.getItem('ac_home_data');
-                if (cachedHash === activeHash && cachedData) {
-                    homeData = JSON.parse(cachedData);
-                    console.log('⚡ Loaded home data from cache.');
+            homeDataPromise = (async () => {
+                // 1. Primary: Live RAM-cached /api/home endpoint (instant updates)
+                try {
+                    const apiRes = await fetch(`${API_URL}/home`, { cache: 'no-store' });
+                    if (apiRes.ok) {
+                        const liveData = await apiRes.json();
+                        if (liveData && (liveData.featured || liveData.trending || liveData.recent)) {
+                            homeData = liveData;
+                            try {
+                                localStorage.setItem('ac_home_data', JSON.stringify(liveData));
+                            } catch (_) {}
+                            return homeData;
+                        }
+                    }
+                } catch (apiErr) {
+                    console.warn('Live /api/home unavailable, falling back to GitHub manifest:', apiErr);
+                }
+
+                // 2. Fallback: Legacy GitHub Raw home_manifest.json + localStorage
+                try {
+                    const manifestRes = await fetch(HOME_MANIFEST_URL, { cache: 'no-cache' });
+                    if (!manifestRes.ok) throw new Error('Failed to fetch home manifest');
+                    const manifest = await manifestRes.json();
+                    homeData = manifest;
+                    if (manifest.current_hash) {
+                        localStorage.setItem('ac_home_hash', manifest.current_hash);
+                        localStorage.setItem('ac_home_data', JSON.stringify(manifest));
+                    }
                     return homeData;
+                } catch (e) {
+                    console.warn('Failed to load home manifest fallback:', e);
+                    const cachedData = localStorage.getItem('ac_home_data');
+                    if (cachedData) {
+                        try {
+                            homeData = JSON.parse(cachedData);
+                            return homeData;
+                        } catch (_) {}
+                    }
+                    return null;
                 }
+            })().finally(() => {
+                homeDataPromise = null;
+            });
 
-                // 3. New version or first visit: use and cache
-                homeData = manifest;
-                if (activeHash) {
-                    localStorage.setItem('ac_home_hash', activeHash);
-                    localStorage.setItem('ac_home_data', JSON.stringify(manifest));
-                    console.log('✅ Updated and cached home data version:', activeHash);
-                }
-                return homeData;
-            } catch (e) {
-                console.warn("Failed to load home manifest from GitHub Raw, falling back to cache or API:", e);
-                const cachedData = localStorage.getItem('ac_home_data');
-                if (cachedData) {
-                    try {
-                        homeData = JSON.parse(cachedData);
-                        return homeData;
-                    } catch (err) {}
-                }
-                return null;
-            } finally {
-                isHomeDataLoading = false;
-            }
+            return homeDataPromise;
         }
 
         async function loadHeroSection() {
@@ -481,8 +486,7 @@
                 if (home && home.featured && home.featured.length > 0) {
                     data = home.featured;
                 } else {
-                    console.warn('Home manifest featured unavailable, falling back to API');
-                    const res = await fetch(`${API_URL}/animes/featured`);
+                    const res = await fetch(`${API_URL}/animes/featured`, { cache: 'no-store' });
                     data = await res.json();
                 }
 
@@ -537,11 +541,14 @@
                 const activeClass = index === 0 ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none';
                 const genresHtml = (anime.genres || []).slice(0, 3).map(g => `<span class="text-[9px] font-bold bg-blue-600/30 text-blue-100 border border-blue-400/30 px-2 py-0.5 rounded uppercase tracking-wider backdrop-blur-md shadow-sm">${g}</span>`).join('');
 
+                const heroBgUrl = anime.background_url || anime.poster_url;
+                const heroBgClass = anime.background_url ? 'opacity-55' : 'opacity-40 blur-[2px]';
+
                 return `
                 <div id="slide-${index}" class="hero-slide absolute inset-0 transition-opacity duration-1000 ease-in-out ${activeClass}">
                     <!-- Layer 1: Background -->
                     <div class="absolute inset-0 z-0">
-                        <img src="${anime.poster_url}" class="w-full h-full object-cover object-top opacity-40 blur-[2px]">
+                        <img src="${heroBgUrl}" class="w-full h-full object-cover object-center ${heroBgClass}">
                     </div>
                     
                     <!-- Layer 2: Gradient Sandwich -->
