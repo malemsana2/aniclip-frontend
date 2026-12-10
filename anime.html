@@ -158,13 +158,11 @@
             transition: opacity 0.3s ease;
         }
 
-        .clip-card:hover video,
-        .clip-card.touch-hovering video {
+        .clip-card:hover video {
             opacity: 1;
         }
 
-        .clip-card:hover img,
-        .clip-card.touch-hovering img {
+        .clip-card:hover img {
             opacity: 0;
         }
 
@@ -2039,68 +2037,10 @@
             setTimeout(() => {
                 const cards = Array.from(container.querySelectorAll('.clip-card'));
                 for (const card of cards) {
-                    const cId = card.getAttribute('data-clip-id');
-                    const cObj = clips.find(x => String(x.id) === String(cId));
-                    const hoverRaw = cObj?.sources?.hover || "";
-                    attachClipTouchHold(card, hoverRaw, cId, epIdx);
                     if (!card.getAttribute('data-thumb-raw')) continue;
                     loadThumbImg(card, epIdx, (epIdx === state.currentFocusIdx) ? 5 : 6);
                 }
             }, 50);
-        }
-
-        function attachClipTouchHold(card, hoverUrl, clipId, epIdx) {
-            if (!card || card.dataset.touchBound === '1') return;
-            card.dataset.touchBound = '1';
-            let holdTimer = null;
-            let startX = 0, startY = 0;
-            let isHolding = false;
-
-            card.addEventListener('touchstart', (e) => {
-                if (e.touches.length !== 1) return;
-                startX = e.touches[0].clientX;
-                startY = e.touches[0].clientY;
-                isHolding = false;
-                clearTimeout(holdTimer);
-                holdTimer = setTimeout(() => {
-                    isHolding = true;
-                    card.dataset.suppressNextClick = '1';
-                    document.querySelectorAll('.clip-card.touch-hovering').forEach(other => {
-                        if (other !== card) {
-                            other.classList.remove('touch-hovering');
-                            stopPreview(other, other.getAttribute('data-clip-id'));
-                        }
-                    });
-                    card.classList.add('touch-hovering');
-                    if (hoverUrl) playPreview(card, hoverUrl, clipId, epIdx);
-                }, 260);
-            }, { passive: true });
-
-            card.addEventListener('touchmove', (e) => {
-                if (!holdTimer || e.touches.length !== 1) return;
-                const dx = Math.abs(e.touches[0].clientX - startX);
-                const dy = Math.abs(e.touches[0].clientY - startY);
-                if (dx > 10 || dy > 10) {
-                    clearTimeout(holdTimer);
-                    holdTimer = null;
-                }
-            }, { passive: true });
-
-            const endHold = (e) => {
-                clearTimeout(holdTimer);
-                holdTimer = null;
-                if (isHolding) {
-                    isHolding = false;
-                    if (e.type === 'touchcancel') {
-                        card.classList.remove('touch-hovering');
-                        stopPreview(card, clipId);
-                    }
-                    setTimeout(() => { delete card.dataset.suppressNextClick; }, 350);
-                }
-            };
-
-            card.addEventListener('touchend', endHold, { passive: true });
-            card.addEventListener('touchcancel', endHold, { passive: true });
         }
 
         function renderSkeleton(container) { container.innerHTML = `<div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-[2px] opacity-50">${Array(6).fill(0).map(() => `<div class="aspect-16-9 shimmer bg-slate-800 rounded-md"></div>`).join('')}</div>`; }
@@ -3396,10 +3336,6 @@
         }
 
         function handleClipCardClick(epId, idx, cardEl) {
-            if (cardEl?.dataset.suppressNextClick === '1') {
-                delete cardEl.dataset.suppressNextClick;
-                return;
-            }
             if (!state.bulkMode) {
                 openPreview(epId, idx);
                 return;
