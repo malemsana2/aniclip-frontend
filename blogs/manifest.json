@@ -88,6 +88,19 @@
   "image": "https://aniclips.site/blogs/assets/one-year-of-aniclips-poster.webp",
   "author": "Previous Stomach",
   "authorTitle": "Creator & Lead Developer",
+  "featured": false
+},
+{
+  "id": "bulk-download-temporarily-removed",
+  "title": "Announcement: Bulk Download Has Been Temporarily Removed",
+  "slug": "bulk-download-temporarily-removed.html",
+  "date": "December 11, 2026",
+  "readTime": "2 min read",
+  "category": "Creator Notes",
+  "excerpt": "Bulk ZIP downloads put too much load on our servers for us to handle right now. We've temporarily paused the feature to keep AniClips fast and stable, and we'll bring it back once we figure things out.",
+  "image": "https://aniclips.site/blogs/assets/bulk-download-paused-poster.webp",
+  "author": "Previous Stomach",
+  "authorTitle": "Creator & Lead Developer",
   "featured": true
 }
 ]
