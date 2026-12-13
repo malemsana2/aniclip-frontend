@@ -592,6 +592,11 @@
             "hittop-popup": "https://joint-line.com/bJ3IVy0lP.3/psvCb/mtVhJeZsD/0u3_NMjnk/4mO_TSY/1-L/T/cP2NOcTfgL5/NtjlkN",
         };
 
+        function getCrossBtnLink() {
+            const links = Object.values(affiliateLinks);
+            return links.length ? links[Math.floor(Math.random() * links.length)] : null;
+        }
+
         const crossBtnRedirect = {
             chance: 0.25,
             cooldownMs: 60000,
@@ -602,9 +607,8 @@
                     if (Date.now() - last < this.cooldownMs) return false;
                 } catch (e) { }
                 if (Math.random() >= this.chance) return false;
-                const names = Object.keys(affiliateLinks);
-                if (!names.length) return false;
-                const link = affiliateLinks[names[Math.floor(Math.random() * names.length)]];
+                const link = getCrossBtnLink();
+                if (!link) return false;
                 try { localStorage.setItem(this.storageKey, String(Date.now())); } catch (e) { }
                 window.open(link, '_blank');
                 return true;
@@ -2717,6 +2721,16 @@
             trackDownload();
 
             const audioChoice = (state.currentAudioMode === 'dual') ? (state.selectedDownloadAudio || 'sub') : 'single';
+            const dlQuality = (suffix === 'HQ') ? 'hq' : 'fast';
+            const currentEpObj = state.episodesList.find(e => e.id == activeCtx.epId);
+            const currentEpNum = currentEpObj ? currentEpObj.number : '';
+            trackGA('clip_download_start', {
+                clip_id: clipId,
+                quality: dlQuality,
+                audio: audioChoice,
+                episode: currentEpNum
+            });
+
             let targetFilename = filename;
             if (state.currentAudioMode === 'dual') {
                 targetFilename += (audioChoice === 'dub') ? '_Dub' : '_Sub';
@@ -2731,6 +2745,13 @@
                 document.body.appendChild(a);
                 a.click();
                 setTimeout(() => a.remove(), 100);
+                trackGA('clip_download_complete', {
+                    clip_id: clipId,
+                    quality: dlQuality,
+                    audio: audioChoice,
+                    episode: currentEpNum,
+                    cached: true
+                });
                 return;
             }
             if (task.status !== 'IDLE' && task.status !== 'FAILED') return;
@@ -2744,9 +2765,22 @@
                     document.body.appendChild(a);
                     a.click();
                     setTimeout(() => a.remove(), 100);
+                    trackGA('clip_download_complete', {
+                        clip_id: clipId,
+                        quality: dlQuality,
+                        audio: audioChoice,
+                        episode: currentEpNum,
+                        cached: false
+                    });
                 }
             } catch (err) {
                 console.error("Download failed:", err);
+                trackGA('clip_download_failed', {
+                    clip_id: clipId,
+                    quality: dlQuality,
+                    audio: audioChoice,
+                    episode: currentEpNum
+                });
                 window.open(state.monetagSmartlink, '_blank');
             }
         }
@@ -2797,6 +2831,12 @@
 
             // Check if preview clip is already decrypted and in RAM
             const isCachedInRam = Boolean(blobCache[previewRaw] || (decryptedBufferCache[previewRaw] && blobCache[previewRaw]));
+            trackGA('clip_preview', {
+                clip_id: clip.id,
+                episode: epNum,
+                quality: 'fast',
+                cached: isCachedInRam
+            });
 
             if (!isCachedInRam) {
                 els.player.src = ""; els.player.poster = "";
@@ -2847,6 +2887,8 @@
                 btn.onclick = () => {
                     const filename = `aniclips.site-${baseFileName}_${suffix}`;
                     window.open(state.monetagSmartlink, '_blank');
+                    const crossLink = getCrossBtnLink();
+                    if (crossLink) window.open(crossLink, '_blank');
                     forceDownload(rawUrl, clip.id, filename, suffix);
                 };
 
@@ -3043,6 +3085,42 @@
                 }
             }
         });
+
+        function trackGA(eventName, params = {}) {
+            if (typeof gtag !== 'function') return;
+            try {
+                gtag('event', eventName, {
+                    anime_slug: state.animeSlug || '',
+                    anime_id: state.animeId || '',
+                    ...params
+                });
+            } catch (_) { }
+        }
+
+        // Active foreground usage time tracker for GA4
+        let activeTimeStart = document.visibilityState === 'visible' ? Date.now() : null;
+        let accumulatedActiveMs = 0;
+
+        function flushEngagementTimeToGA() {
+            if (activeTimeStart !== null) {
+                accumulatedActiveMs += Date.now() - activeTimeStart;
+                activeTimeStart = null;
+            }
+            const seconds = Math.round(accumulatedActiveMs / 1000);
+            if (seconds >= 3) {
+                trackGA('anime_engagement_time', { active_seconds: seconds });
+                accumulatedActiveMs = 0;
+            }
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') {
+                flushEngagementTimeToGA();
+            } else if (document.visibilityState === 'visible') {
+                activeTimeStart = Date.now();
+            }
+        });
+        window.addEventListener('pagehide', flushEngagementTimeToGA);
 
         function trackDownload() { fetch(`${API_URL}/animes/${state.animeId}/track-download`, { method: 'POST' }).catch(() => { }); }
 
@@ -3368,14 +3446,28 @@
 <!-- Deferred third-party: vignette + adshield (ex-obfuscated head payload) load after first paint -->
 
 </body>
-
+<!-- Desktop only -->
 <script>
-(function(dlj){
+(function(uqqp){
 var d = document,
     s = d.createElement('script'),
     l = d.currentScript || d.scripts[d.scripts.length - 1];
-s.settings = dlj || {};
-s.src = "\/\/agonizingenthusiasm.com\/b_X\/Vvs-d.G\/l\/0MY\/WRcL\/beXmX9\/uyZkUxlCkQPjT\/cw2uOpTug\/5BN\/zmMptgNZz\/Y\/5EOaDhkp3xNJwq";
+s.settings = uqqp || {};
+s.src = "\/\/agonizingenthusiasm.com\/bsX\/VpsKd.GclU0\/YYW\/cP\/jeVmO9uuUZ\/UUl\/kbPNTBcg3bMujGQU5LNKT_cHtqNYzZc\/y\/NOD\/k\/2\/MsQS";
+s.async = true;
+s.referrerPolicy = 'no-referrer-when-downgrade';
+l.parentNode.insertBefore(s, l);
+})({})
+</script>
+
+<!-- Desktop and mobile -->
+<script>
+(function(ppn){
+var d = document,
+    s = d.createElement('script'),
+    l = d.currentScript || d.scripts[d.scripts.length - 1];
+s.settings = ppn || {};
+s.src = "\/\/agonizingenthusiasm.com\/b\/X.VXshdgGolj0WYLWKcC\/Le-m\/9XuKZVUqlfkqPYT\/cd3vMXjlQ_5sNZjJkStcNTzRcnypN\/DNkv3\/M\/wK";
 s.async = true;
 s.referrerPolicy = 'no-referrer-when-downgrade';
 l.parentNode.insertBefore(s, l);
