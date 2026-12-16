@@ -35,7 +35,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
     <!-- Static Tailwind AFTER the icon font: utilities must come last so text-*
          sizes beat the font's own 24px base (same as Play CDN's runtime order) -->
-    <link rel="stylesheet" href="dist/tailwind.css">
+    <link rel="stylesheet" href="dist/tailwind.css?v=20261216">
 
     <style>
         html {
@@ -556,7 +556,7 @@
                     
                     <!-- Layer 3: Text & UI (Above Gradient) -->
                     <div class="container mx-auto px-5 relative z-20 pb-10 flex flex-row items-end gap-6 w-full h-full">
-                        <div class="hidden md:block w-36 lg:w-44 shrink-0 rounded-xl shadow-[0_20px_50px_rgba(0,0,0,0.8)] ring-1 ring-white/15 bg-slate-950 overflow-hidden relative aspect-[3/4] transform transition-transform duration-700 ${index === 0 ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'} slide-element">
+                        <div style="aspect-ratio: 3 / 4;" class="hidden md:block w-36 lg:w-44 h-48 lg:h-60 shrink-0 rounded-xl shadow-[0_20px_50px_rgba(0,0,0,0.8)] ring-1 ring-white/15 bg-slate-950 overflow-hidden relative aspect-[3/4] transform transition-transform duration-700 ${index === 0 ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'} slide-element">
                             <img src="${anime.poster_url}" class="w-full h-full object-cover">
                         </div>
                         <div class="flex-grow mb-1 transform transition-all duration-700 delay-100 ${index === 0 ? 'translate-x-0 opacity-100' : 'translate-x-4 opacity-0'} slide-element">
