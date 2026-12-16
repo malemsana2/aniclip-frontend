@@ -542,30 +542,30 @@
                 const genresHtml = (anime.genres || []).slice(0, 3).map(g => `<span class="text-[9px] font-bold bg-blue-600/30 text-blue-100 border border-blue-400/30 px-2 py-0.5 rounded uppercase tracking-wider backdrop-blur-md shadow-sm">${g}</span>`).join('');
 
                 const heroBgUrl = anime.background_url || anime.poster_url;
-                const heroBgClass = anime.background_url ? 'opacity-55' : 'opacity-40 blur-[2px]';
 
                 return `
                 <div id="slide-${index}" class="hero-slide absolute inset-0 transition-opacity duration-1000 ease-in-out ${activeClass}">
-                    <!-- Layer 1: Background -->
+                    <!-- Layer 1: Background (Unblurred & Clear) -->
                     <div class="absolute inset-0 z-0">
-                        <img src="${heroBgUrl}" class="w-full h-full object-cover object-center ${heroBgClass}">
+                        <img src="${heroBgUrl}" class="w-full h-full object-cover object-center opacity-65 scale-[1.01]">
                     </div>
                     
-                    <!-- Layer 2: Gradient Sandwich -->
-                    <div class="absolute inset-0 bg-gradient-to-t from-[#020617] via-[#020617]/60 to-transparent z-10 pointer-events-none"></div>
+                    <!-- Layer 2: Dual-Axis Vignette -->
+                    <div class="absolute inset-0 bg-gradient-to-t from-[#020617] via-[#020617]/65 to-[#020617]/20 z-10 pointer-events-none"></div>
+                    <div class="absolute inset-0 bg-gradient-to-r from-[#020617]/95 via-[#020617]/45 to-transparent z-10 pointer-events-none"></div>
                     
                     <!-- Layer 3: Text & UI (Above Gradient) -->
                     <div class="container mx-auto px-5 relative z-20 pb-10 flex flex-row items-end gap-6 w-full h-full">
-                        <div class="hidden md:block w-48 lg:w-56 shrink-0 rounded-lg shadow-[0_0_25px_rgba(0,0,0,0.6)] border border-white/10 bg-slate-950 overflow-hidden relative aspect-[4/3] transform transition-transform duration-700 ${index === 0 ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'} slide-element">
+                        <div class="hidden md:block w-36 lg:w-44 shrink-0 rounded-xl shadow-[0_20px_50px_rgba(0,0,0,0.8)] ring-1 ring-white/15 bg-slate-950 overflow-hidden relative aspect-[3/4] transform transition-transform duration-700 ${index === 0 ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'} slide-element">
                             <img src="${anime.poster_url}" class="w-full h-full object-cover">
                         </div>
                         <div class="flex-grow mb-1 transform transition-all duration-700 delay-100 ${index === 0 ? 'translate-x-0 opacity-100' : 'translate-x-4 opacity-0'} slide-element">
                             <div class="flex gap-2 mb-3">${genresHtml}</div>
-                            <h1 class="text-3xl md:text-5xl font-black text-white leading-[0.9] tracking-tighter mb-4 drop-shadow-2xl text-shadow">${anime.title || anime.name}</h1>
+                            <h1 class="text-3xl md:text-5xl font-black text-white leading-[0.95] tracking-tight mb-4 drop-shadow-2xl text-shadow">${anime.title || anime.name}</h1>
                             <p class="text-slate-100 text-xs md:text-sm font-medium leading-relaxed line-clamp-2 max-w-xl mb-6 drop-shadow-md text-shadow-sm">${anime.description || 'Raw clips available.'}</p>
                             <div class="flex gap-3">
-                                <a href="anime?name=${encodeURIComponent(anime.name)}" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-black px-6 py-3 rounded shadow-lg transition-all flex items-center gap-2 hover:-translate-y-0.5"><span class="material-symbols-rounded text-lg">play_arrow</span> OPEN CLIPS</a>
-                                <button class="px-4 py-3 border border-white/20 hover:bg-white/10 text-slate-200 hover:text-white rounded text-xs font-bold transition-colors">+ MY LIST</button>
+                                <a href="anime?name=${encodeURIComponent(anime.name)}" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-black px-6 py-3 rounded-lg shadow-lg shadow-blue-600/25 transition-all flex items-center gap-2 hover:-translate-y-0.5"><span class="material-symbols-rounded text-lg">play_arrow</span> OPEN CLIPS</a>
+                                <button class="px-4 py-3 bg-slate-950/60 backdrop-blur-md border border-white/15 hover:bg-white/10 text-slate-200 hover:text-white rounded-lg text-xs font-bold transition-colors">+ MY LIST</button>
                             </div>
                         </div>
                     </div>

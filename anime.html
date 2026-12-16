@@ -222,21 +222,20 @@
         </nav>
     </header>
 
-    <main class="flex-grow container mx-auto p-4 sm:p-6 lg:p-8">
-        <a href="/" class="inline-flex items-center text-slate-400 hover:text-blue-400 mb-6 text-sm transition-colors">
-            <span class="material-symbols-rounded text-lg mr-1">arrow_back</span> Back to Library
-        </a>
-
-        <section id="anime-info-panel"
-            class="relative rounded-2xl overflow-hidden mb-12 border border-white/10 shadow-2xl bg-slate-900/40 min-h-[250px]">
-            <div class="flex h-full p-8 gap-8 items-end animate-pulse">
-                <div class="w-32 md:w-48 aspect-4-3 bg-slate-800 rounded"></div>
-                <div class="flex-1 space-y-4">
-                    <div class="h-8 bg-slate-800 w-3/4 rounded"></div>
-                </div>
+    <!-- Full-Bleed Cinematic Hero -->
+    <section id="anime-info-panel"
+        class="relative w-full overflow-hidden border-b border-white/5 min-h-[360px] md:min-h-[420px] flex items-end bg-slate-950">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-10 flex flex-col md:flex-row gap-6 md:gap-8 items-start md:items-end animate-pulse w-full">
+            <div class="w-32 sm:w-36 md:w-44 aspect-[3/4] bg-slate-800 rounded-xl shrink-0"></div>
+            <div class="flex-1 space-y-4 w-full">
+                <div class="h-4 bg-slate-800 w-40 rounded"></div>
+                <div class="h-10 bg-slate-800 w-3/4 rounded"></div>
+                <div class="h-4 bg-slate-800 w-1/2 rounded"></div>
             </div>
-        </section>
+        </div>
+    </section>
 
+    <main class="flex-grow container mx-auto p-4 sm:p-6 lg:p-8">
         <section id="episodes-wrapper" class="space-y-6 min-h-[50vh]"></section>
     </main>
 
@@ -1796,9 +1795,70 @@
         }
 
         function renderSkeleton(container) { container.innerHTML = `<div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-[2px] opacity-50">${Array(6).fill(0).map(() => `<div class="aspect-16-9 shimmer bg-slate-800 rounded-md"></div>`).join('')}</div>`; }
+        function toggleHeroSynopsis() {
+            const p = document.getElementById('hero-synopsis-text');
+            const btn = document.getElementById('hero-synopsis-btn');
+            if (!p || !btn) return;
+            const isClamped = p.classList.contains('line-clamp-2');
+            p.classList.toggle('line-clamp-2');
+            btn.textContent = isClamped ? 'Show less' : 'Read more';
+        }
+
         function renderHero(d) {
-            const g = (d.genres || []).map(x => `<span class="text-[9px] bg-slate-800/80 border border-slate-600 px-2 py-0.5 rounded text-slate-300 uppercase font-bold tracking-wide">${x}</span>`).join('');
-            els.hero.innerHTML = `<div class="absolute inset-0 z-0"><img src="${d.poster_url}" class="w-full h-full object-cover object-top opacity-30 blur-xl"></div><div class="absolute inset-0 z-0 bg-gradient-to-t from-slate-900 via-slate-900/80 to-transparent"></div><div class="relative z-10 p-6 md:p-8 flex flex-col md:flex-row gap-6 items-start md:items-end h-full"><img src="${d.poster_url}" class="w-32 md:w-48 rounded shadow-2xl border border-white/10 aspect-4-3 object-cover bg-slate-950"><div class="flex-1 mb-2"><div class="flex gap-2 mb-2 flex-wrap items-center"><span class="text-[9px] bg-blue-600 text-white px-2 py-0.5 rounded font-bold uppercase tracking-wider shadow-lg">TV SERIES</span>${g}</div><h1 class="text-3xl md:text-5xl font-black text-white leading-tight drop-shadow-md">${d.title}</h1><p class="text-slate-300 mt-4 text-sm leading-relaxed max-w-2xl line-clamp-3 font-medium">${d.description}</p></div></div>`;
+            const g = (d.genres || []).slice(0, 4).map(x => `<span class="text-[10px] bg-slate-900/70 border border-white/10 px-2 py-0.5 rounded text-slate-300 font-semibold uppercase">${x}</span>`).join('');
+            const epCount = (state.episodesList && state.episodesList.length) ? state.episodesList.length : 0;
+            const bgUrl = d.background_url || d.poster_url || '';
+            const hasCustomBg = Boolean(d.background_url);
+            const bgImgClass = hasCustomBg
+                ? 'w-full h-full object-cover object-center opacity-60 scale-[1.02]'
+                : 'w-full h-full object-cover object-top opacity-35 blur-md scale-105';
+            const altTitle = (d.title_japanese && d.title_japanese !== d.title)
+                ? d.title_japanese
+                : ((d.title_english && d.title_english !== d.title) ? d.title_english : '');
+            const desc = d.description || '';
+            const showReadMore = desc.length > 140;
+
+            els.hero.innerHTML = `
+                <div class="absolute inset-0 z-0">
+                    ${bgUrl ? `<img src="${bgUrl}" class="${bgImgClass}">` : ''}
+                </div>
+                <div class="absolute inset-0 z-10 bg-gradient-to-t from-[#020617] via-[#020617]/70 to-[#020617]/30 pointer-events-none"></div>
+                <div class="absolute inset-0 z-10 bg-gradient-to-r from-[#020617]/95 via-[#020617]/50 to-transparent pointer-events-none"></div>
+
+                <a href="/" class="absolute top-4 left-4 sm:left-8 z-20 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-950/60 hover:bg-slate-900/90 backdrop-blur-md border border-white/10 text-xs font-semibold text-slate-300 hover:text-white transition">
+                    <span class="material-symbols-rounded text-base">arrow_back</span> Back to Library
+                </a>
+
+                <div class="container mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-8 md:py-10 relative z-20 flex flex-col md:flex-row gap-6 md:gap-8 items-start md:items-end w-full">
+                    <div class="w-32 sm:w-36 md:w-44 shrink-0 aspect-[3/4] rounded-xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.8)] ring-1 ring-white/15 bg-slate-950">
+                        <img src="${d.poster_url || ''}" class="w-full h-full object-cover">
+                    </div>
+
+                    <div class="flex-1 min-w-0">
+                        <div class="flex flex-wrap items-center gap-2 mb-3">
+                            <span class="text-[10px] bg-blue-600 text-white px-2.5 py-0.5 rounded font-black uppercase tracking-wider shadow-lg shadow-blue-600/30">TV Series</span>
+                            ${epCount > 0 ? `<span class="text-[10px] bg-white/10 backdrop-blur-md border border-white/10 px-2.5 py-0.5 rounded text-slate-200 font-bold uppercase tracking-wider">${epCount} ${epCount === 1 ? 'Episode' : 'Episodes'}</span>` : ''}
+                            ${g}
+                        </div>
+
+                        <h1 class="text-3xl sm:text-4xl md:text-5xl font-black text-white leading-[1.05] tracking-tight drop-shadow-lg">${d.title || ''}</h1>
+                        ${altTitle ? `<p class="text-xs text-slate-400 font-medium mt-1.5">${altTitle}</p>` : ''}
+
+                        ${desc ? `
+                            <p id="hero-synopsis-text" class="text-slate-300 mt-3 text-sm leading-relaxed max-w-2xl line-clamp-2 font-normal">${desc}</p>
+                            ${showReadMore ? `<button type="button" onclick="toggleHeroSynopsis()" id="hero-synopsis-btn" class="text-[11px] font-bold text-blue-400 hover:text-blue-300 mt-1">Read more</button>` : ''}
+                        ` : ''}
+
+                        ${epCount > 0 ? `
+                            <div class="flex flex-wrap items-center gap-3 mt-5">
+                                <button type="button" onclick="openNav()" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-black uppercase tracking-wider px-5 py-2.5 rounded-lg shadow-lg shadow-blue-600/25 flex items-center gap-2 transition hover:-translate-y-0.5">
+                                    <span class="material-symbols-rounded text-base">format_list_bulleted</span> Jump to Episode
+                                </button>
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
         }
 
         let activeCtx = { epId: null, idx: 0 };
