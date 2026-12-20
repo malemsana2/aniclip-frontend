@@ -182,18 +182,6 @@
                 </button>
             </div>
 
-            <!-- Pagination -->
-            <div id="pagination-bar" class="hidden mt-10 flex items-center justify-center gap-3">
-                <button type="button" id="btn-prev" onclick="changePage(-1)"
-                    class="px-4 py-2 rounded-lg bg-slate-900 border border-slate-800 hover:border-blue-500/50 text-xs font-bold text-slate-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
-                    ← Previous
-                </button>
-                <span id="page-indicator" class="text-[11px] font-bold text-slate-400 uppercase tracking-widest"></span>
-                <button type="button" id="btn-next" onclick="changePage(1)"
-                    class="px-4 py-2 rounded-lg bg-slate-900 border border-slate-800 hover:border-blue-500/50 text-xs font-bold text-slate-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
-                    Next →
-                </button>
-            </div>
         </section>
 
     </main>
@@ -227,7 +215,7 @@
         let availableTags = []; // [{ tag, count }]
         let highlightedTagIndex = -1;
         let currentFilteredTags = [];
-        let state = { category: null, tag: null, page: 1, totalPages: 1 };
+        let state = { category: null, tag: null };
 
         function escapeHtml(str) {
             return String(str || '')
@@ -242,19 +230,17 @@
             const p = new URLSearchParams(window.location.search);
             const category = (p.get('category') || '').trim().toLowerCase() || null;
             const tag = (p.get('tag') || '').trim() || null;
-            const page = Math.max(1, parseInt(p.get('page'), 10) || 1);
-            return { category, tag, page };
+            return { category, tag };
         }
 
-        function navigateBrowse({ category, tag, page = 1 }) {
+        function navigateBrowse({ category, tag }) {
             const p = new URLSearchParams();
             if (category) p.set('category', category);
             if (tag) p.set('tag', tag);
-            if (page > 1) p.set('page', String(page));
             const qs = p.toString();
             const url = qs ? `browse?${qs}` : 'browse';
             window.history.pushState({}, '', url);
-            state = { category: category || null, tag: tag || null, page, totalPages: state.totalPages };
+            state = { category: category || null, tag: tag || null };
             renderView();
         }
 
@@ -577,30 +563,38 @@
             const empty = document.getElementById('results-empty');
             const emptyText = document.getElementById('results-empty-text');
             const meta = document.getElementById('results-meta');
-            const pagBar = document.getElementById('pagination-bar');
 
             empty.classList.add('hidden');
-            pagBar.classList.add('hidden');
             renderSkeletonCards();
 
-            const qs = new URLSearchParams();
-            if (state.category) qs.set('category', state.category);
-            if (state.tag) qs.set('tag', state.tag);
-            qs.set('page', String(state.page));
-            qs.set('limit', '24');
-
             try {
-                const res = await fetch(`${API_URL}/animes/browse?${qs.toString()}`);
-                const data = await res.json();
+                const fetchPage = async (pageNum) => {
+                    const qs = new URLSearchParams();
+                    if (state.category) qs.set('category', state.category);
+                    if (state.tag) qs.set('tag', state.tag);
+                    qs.set('page', String(pageNum));
+                    qs.set('limit', '500');
+                    const res = await fetch(`${API_URL}/animes/browse?${qs.toString()}`);
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.error || 'Failed to load results');
+                    return data;
+                };
 
-                if (!res.ok) {
-                    throw new Error(data.error || 'Failed to load results');
+                const first = await fetchPage(1);
+                let items = Array.isArray(first.items) ? [...first.items] : [];
+                const totalPages = Math.max(1, first.total_pages || 1);
+
+                // If backend still caps limit below total, fetch remaining pages seamlessly
+                if (totalPages > 1) {
+                    const rest = await Promise.all(
+                        Array.from({ length: totalPages - 1 }, (_, i) => fetchPage(i + 2))
+                    );
+                    for (const pageData of rest) {
+                        if (Array.isArray(pageData.items)) items.push(...pageData.items);
+                    }
                 }
 
-                const items = Array.isArray(data.items) ? data.items : [];
-                const total = data.total || 0;
-                state.totalPages = Math.max(1, data.total_pages || 1);
-
+                const total = first.total || items.length;
                 mergeTagsFromItems(items);
                 meta.innerText = `${total} ${total === 1 ? 'Anime' : 'Animes'} found`;
 
@@ -633,14 +627,6 @@
                             </h3>
                         </a>`;
                 }).join('');
-
-                if (state.totalPages > 1) {
-                    pagBar.classList.remove('hidden');
-                    pagBar.classList.add('flex');
-                    document.getElementById('page-indicator').innerText = `Page ${state.page} of ${state.totalPages}`;
-                    document.getElementById('btn-prev').disabled = state.page <= 1;
-                    document.getElementById('btn-next').disabled = state.page >= state.totalPages;
-                }
             } catch (err) {
                 console.error('Browse fetch failed:', err);
                 grid.innerHTML = '';
@@ -705,7 +691,7 @@
         }
 
         window.addEventListener('popstate', () => {
-            state = { ...readParams(), totalPages: 1 };
+            state = readParams();
             renderView();
         });
 
@@ -717,7 +703,7 @@
         });
 
         window.addEventListener('DOMContentLoaded', async () => {
-            state = { ...readParams(), totalPages: 1 };
+            state = readParams();
             await Promise.all([loadCategories(), loadTags()]);
             await renderView();
         });
