@@ -198,7 +198,7 @@
         const CATEGORY_STYLE_MAP = {
             'action-shonen': { border: 'hover:border-blue-500/50', img: 'assets/categories/action-shonen.webp', extraImg: 'object-center', shortLabel: 'Action & Shonen' },
             'romance-drama': { border: 'hover:border-pink-500/50', img: 'assets/categories/romance-drama.jpg', extraImg: 'object-center', shortLabel: 'Romance & Drama' },
-            'comedy-slice-of-life': { border: 'hover:border-amber-500/50', img: 'assets/categories/comedy-slice-of-life.webp', extraImg: 'object-top', shortLabel: 'Comedy & SoL' },
+            'comedy-slice-of-life': { border: 'hover:border-amber-500/50', img: 'assets/categories/comedy-slice-of-life.webp', extraImg: 'object-top', shortLabel: 'Comedy & Slice of Life', htmlLabel: 'Comedy &amp;<br>Slice of Life' },
             'fantasy-isekai': { border: 'hover:border-emerald-500/50', img: 'assets/categories/fantasy-isekai.jpg', extraImg: 'object-center', shortLabel: 'Fantasy & Isekai' },
             'scifi-mecha': { border: 'hover:border-cyan-500/50', img: 'assets/categories/scifi-mecha.webp', extraImg: 'object-center', shortLabel: 'Sci-Fi & Mecha' },
             'dark-horror-psychological': { border: 'hover:border-purple-500/50', img: 'assets/categories/dark-horror-psychological.webp', extraImg: 'object-top grayscale group-hover:grayscale-0', shortLabel: 'Dark & Horror' },
@@ -350,8 +350,8 @@
                     <div class="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/60 to-transparent"></div>
                     ${countHtml}
                     <div class="absolute inset-0 flex items-center justify-center px-4 text-center">
-                        <span class="${titleCls} font-black text-white italic tracking-tighter uppercase drop-shadow-xl group-hover:tracking-widest transition-all duration-500 text-glow">
-                            ${escapeHtml(st.shortLabel || cat.label)}
+                        <span class="${titleCls} font-black text-white italic tracking-tighter leading-tight uppercase drop-shadow-xl group-hover:tracking-widest transition-all duration-500 text-glow">
+                            ${st.htmlLabel || escapeHtml(st.shortLabel || cat.label)}
                         </span>
                     </div>
                 </button>`;
