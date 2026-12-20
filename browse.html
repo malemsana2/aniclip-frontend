@@ -81,18 +81,35 @@
                 </span>
             </a>
 
-            <!-- Tag quick-filter input -->
-            <form onsubmit="handleTagSearchSubmit(event)" class="flex-grow max-w-md relative">
-                <input type="text" id="tag-search-input" placeholder="Filter by tag or genre (e.g. Action, Isekai)..."
-                    autocomplete="off"
-                    class="w-full bg-slate-950/60 border border-slate-800 rounded-lg pl-10 pr-20 py-2 text-xs text-slate-200 placeholder-slate-600 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:bg-slate-950 outline-none transition-all font-medium">
-                <span
-                    class="material-symbols-rounded absolute left-3 top-1.5 text-slate-600 text-sm pointer-events-none">sell</span>
-                <button type="submit"
-                    class="absolute right-1.5 top-1 bottom-1 px-2.5 rounded bg-blue-600/20 hover:bg-blue-600 text-blue-300 hover:text-white text-[10px] font-black uppercase tracking-wider transition-colors">
-                    Go
-                </button>
-            </form>
+            <!-- Tag autocomplete selector -->
+            <div class="flex-grow max-w-md relative" id="tag-search-wrapper">
+                <form onsubmit="handleTagSearchSubmit(event)" class="relative">
+                    <input type="text" id="tag-search-input"
+                        onfocus="openTagDropdown()"
+                        oninput="handleTagInput(this.value)"
+                        onkeydown="handleTagKeydown(event)"
+                        placeholder="Select a tag to filter (e.g. Action, Romance)..."
+                        autocomplete="off"
+                        class="w-full bg-slate-950/60 border border-slate-800 rounded-lg pl-10 pr-8 py-2 text-xs text-slate-200 placeholder-slate-600 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:bg-slate-950 outline-none transition-all font-medium">
+                    <span
+                        class="material-symbols-rounded absolute left-3 top-1.5 text-slate-600 text-sm pointer-events-none">sell</span>
+                    <button type="button" id="tag-clear-btn" onclick="clearTagSearch()" aria-label="Clear tag search"
+                        class="hidden absolute right-2.5 top-1.5 text-slate-500 hover:text-white text-sm leading-none transition-colors">×</button>
+                </form>
+
+                <!-- Suggested tags dropdown -->
+                <div id="tag-dropdown"
+                    class="hidden absolute top-full left-0 w-full bg-[#0f172a] border border-slate-700/60 rounded-lg shadow-2xl mt-2 flex-col overflow-hidden ring-1 ring-black/50 z-50">
+                    <div class="bg-slate-950/60 px-3 py-1.5 border-b border-white/5 flex justify-between items-center">
+                        <span class="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Available Tags — Select One</span>
+                        <span class="text-[9px] text-slate-600">ESC to close</span>
+                    </div>
+                    <div id="tag-suggestions-list" class="max-h-64 overflow-y-auto divide-y divide-white/[0.03]"></div>
+                    <div id="tag-dropdown-hint" class="hidden px-3 py-2 bg-amber-500/10 border-t border-amber-500/20 text-[10px] font-bold text-amber-300">
+                        Please select a tag from the list to filter.
+                    </div>
+                </div>
+            </div>
 
             <div class="hidden sm:flex items-center gap-6 shrink-0">
                 <a href="index"
@@ -138,7 +155,7 @@
 
         <!-- Category Pill Bar -->
         <div id="category-pills"
-            class="flex overflow-x-auto snap-scroll-x gap-2 pb-3 mb-5 border-b border-white/5"></div>
+            class="flex flex-wrap gap-2 pb-4 mb-5 border-b border-white/5"></div>
 
         <!-- Active Filter Chips -->
         <div id="active-filters" class="hidden flex-wrap items-center gap-2 mb-6"></div>
@@ -151,7 +168,7 @@
         <!-- Results Grid -->
         <section id="results-section" class="hidden">
             <div id="results-grid"
-                class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 gap-y-6"></div>
+                class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 gap-y-6"></div>
 
             <!-- Empty / Error State -->
             <div id="results-empty"
@@ -207,6 +224,9 @@
         };
 
         let categories = [...FALLBACK_CATEGORIES];
+        let availableTags = []; // [{ tag, count }]
+        let highlightedTagIndex = -1;
+        let currentFilteredTags = [];
         let state = { category: null, tag: null, page: 1, totalPages: 1 };
 
         function escapeHtml(str) {
@@ -238,10 +258,189 @@
             renderView();
         }
 
+        async function loadTags() {
+            try {
+                const res = await fetch(`${API_URL}/tags`);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (Array.isArray(data)) {
+                        availableTags = data
+                            .filter(item => item && typeof item.tag === 'string' && item.tag.trim())
+                            .map(item => ({ tag: item.tag.trim(), count: Number(item.count) || 0 }));
+                    }
+                }
+            } catch (e) {
+                console.warn('Tags API unavailable yet:', e.message);
+            }
+        }
+
+        function mergeTagsFromItems(items) {
+            if (!Array.isArray(items) || items.length === 0) return;
+            const seen = new Set(availableTags.map(t => t.tag.toLowerCase()));
+            for (const item of items) {
+                if (!Array.isArray(item.genres)) continue;
+                for (const g of item.genres) {
+                    if (typeof g !== 'string') continue;
+                    const trimmed = g.trim();
+                    const key = trimmed.toLowerCase();
+                    if (trimmed && !seen.has(key)) {
+                        seen.add(key);
+                        availableTags.push({ tag: trimmed, count: null });
+                    }
+                }
+            }
+        }
+
+        function openTagDropdown() {
+            const dropdown = document.getElementById('tag-dropdown');
+            const input = document.getElementById('tag-search-input');
+            if (!dropdown || !input) return;
+            dropdown.classList.remove('hidden');
+            dropdown.classList.add('flex');
+            renderTagSuggestions(input.value);
+        }
+
+        function closeTagDropdown() {
+            const dropdown = document.getElementById('tag-dropdown');
+            const hint = document.getElementById('tag-dropdown-hint');
+            if (dropdown) {
+                dropdown.classList.add('hidden');
+                dropdown.classList.remove('flex');
+            }
+            if (hint) hint.classList.add('hidden');
+            highlightedTagIndex = -1;
+        }
+
+        function renderTagSuggestions(query) {
+            const list = document.getElementById('tag-suggestions-list');
+            const clearBtn = document.getElementById('tag-clear-btn');
+            if (!list) return;
+
+            const q = String(query || '').trim().toLowerCase();
+            if (clearBtn) {
+                clearBtn.classList.toggle('hidden', !q && !state.tag);
+            }
+
+            currentFilteredTags = q
+                ? availableTags.filter(t => t.tag.toLowerCase().includes(q))
+                : availableTags.slice(0, 30);
+
+            if (availableTags.length === 0) {
+                list.innerHTML = `<div class="px-3 py-4 text-xs text-slate-500 text-center">No tags available yet.</div>`;
+                return;
+            }
+
+            if (currentFilteredTags.length === 0) {
+                list.innerHTML = `<div class="px-3 py-4 text-xs text-slate-400 text-center">No matching tag for "<span class="text-white font-semibold">${escapeHtml(query)}</span>".</div>`;
+                return;
+            }
+
+            if (highlightedTagIndex >= currentFilteredTags.length) {
+                highlightedTagIndex = 0;
+            }
+
+            list.innerHTML = currentFilteredTags.slice(0, 25).map((item, idx) => {
+                const isSelected = state.tag && state.tag.toLowerCase() === item.tag.toLowerCase();
+                const isHighlighted = idx === highlightedTagIndex;
+                const rowClass = isHighlighted
+                    ? 'bg-blue-600/25 text-white'
+                    : isSelected
+                        ? 'bg-blue-600/15 text-blue-200'
+                        : 'text-slate-200 hover:bg-slate-800/80';
+                const countBadge = typeof item.count === 'number'
+                    ? `<span class="text-[9px] font-bold text-slate-400 bg-slate-950/70 border border-white/5 px-1.5 py-0.5 rounded-full">${item.count}</span>`
+                    : '';
+
+                return `
+                    <button type="button"
+                        onmousedown="event.preventDefault(); selectSuggestedTag('${escapeHtml(item.tag)}')"
+                        class="w-full px-3 py-2 flex items-center justify-between gap-2 text-left text-xs font-semibold transition-colors ${rowClass}">
+                        <span class="flex items-center gap-2 truncate">
+                            <span class="material-symbols-rounded text-sm ${isSelected ? 'text-blue-400' : 'text-slate-500'}">sell</span>
+                            <span class="truncate">${escapeHtml(item.tag)}</span>
+                        </span>
+                        ${countBadge}
+                    </button>`;
+            }).join('');
+        }
+
+        function handleTagInput(value) {
+            const hint = document.getElementById('tag-dropdown-hint');
+            if (hint) hint.classList.add('hidden');
+            highlightedTagIndex = -1;
+            openTagDropdown();
+            renderTagSuggestions(value);
+        }
+
+        function handleTagKeydown(e) {
+            if (e.key === 'Escape') {
+                closeTagDropdown();
+                return;
+            }
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                if (!currentFilteredTags.length) return;
+                highlightedTagIndex = (highlightedTagIndex + 1) % Math.min(currentFilteredTags.length, 25);
+                renderTagSuggestions(e.target.value);
+                return;
+            }
+            if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (!currentFilteredTags.length) return;
+                const max = Math.min(currentFilteredTags.length, 25);
+                highlightedTagIndex = highlightedTagIndex <= 0 ? max - 1 : highlightedTagIndex - 1;
+                renderTagSuggestions(e.target.value);
+                return;
+            }
+        }
+
+        function selectSuggestedTag(tagName) {
+            const input = document.getElementById('tag-search-input');
+            if (input) input.value = tagName;
+            closeTagDropdown();
+            navigateBrowse({ category: state.category, tag: tagName, page: 1 });
+        }
+
+        function clearTagSearch() {
+            const input = document.getElementById('tag-search-input');
+            if (input) input.value = '';
+            closeTagDropdown();
+            if (state.tag) {
+                navigateBrowse({ category: state.category, tag: null, page: 1 });
+            } else {
+                const clearBtn = document.getElementById('tag-clear-btn');
+                if (clearBtn) clearBtn.classList.add('hidden');
+            }
+        }
+
         function handleTagSearchSubmit(e) {
             e.preventDefault();
-            const val = document.getElementById('tag-search-input').value.trim();
-            navigateBrowse({ category: state.category, tag: val || null, page: 1 });
+            const input = document.getElementById('tag-search-input');
+            const hint = document.getElementById('tag-dropdown-hint');
+            const val = (input?.value || '').trim();
+
+            if (!val) {
+                openTagDropdown();
+                if (hint) hint.classList.remove('hidden');
+                return;
+            }
+
+            // Use highlighted suggestion if keyboard-navigated
+            if (highlightedTagIndex >= 0 && currentFilteredTags[highlightedTagIndex]) {
+                selectSuggestedTag(currentFilteredTags[highlightedTagIndex].tag);
+                return;
+            }
+
+            // Only accept an exact match from available tags
+            const exactMatch = availableTags.find(t => t.tag.toLowerCase() === val.toLowerCase());
+            if (exactMatch) {
+                selectSuggestedTag(exactMatch.tag);
+                return;
+            }
+
+            // Otherwise explicitly instruct user to select a tag
+            openTagDropdown();
+            if (hint) hint.classList.remove('hidden');
         }
 
         function changePage(delta) {
@@ -298,16 +497,7 @@
             const bar = document.getElementById('active-filters');
             const chips = [];
 
-            if (state.category) {
-                const cat = categories.find(c => c.slug === state.category);
-                chips.push(`
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 text-[10px] font-black uppercase tracking-wider">
-                        <span class="material-symbols-rounded text-xs">category</span>
-                        ${escapeHtml(cat ? cat.label : state.category)}
-                        <button type="button" onclick="navigateBrowse({ category: null, tag: state.tag, page: 1 })" class="hover:text-white leading-none ml-1">×</button>
-                    </span>`);
-            }
-
+            // Only show an active chip for TAG filter (active category is already highlighted in the top pill bar)
             if (state.tag) {
                 chips.push(`
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/15 border border-blue-400/40 text-blue-200 text-[10px] font-black uppercase tracking-wider">
@@ -321,9 +511,9 @@
                 bar.classList.remove('hidden');
                 bar.classList.add('flex');
                 bar.innerHTML = chips.join('') + `
-                    <button type="button" onclick="navigateBrowse({ category: null, tag: null, page: 1 })"
+                    <button type="button" onclick="navigateBrowse({ category: state.category, tag: null, page: 1 })"
                         class="text-[10px] font-bold text-slate-500 hover:text-slate-300 uppercase tracking-wider ml-2">
-                        Clear all
+                        Clear tag
                     </button>`;
             } else {
                 bar.classList.add('hidden');
@@ -374,9 +564,9 @@
 
         function renderSkeletonCards() {
             const grid = document.getElementById('results-grid');
-            grid.innerHTML = Array(12).fill(0).map(() => `
+            grid.innerHTML = Array(8).fill(0).map(() => `
                 <div class="animate-pulse">
-                    <div class="aspect-[3/4] rounded-xl bg-slate-900 border border-white/5"></div>
+                    <div class="aspect-[4/3] rounded bg-slate-900 border border-white/5"></div>
                     <div class="h-3 bg-slate-900 rounded mt-2 w-4/5"></div>
                     <div class="h-2 bg-slate-900 rounded mt-1.5 w-1/2"></div>
                 </div>`).join('');
@@ -411,6 +601,7 @@
                 const total = data.total || 0;
                 state.totalPages = Math.max(1, data.total_pages || 1);
 
+                mergeTagsFromItems(items);
                 meta.innerText = `${total} ${total === 1 ? 'Anime' : 'Animes'} found`;
 
                 if (items.length === 0) {
@@ -423,21 +614,21 @@
                 grid.innerHTML = items.map(a => {
                     const slug = a.slug || a.name;
                     const title = a.title_english || a.title || slug;
-                    const poster = a.poster_url || 'https://placehold.co/300x400/0f172a/64748b?text=No+Poster';
-                    const tags = Array.isArray(a.genres) ? a.genres.slice(0, 2) : [];
+                    const poster = a.poster_url || 'https://placehold.co/400x300/0f172a/64748b?text=No+Poster';
+                    const tags = Array.isArray(a.genres) ? a.genres.slice(0, 3) : [];
 
                     return `
                         <a href="anime?name=${encodeURIComponent(slug)}" class="group block">
-                            <div class="relative aspect-[3/4] rounded-xl overflow-hidden bg-slate-900 border border-white/5 group-hover:border-blue-500/50 transition-all shadow-lg">
+                            <div class="relative aspect-[4/3] rounded overflow-hidden bg-slate-900 border border-white/5 group-hover:shadow-blue-900/20 group-hover:border-blue-500/30 transition-all shadow-sm">
                                 <img src="${escapeHtml(poster)}" alt="${escapeHtml(title)}" loading="lazy"
-                                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                                <div class="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-slate-950/90 to-transparent pointer-events-none"></div>
+                                    class="w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all duration-300">
+                                <div class="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-slate-950/90 to-transparent pointer-events-none"></div>
                                 ${tags.length ? `
                                     <div class="absolute bottom-2 left-2 right-2 flex flex-wrap gap-1 pointer-events-none">
                                         ${tags.map(t => `<span class="text-[8px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-slate-950/80 border border-white/10 text-slate-200 backdrop-blur-sm">${escapeHtml(t)}</span>`).join('')}
                                     </div>` : ''}
                             </div>
-                            <h3 class="mt-2 text-xs font-bold text-slate-200 group-hover:text-blue-400 transition-colors line-clamp-2 leading-snug">
+                            <h3 class="mt-2 text-xs sm:text-sm font-bold text-slate-200 group-hover:text-blue-400 transition-colors line-clamp-2 leading-snug">
                                 ${escapeHtml(title)}
                             </h3>
                         </a>`;
@@ -518,9 +709,16 @@
             renderView();
         });
 
+        document.addEventListener('click', (e) => {
+            const wrapper = document.getElementById('tag-search-wrapper');
+            if (wrapper && !wrapper.contains(e.target)) {
+                closeTagDropdown();
+            }
+        });
+
         window.addEventListener('DOMContentLoaded', async () => {
             state = { ...readParams(), totalPages: 1 };
-            await loadCategories();
+            await Promise.all([loadCategories(), loadTags()]);
             await renderView();
         });
     </script>
