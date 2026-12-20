@@ -234,6 +234,42 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- Broad Categories (Toggle Grid) -->
+                <div class="mt-2 bg-slate-950/60 border border-amber-500/20 rounded-xl p-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <label class="text-[10px] font-black text-amber-300 uppercase tracking-widest flex items-center gap-1.5">
+                            <span class="material-symbols-rounded text-sm text-amber-400">category</span>
+                            Categories (Browse Collections)
+                        </label>
+                        <span id="categories-count-badge" class="text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/20">0 selected</span>
+                    </div>
+                    <div id="categories-toggle-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2"></div>
+                    <p class="text-[9px] text-slate-500 mt-2">Click to toggle on/off. Multiple categories allowed — active categories place this anime on those browse pages.</p>
+                </div>
+
+                <!-- Genres / Tags (Chip Editor) -->
+                <div class="mt-2 bg-slate-950/60 border border-white/5 rounded-xl p-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
+                            <span class="material-symbols-rounded text-sm text-blue-400">sell</span>
+                            Genres &amp; Tags
+                        </label>
+                        <span id="genres-count-badge" class="text-[9px] font-bold uppercase tracking-widest text-slate-500">0 tags</span>
+                    </div>
+                    <div id="genres-chip-list" class="flex flex-wrap gap-1.5 min-h-[28px] mb-2"></div>
+                    <div class="flex gap-2">
+                        <input type="text" id="genre-input"
+                            onkeydown="handleGenreKeydown(event)"
+                            placeholder="Add a genre or tag and press Enter (e.g. Action, Isekai, Emotional)"
+                            class="input-dark text-xs">
+                        <button type="button" onclick="addGenreFromInput()"
+                            class="px-4 py-2 rounded-lg bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/30 text-blue-300 text-[10px] font-black uppercase tracking-widest whitespace-nowrap transition-colors">
+                            Add
+                        </button>
+                    </div>
+                    <p class="text-[9px] text-slate-500 mt-1.5">Raw descriptive tags shown on anime details and cards. Use Categories above for collection pages.</p>
+                </div>
             </div>
         </section>
 
@@ -466,8 +502,146 @@
 
         function stopPreview(el) { const v = el.querySelector('video'); if (v) v.pause(); }
 
+        const FALLBACK_CATEGORIES = [
+            { slug: 'action-shonen', label: 'Action & Shonen', description: 'Fights, transformations, and high-energy battles.' },
+            { slug: 'romance-drama', label: 'Romance & Drama', description: 'Emotional scenes, confessions, and relationship moments.' },
+            { slug: 'comedy-slice-of-life', label: 'Comedy & Slice of Life', description: 'Lighthearted, funny, and everyday aesthetic moments.' },
+            { slug: 'fantasy-isekai', label: 'Fantasy & Isekai', description: 'Magic systems, otherworldly landscapes, and supernatural powers.' },
+            { slug: 'scifi-mecha', label: 'Sci-Fi & Mecha', description: 'Futuristic cities, cyberpunk vibes, space, and giant robots.' },
+            { slug: 'dark-horror-psychological', label: 'Dark, Horror & Psychological', description: 'Creepy smiles, gore, intense breakdowns, and suspenseful atmospheres.' },
+            { slug: 'sports', label: 'Sports', description: 'Hype matches, training montages, and intense teamwork moments.' },
+            { slug: 'movies-films', label: 'Movies / Films', description: 'High-budget theatrical animation (Ghibli, Makoto Shinkai, etc.).' }
+        ];
+
+        let availableCategories = [...FALLBACK_CATEGORIES];
+        let selectedCategories = new Set();
+        let currentGenres = [];
+
+        function escapeTagHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        async function loadCategoryDefinitions() {
+            try {
+                const res = await fetch(`${API_URL}/categories`);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (Array.isArray(data) && data.length > 0) {
+                        availableCategories = data;
+                    }
+                }
+            } catch (e) {
+                console.warn('Using fallback category definitions:', e.message);
+            }
+            renderCategoryToggles();
+        }
+
+        function renderCategoryToggles() {
+            const grid = document.getElementById('categories-toggle-grid');
+            const badge = document.getElementById('categories-count-badge');
+            if (!grid) return;
+
+            if (badge) {
+                badge.innerText = `${selectedCategories.size} selected`;
+            }
+
+            grid.innerHTML = availableCategories.map(cat => {
+                const isActive = selectedCategories.has(cat.slug);
+                const stateClasses = isActive
+                    ? 'bg-amber-500/20 border-amber-400/70 text-amber-100 shadow-[0_0_12px_rgba(245,158,11,0.18)]'
+                    : 'bg-slate-900/70 border-slate-800 text-slate-400 hover:border-slate-600 hover:text-slate-200';
+                const icon = isActive ? 'check_circle' : 'radio_button_unchecked';
+                const iconClass = isActive ? 'text-amber-400' : 'text-slate-600';
+
+                return `
+                    <button type="button"
+                        onclick="toggleCategory('${escapeTagHtml(cat.slug)}')"
+                        title="${escapeTagHtml(cat.description || '')}"
+                        aria-pressed="${isActive}"
+                        class="flex items-center gap-2 px-3 py-2.5 rounded-lg border text-left transition-all ${stateClasses}">
+                        <span class="material-symbols-rounded text-base shrink-0 ${iconClass}">${icon}</span>
+                        <span class="text-[11px] font-bold leading-tight">${escapeTagHtml(cat.label)}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function toggleCategory(catSlug) {
+            if (selectedCategories.has(catSlug)) {
+                selectedCategories.delete(catSlug);
+            } else {
+                selectedCategories.add(catSlug);
+            }
+            renderCategoryToggles();
+        }
+
+        function renderGenreChips() {
+            const list = document.getElementById('genres-chip-list');
+            const badge = document.getElementById('genres-count-badge');
+            if (!list) return;
+
+            if (badge) {
+                badge.innerText = `${currentGenres.length} ${currentGenres.length === 1 ? 'tag' : 'tags'}`;
+            }
+
+            if (currentGenres.length === 0) {
+                list.innerHTML = `<span class="text-[10px] text-slate-600 italic">No tags yet. Add tags below.</span>`;
+                return;
+            }
+
+            list.innerHTML = currentGenres.map((genre, idx) => `
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-800/90 border border-slate-700 text-slate-200 text-[10px] font-bold uppercase tracking-wide">
+                    ${escapeTagHtml(genre)}
+                    <button type="button" onclick="removeGenre(${idx})" aria-label="Remove ${escapeTagHtml(genre)}"
+                        class="text-slate-500 hover:text-red-400 leading-none ml-0.5 transition-colors">×</button>
+                </span>
+            `).join('');
+        }
+
+        function addGenres(rawText) {
+            const parts = String(rawText || '').split(',').map(s => s.trim().replace(/\s+/g, ' ')).filter(Boolean);
+            if (!parts.length) return;
+            const existing = new Set(currentGenres.map(g => g.toLowerCase()));
+            let changed = false;
+            for (const p of parts) {
+                const key = p.toLowerCase();
+                if (!existing.has(key)) {
+                    existing.add(key);
+                    currentGenres.push(p);
+                    changed = true;
+                }
+            }
+            if (changed) renderGenreChips();
+        }
+
+        function addGenreFromInput() {
+            const input = document.getElementById('genre-input');
+            if (!input) return;
+            addGenres(input.value);
+            input.value = '';
+            input.focus();
+        }
+
+        function handleGenreKeydown(event) {
+            if (event.key === 'Enter' || event.key === ',') {
+                event.preventDefault();
+                addGenreFromInput();
+            }
+        }
+
+        function removeGenre(idx) {
+            currentGenres.splice(idx, 1);
+            renderGenreChips();
+        }
+
         async function init() {
             if (!ADMIN_KEY) window.location.href = 'auth';
+            await loadCategoryDefinitions();
             if (slug) {
                 await loadSeriesMetadata();
                 await loadEpisodes();
@@ -492,6 +666,12 @@
                 document.getElementById('anime-featured').checked = anime.is_featured || false;
                 document.getElementById('poster-preview').src = anime.poster_url || 'https://placehold.co/300x400?text=No+Poster';
                 updateBgPreview();
+
+                currentGenres = Array.isArray(anime.genres) ? [...anime.genres] : [];
+                selectedCategories = new Set(Array.isArray(anime.categories) ? anime.categories : []);
+                renderCategoryToggles();
+                renderGenreChips();
+
                 document.getElementById('page-title').innerText = `Editing: ${anime.title || anime.name}`;
 
                 // Populate Hot-Merged Stats
@@ -775,6 +955,12 @@
         }
 
         async function saveSeries() {
+            const pendingGenre = document.getElementById('genre-input');
+            if (pendingGenre && pendingGenre.value.trim()) {
+                addGenres(pendingGenre.value);
+                pendingGenre.value = '';
+            }
+
             const status = document.getElementById('save-status');
             status.innerText = "Saving...";
             status.style.opacity = "1";
@@ -785,7 +971,9 @@
                 description: document.getElementById('anime-desc').value,
                 poster_url: document.getElementById('anime-poster').value,
                 background_url: document.getElementById('anime-background').value.trim(),
-                is_featured: document.getElementById('anime-featured').checked
+                is_featured: document.getElementById('anime-featured').checked,
+                genres: currentGenres,
+                categories: Array.from(selectedCategories)
             };
 
             try {
