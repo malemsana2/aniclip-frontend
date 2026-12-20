@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Unique dynamic config parameters for dynamic routing cross-references -->
+    <meta name="article-id" content="categories-and-tags-update">
+
+    <title>New Update: Browse by Categories &amp; Tags | AniClips Blog</title>
+    <meta name="description"
+        content="Discover anime clips faster with AniClips' new Categories and Tags update. Learn how our 8 curated categories and tag filter work together across all 122 published series.">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Unified Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+    <!-- Original Homepage Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { gray: { 900: '#0f172a', 950: '#020617' }, brand: { 500: '#3b82f6', 600: '#2563eb' } },
+                    animation: { 'fade-in': 'fadeIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards' }
+                }
+            }
+        }
+    </script>
+
+    <!-- Unified Styles -->
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #020617;
+            color: #f1f5f9;
+            overflow-x: hidden;
+        }
+
+        /* Glass Nav */
+        .glass-nav {
+            background: rgba(2, 6, 23, 0.85);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-enter {
+            animation: fadeIn 0.5s ease-out forwards;
+            opacity: 0;
+        }
+
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+    </style>
+</head>
+
+<body class="antialiased min-h-screen flex flex-col bg-[#020617] relative selection:bg-blue-600 selection:text-white">
+
+    <!-- Subtle Ambient Glows -->
+    <div
+        class="absolute top-0 right-1/4 w-[500px] h-[500px] bg-blue-900/10 rounded-full blur-[150px] pointer-events-none z-0">
+    </div>
+
+    <!-- ==== PREMIUM GLASS NAVIGATION BAR ==== -->
+    <header class="fixed top-0 w-full z-50 glass-nav transition-all duration-300">
+        <nav class="container mx-auto px-4 h-16 flex justify-between items-center">
+            <!-- LOGO -->
+            <a href="../index" class="flex items-center gap-3 group z-50">
+                <div
+                    class="w-9 h-9 bg-blue-600 rounded-lg flex items-center justify-center group-hover:bg-blue-500 transition-colors shadow-[0_0_15px_rgba(37,99,235,0.5)]">
+                    <span class="material-symbols-rounded text-white text-lg">movie</span>
+                </div>
+                <span class="font-black text-xl tracking-wide text-slate-100 group-hover:text-white transition-colors">
+                    Ani<span class="text-blue-500">Clips</span>
+                </span>
+                <span
+                    class="ml-2 px-2 py-0.5 bg-white/5 border border-white/10 rounded text-[9px] font-bold text-slate-400 uppercase tracking-widest hidden sm:block">
+                    Blog
+                </span>
+            </a>
+
+            <!-- NAV LINKS -->
+            <div class="flex items-center gap-6 z-50">
+                <a href="../browse"
+                    class="text-[10px] font-bold text-blue-400 hover:text-blue-300 uppercase tracking-wider transition-colors hidden sm:flex items-center gap-1">
+                    <span class="material-symbols-rounded text-sm">category</span> Browse Categories
+                </a>
+                <a href="../blogs"
+                    class="text-[10px] font-bold text-slate-400 hover:text-white uppercase tracking-wider transition-colors flex items-center gap-1">
+                    <span class="material-symbols-rounded text-sm">arrow_back</span> Back to Blogs
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- ==== ARTICLE HERO ==== -->
+    <div class="w-full relative pt-28 pb-12 sm:pt-36 sm:pb-16 px-4 z-10 animate-enter">
+        <div class="max-w-4xl mx-auto">
+
+            <!-- Breadcrumbs / Meta -->
+            <div class="flex flex-wrap items-center gap-3 mb-6">
+                <a href="../blogs"
+                    class="text-[10px] font-bold text-blue-500 hover:text-blue-400 uppercase tracking-widest transition-colors">Platform Updates</a>
+                <span class="w-1 h-1 rounded-full bg-slate-700"></span>
+                <span class="text-[10px] font-mono text-slate-400 uppercase tracking-wider">December 20, 2026</span>
+                <span class="w-1 h-1 rounded-full bg-slate-700"></span>
+                <span class="text-[10px] font-mono text-slate-400 uppercase tracking-wider flex items-center gap-1">
+                    <span class="material-symbols-rounded text-[12px]">schedule</span> 4 min read
+                </span>
+            </div>
+
+            <!-- Title -->
+            <h1 class="text-3xl sm:text-5xl md:text-6xl font-black text-white leading-[1.1] tracking-tight mb-6">
+                Now Live: Browse by Categories &amp; Tags
+            </h1>
+
+            <!-- Subtitle -->
+            <p class="text-lg sm:text-xl text-slate-400 font-medium leading-relaxed max-w-3xl mb-10">
+                Finding the right anime for your next edit just got way faster. Our entire library is now organized
+                into 8 curated categories and searchable genre tags—live on the homepage and the brand-new Browse page.
+            </p>
+
+            <!-- Hero Visual Card -->
+            <div class="relative w-full aspect-video rounded-2xl overflow-hidden border border-slate-800 shadow-2xl bg-slate-950">
+                <img src="../assets/categories/action-shonen.webp"
+                    alt="AniClips Categories & Tags Update"
+                    class="w-full h-full object-cover object-center opacity-35">
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/70 to-slate-950/30"></div>
+                <div class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
+                    <span class="px-3 py-1 rounded-full bg-blue-600/20 border border-blue-500/40 text-blue-300 text-[10px] font-black uppercase tracking-widest mb-4">
+                        Library Update • Dec 2026
+                    </span>
+                    <div class="text-2xl sm:text-4xl font-black text-white italic uppercase tracking-tight mb-5">
+                        Categories &amp; Tags
+                    </div>
+                    <div class="flex flex-wrap justify-center gap-2 max-w-xl">
+                        <span class="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-blue-600/20 border border-blue-500/30 text-blue-200">Action &amp; Shonen</span>
+                        <span class="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-pink-600/20 border border-pink-500/30 text-pink-200">Romance &amp; Drama</span>
+                        <span class="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-amber-600/20 border border-amber-500/30 text-amber-200">Comedy &amp; Slice of Life</span>
+                        <span class="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-emerald-600/20 border border-emerald-500/30 text-emerald-200">Fantasy &amp; Isekai</span>
+                        <span class="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-cyan-600/20 border border-cyan-500/30 text-cyan-200">Sci-Fi &amp; Mecha</span>
+                        <span class="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-purple-600/20 border border-purple-500/30 text-purple-200">Dark &amp; Horror</span>
+                        <span class="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-orange-600/20 border border-orange-500/30 text-orange-200">Sports</span>
+                        <span class="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-rose-600/20 border border-rose-500/30 text-rose-200">Movies / Films</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Author Plate -->
+            <div class="flex items-center gap-4 border-t border-white/5 pt-6 mt-8">
+                <div
+                    class="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center font-bold text-white text-sm shadow-[0_0_10px_rgba(37,99,235,0.3)]">
+                    PS
+                </div>
+                <div>
+                    <p class="text-sm font-bold text-white">Previous Stomach</p>
+                    <p class="text-[10px] text-slate-500 uppercase tracking-wider">Creator &amp; Lead Developer</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ==== MAIN ARTICLE CONTENT ==== -->
+    <main class="max-w-3xl mx-auto w-full px-4 pb-12 z-10 animate-enter" style="animation-delay: 150ms;">
+        <article class="space-y-10">
+
+            <!-- Quick Overview Callout -->
+            <div class="p-6 rounded-2xl border border-blue-500/30 bg-blue-950/20 flex items-start gap-4">
+                <div
+                    class="w-10 h-10 shrink-0 rounded-xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center mt-0.5">
+                    <span class="material-symbols-rounded text-blue-400 text-xl">auto_awesome</span>
+                </div>
+                <div class="space-y-1.5">
+                    <h2 class="text-base font-bold text-white">What's New at a Glance</h2>
+                    <p class="text-sm text-slate-300 leading-relaxed">
+                        Every published series on AniClips (<strong class="text-white">122 anime</strong>, <strong class="text-white">100% coverage</strong>) is now tagged with both
+                        curated <strong class="text-white">Categories</strong> and detailed
+                        <strong class="text-white">Genre Tags</strong>. No guessing titles—just pick a vibe and scroll.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Intro -->
+            <section class="space-y-5">
+                <p class="text-base sm:text-lg text-slate-300 leading-relaxed">
+                    Until now, browsing AniClips meant either knowing the exact anime title you wanted or scrolling
+                    through the randomized Full Library. Great if you already had a show in mind—less great when you're
+                    thinking <em>"I need a high-energy fight scene"</em> or <em>"I want a cozy slice-of-life clip"</em>.
+                </p>
+                <p class="text-base sm:text-lg text-slate-300 leading-relaxed">
+                    With today's update, we separated discovery into two clean layers so you can jump straight to the
+                    exact mood you're editing for.
+                </p>
+            </section>
+
+            <!-- Categories vs Tags -->
+            <section class="space-y-6">
+                <h2 class="text-2xl sm:text-3xl font-black text-white tracking-tight">
+                    Categories vs. Tags
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-6 rounded-2xl bg-slate-900/50 border border-amber-500/25 space-y-3">
+                        <div class="flex items-center gap-2 text-amber-300 text-xs font-black uppercase tracking-widest">
+                            <span class="material-symbols-rounded text-base">category</span> Categories (8 Collections)
+                        </div>
+                        <p class="text-sm text-slate-300 leading-relaxed">
+                            Broad, curated collections built around how editors actually search for footage. Each
+                            category has its own browse page and cinematic banner.
+                        </p>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            Anime aren't locked into just one—a show can belong to <strong class="text-slate-200">multiple categories</strong>
+                            at the same time (e.g. <em>Cyberpunk: Edgerunners</em> appears in Action, Romance &amp; Drama,
+                            Sci-Fi &amp; Mecha, and Dark &amp; Horror).
+                        </p>
+                    </div>
+                    <div class="p-6 rounded-2xl bg-slate-900/50 border border-blue-500/25 space-y-3">
+                        <div class="flex items-center gap-2 text-blue-300 text-xs font-black uppercase tracking-widest">
+                            <span class="material-symbols-rounded text-base">sell</span> Tags &amp; Genres
+                        </div>
+                        <p class="text-sm text-slate-300 leading-relaxed">
+                            Specific descriptive labels like <span class="text-slate-200 font-semibold">Supernatural</span>,
+                            <span class="text-slate-200 font-semibold">Adventure</span>,
+                            <span class="text-slate-200 font-semibold">Mystery</span>,
+                            <span class="text-slate-200 font-semibold">Psychological</span>, or
+                            <span class="text-slate-200 font-semibold">Thriller</span>.
+                        </p>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            Use tags on their own or <strong class="text-slate-200">stack them on top of a category</strong>
+                            to narrow your results down even further.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- The 8 Categories -->
+            <section class="space-y-5">
+                <h2 class="text-2xl sm:text-3xl font-black text-white tracking-tight">
+                    The 8 Curated Categories
+                </h2>
+                <p class="text-base text-slate-400 leading-relaxed">
+                    Click any category below to jump straight into its collection:
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <a href="../browse?category=action-shonen" class="group p-4 rounded-xl bg-slate-900/50 border border-slate-800 hover:border-blue-500/50 transition-all">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-sm font-black text-white group-hover:text-blue-400 transition-colors">Action &amp; Shonen</span>
+                            <span class="text-[10px] font-mono text-slate-400">69 series</span>
+                        </div>
+                        <p class="text-xs text-slate-400">Fights, transformations, and high-energy battles.</p>
+                    </a>
+                    <a href="../browse?category=romance-drama" class="group p-4 rounded-xl bg-slate-900/50 border border-slate-800 hover:border-pink-500/50 transition-all">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-sm font-black text-white group-hover:text-pink-400 transition-colors">Romance &amp; Drama</span>
+                            <span class="text-[10px] font-mono text-slate-400">80 series</span>
+                        </div>
+                        <p class="text-xs text-slate-400">Emotional scenes, confessions, and relationship moments.</p>
+                    </a>
+                    <a href="../browse?category=comedy-slice-of-life" class="group p-4 rounded-xl bg-slate-900/50 border border-slate-800 hover:border-amber-500/50 transition-all">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-sm font-black text-white group-hover:text-amber-400 transition-colors">Comedy &amp; Slice of Life</span>
+                            <span class="text-[10px] font-mono text-slate-400">52 series</span>
+                        </div>
+                        <p class="text-xs text-slate-400">Lighthearted, funny, and everyday aesthetic moments.</p>
+                    </a>
+                    <a href="../browse?category=fantasy-isekai" class="group p-4 rounded-xl bg-slate-900/50 border border-slate-800 hover:border-emerald-500/50 transition-all">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-sm font-black text-white group-hover:text-emerald-400 transition-colors">Fantasy &amp; Isekai</span>
+                            <span class="text-[10px] font-mono text-slate-400">39 series</span>
+                        </div>
+                        <p class="text-xs text-slate-400">Magic systems, otherworldly landscapes, and supernatural powers.</p>
+                    </a>
+                    <a href="../browse?category=scifi-mecha" class="group p-4 rounded-xl bg-slate-900/50 border border-slate-800 hover:border-cyan-500/50 transition-all">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-sm font-black text-white group-hover:text-cyan-400 transition-colors">Sci-Fi &amp; Mecha</span>
+                            <span class="text-[10px] font-mono text-slate-400">17 series</span>
+                        </div>
+                        <p class="text-xs text-slate-400">Futuristic cities, cyberpunk vibes, space, and giant robots.</p>
+                    </a>
+                    <a href="../browse?category=dark-horror-psychological" class="group p-4 rounded-xl bg-slate-900/50 border border-slate-800 hover:border-purple-500/50 transition-all">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-sm font-black text-white group-hover:text-purple-400 transition-colors">Dark, Horror &amp; Psych</span>
+                            <span class="text-[10px] font-mono text-slate-400">26 series</span>
+                        </div>
+                        <p class="text-xs text-slate-400">Creepy smiles, gore, intense breakdowns, and suspense.</p>
+                    </a>
+                    <a href="../browse?category=sports" class="group p-4 rounded-xl bg-slate-900/50 border border-slate-800 hover:border-orange-500/50 transition-all">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-sm font-black text-white group-hover:text-orange-400 transition-colors">Sports</span>
+                            <span class="text-[10px] font-mono text-slate-400">3 series</span>
+                        </div>
+                        <p class="text-xs text-slate-400">Hype matches, training montages, and intense teamwork.</p>
+                    </a>
+                    <a href="../browse?category=movies-films" class="group p-4 rounded-xl bg-slate-900/50 border border-slate-800 hover:border-rose-500/50 transition-all">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-sm font-black text-white group-hover:text-rose-400 transition-colors">Movies / Films</span>
+                            <span class="text-[10px] font-mono text-slate-400">10 series</span>
+                        </div>
+                        <p class="text-xs text-slate-400">High-budget theatrical animation (Your Name, Suzume, etc.).</p>
+                    </a>
+                </div>
+            </section>
+
+            <!-- How to Use -->
+            <section class="space-y-6 pt-2">
+                <h2 class="text-2xl sm:text-3xl font-black text-white tracking-tight">
+                    How to Use It
+                </h2>
+                <ol class="space-y-4">
+                    <li class="flex gap-4 p-4 rounded-xl bg-slate-900/40 border border-white/5">
+                        <span class="w-7 h-7 rounded-lg bg-blue-600/20 border border-blue-500/30 text-blue-400 font-black text-xs flex items-center justify-center shrink-0">1</span>
+                        <div>
+                            <h3 class="text-sm font-bold text-white">Pick a Category from the Homepage</h3>
+                            <p class="text-xs sm:text-sm text-slate-400 mt-1 leading-relaxed">
+                                Scroll down to <strong class="text-slate-200">Browse Categories</strong> on the homepage—our
+                                two largest collections (<strong class="text-slate-200">Action &amp; Shonen</strong> and
+                                <strong class="text-slate-200">Romance &amp; Drama</strong>) have full-width banners on
+                                top, followed by the other six below. You can also click <strong class="text-slate-200">Categories</strong>
+                                in the navbar at any time.
+                            </p>
+                        </div>
+                    </li>
+                    <li class="flex gap-4 p-4 rounded-xl bg-slate-900/40 border border-white/5">
+                        <span class="w-7 h-7 rounded-lg bg-blue-600/20 border border-blue-500/30 text-blue-400 font-black text-xs flex items-center justify-center shrink-0">2</span>
+                        <div>
+                            <h3 class="text-sm font-bold text-white">Scroll Everything on One Page</h3>
+                            <p class="text-xs sm:text-sm text-slate-400 mt-1 leading-relaxed">
+                                No annoying "Next Page" buttons—every anime in a category loads right on one scrollable
+                                page using our <strong class="text-slate-200">4:3</strong> card grid (with a compact
+                                <strong class="text-slate-200">2-column layout on mobile</strong>).
+                            </p>
+                        </div>
+                    </li>
+                    <li class="flex gap-4 p-4 rounded-xl bg-slate-900/40 border border-white/5">
+                        <span class="w-7 h-7 rounded-lg bg-blue-600/20 border border-blue-500/30 text-blue-400 font-black text-xs flex items-center justify-center shrink-0">3</span>
+                        <div>
+                            <h3 class="text-sm font-bold text-white">Filter with the Tag Suggestion Bar</h3>
+                            <p class="text-xs sm:text-sm text-slate-400 mt-1 leading-relaxed">
+                                Click the tag bar at the top of the Browse page to see <strong class="text-slate-200">every available tag</strong>
+                                along with how many series share it. Start typing and pick a tag from the dropdown—no
+                                guessing required. Combine a tag with a category (for example, <em>Action &amp; Shonen</em>
+                                + <em>Mystery</em>) to pinpoint exactly what you want.
+                            </p>
+                        </div>
+                    </li>
+                    <li class="flex gap-4 p-4 rounded-xl bg-slate-900/40 border border-white/5">
+                        <span class="w-7 h-7 rounded-lg bg-blue-600/20 border border-blue-500/30 text-blue-400 font-black text-xs flex items-center justify-center shrink-0">4</span>
+                        <div>
+                            <h3 class="text-sm font-bold text-white">Click Any Tag Badge in the Hero</h3>
+                            <p class="text-xs sm:text-sm text-slate-400 mt-1 leading-relaxed">
+                                The genre badges on the homepage featured carousel are now clickable links too—tap one
+                                to jump straight to every anime sharing that tag.
+                            </p>
+                        </div>
+                    </li>
+                </ol>
+            </section>
+
+            <!-- Behind the scenes note -->
+            <section class="space-y-4 pt-2 border-t border-white/5">
+                <h2 class="text-xl sm:text-2xl font-black text-white tracking-tight pt-6">
+                    Kept Up to Date Automatically
+                </h2>
+                <p class="text-base text-slate-300 leading-relaxed">
+                    Under the hood, new anime queued into our production pipeline now pull their genres, tags, and
+                    format automatically from AniList/Jikan and map into the matching categories right from day one.
+                    For the existing library, we ran a full backfill—bringing all <strong class="text-white">122 published anime</strong>
+                    to 100% coverage—and built manual toggle controls so edge cases can be fine-tuned in one click.
+                </p>
+                <p class="text-sm text-slate-400 leading-relaxed">
+                    Spot an anime that belongs in a different category or is missing a tag? Let us know in
+                    <a href="../feedback" class="text-blue-400 hover:text-blue-300 underline underline-offset-4">Feedback</a>
+                    and we'll tweak it!
+                </p>
+            </section>
+
+            <!-- Closing CTA -->
+            <div class="mt-16 pt-10 border-t border-white/5 space-y-6 text-center">
+                <h2 class="text-2xl sm:text-3xl font-black text-white italic uppercase tracking-wide">
+                    Start Exploring
+                </h2>
+
+                <p class="text-base sm:text-lg text-slate-400 max-w-2xl mx-auto leading-relaxed">
+                    Try out the new Categories &amp; Tags page right now and find your next edit faster.
+                </p>
+
+                <div class="pt-2 flex flex-wrap justify-center gap-3">
+                    <a href="../browse"
+                        class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white font-bold px-8 py-3.5 rounded-lg shadow-[0_0_20px_rgba(37,99,235,0.3)] transition-all hover:-translate-y-0.5">
+                        <span class="material-symbols-rounded">category</span> Browse Categories
+                    </a>
+                    <a href="../index"
+                        class="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold px-6 py-3.5 rounded-lg transition-all">
+                        <span class="material-symbols-rounded">home</span> Back Home
+                    </a>
+                </div>
+            </div>
+
+        </article>
+    </main>
+
+    <!-- ==== DYNAMIC DUAL-CROSS REFERENCE (Continue Reading Segment) ==== -->
+    <section class="max-w-5xl mx-auto w-full px-4 pt-12 pb-24 border-t border-white/5 z-10">
+        <div class="flex items-center justify-between mb-8">
+            <h3 class="text-base font-extrabold text-white uppercase tracking-wider flex items-center gap-2">
+                <span class="material-symbols-rounded text-blue-500 text-lg">read_more</span> Continue Reading
+            </h3>
+            <a href="../blogs"
+                class="text-xs text-slate-500 hover:text-white uppercase font-bold tracking-widest transition-colors flex items-center gap-1">
+                All Articles <span class="material-symbols-rounded text-xs">arrow_forward</span>
+            </a>
+        </div>
+
+        <div id="continue-reading-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Dynamic items loaded based on local JSON analysis -->
+            <div class="h-48 bg-slate-900/40 rounded-xl border border-slate-800 animate-pulse"></div>
+            <div class="h-48 bg-slate-900/40 rounded-xl border border-slate-800 animate-pulse"></div>
+        </div>
+    </section>
+
+    <!-- ==== FOOTER ==== -->
+    <footer class="mt-20 border-t border-white/5 bg-slate-950/80 backdrop-blur-2xl pt-16 pb-8">
+        <div class="container mx-auto px-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8">
+
+                <!-- Column 1: Brand & About (4 Cols) -->
+                <div class="lg:col-span-4 space-y-6">
+                    <a href="/" class="flex items-center gap-3 group">
+                        <div
+                            class="w-9 h-9 bg-blue-600 rounded-lg flex items-center justify-center group-hover:bg-blue-500 transition-colors shadow-[0_0_15px_rgba(37,99,235,0.5)]">
+                            <span class="material-symbols-rounded text-white text-lg">movie</span>
+                        </div>
+                        <span class="font-black text-xl tracking-tight text-slate-100">Ani<span
+                                class="text-blue-500">Clips</span></span>
+                    </a>
+                    <p class="text-slate-400 text-sm leading-relaxed max-w-sm">
+                        AniClips is your ultimate destination for high-quality anime moments. We provide a seamless
+                        experience for discovering, previewing, and collecting your favorite clips from the world's most
+                        popular series.
+                    </p>
+                    <div class="flex gap-4">
+                        <a target="_blank" href="https://t.me/+QTrHC5GUA9w5NjI9" title="Telegram"
+                            class="w-10 h-10 bg-slate-900 border border-white/5 rounded-xl flex items-center justify-center text-slate-400 hover:text-[#26A5E4] hover:border-[#26A5E4]/30 transition-all shadow-lg">
+                            <i class="fa-brands fa-telegram text-xl"></i>
+                        </a>
+                        <a target="_blank" href="https://www.reddit.com/r/aniclips_site/" title="Reddit"
+                            class="w-10 h-10 bg-slate-900 border border-white/5 rounded-xl flex items-center justify-center text-slate-400 hover:text-[#FF4500] hover:border-[#FF4500]/30 transition-all shadow-lg">
+                            <i class="fa-brands fa-reddit-alien text-xl"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Column 2: Navigation (2 Cols) -->
+                <div class="lg:col-span-2">
+                    <h4 class="text-white font-bold mb-6 text-xs uppercase tracking-widest">Library</h4>
+                    <ul class="space-y-4 text-slate-400 text-sm">
+                        <li><a href="/" class="hover:text-blue-400 transition-colors">Home</a></li>
+                        <li><a href="../browse" class="hover:text-blue-400 transition-colors">Categories</a></li>
+                        <li><a href="https://zenclips.in" class="hover:text-blue-400 transition-colors">Trending</a></li>
+                        <li><a href="../blogs"
+                                class="text-blue-400 hover:text-blue-300 font-medium transition-colors flex items-center gap-1">Blogs
+                                <span
+                                    class="text-[10px] bg-blue-500/10 text-blue-400 border border-blue-500/20 px-1 rounded uppercase tracking-widest text-[9px] font-bold">New</span></a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Column 3: Collapsible FOQA (6 Cols) -->
+                <div class="lg:col-span-6">
+                    <h4 class="text-white font-bold mb-6 text-xs uppercase tracking-widest">Quick FOQA</h4>
+                    <div class="space-y-3">
+                        <details
+                            class="group bg-slate-900/50 border border-white/5 rounded-xl overflow-hidden transition-all">
+                            <summary
+                                class="flex items-center justify-between p-4 cursor-pointer list-none hover:bg-white/5">
+                                <span class="text-sm font-bold text-slate-200">Is the library free to use?</span>
+                                <span
+                                    class="material-symbols-rounded text-slate-500 group-open:rotate-180 transition-transform">expand_more</span>
+                            </summary>
+                            <div class="px-4 pb-4 text-sm text-slate-400 leading-relaxed">
+                                Yes, AniClips is a free community-driven project. We do not charge for access to our
+                                standard or 4K/RAW library segments.
+                            </div>
+                        </details>
+
+                        <details
+                            class="group bg-slate-900/50 border border-white/5 rounded-xl overflow-hidden transition-all">
+                            <summary
+                                class="flex items-center justify-between p-4 cursor-pointer list-none hover:bg-white/5">
+                                <span class="text-sm font-bold text-slate-200">How do I download RAW clips?</span>
+                                <span
+                                    class="material-symbols-rounded text-slate-500 group-open:rotate-180 transition-transform">expand_more</span>
+                            </summary>
+                            <div class="px-4 pb-4 text-sm text-slate-400 leading-relaxed">
+                                Open any episode, click on a clip card, and use the "Download Ready" button. You can
+                                choose between 'Fast' (standard) or 'HQ' (RAW) depending on availability.
+                            </div>
+                        </details>
+
+                        <details
+                            class="group bg-slate-900/50 border border-white/5 rounded-xl overflow-hidden transition-all">
+                            <summary
+                                class="flex items-center justify-between p-4 cursor-pointer list-none hover:bg-white/5">
+                                <span class="text-sm font-bold text-slate-200">What about copyrights of the
+                                    clips?</span>
+                                <span
+                                    class="material-symbols-rounded text-slate-500 group-open:rotate-180 transition-transform">expand_more</span>
+                            </summary>
+                            <div class="px-4 pb-4 text-sm text-slate-400 leading-relaxed">
+                                They are rightfully owned by the respective owners of the anime. We are just an editor
+                                community operating on the principle of fair use and keeping the fanbase alive.
+                            </div>
+                        </details>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Bar -->
+            <div
+                class="mt-16 pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-4 text-[10px] text-slate-500 font-bold uppercase tracking-widest">
+                <p>&copy; 2026 AniClips Library. All rights reserved.</p>
+                <div class="flex gap-6">
+                    <a href="../privacy" class="hover:text-white transition-colors">Privacy</a>
+                    <a href="../terms" class="hover:text-white transition-colors">Terms</a>
+                    <a href="../feedback" class="hover:text-white transition-colors">Contact</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==== DYNAMIC CONTINUOUS READING RECOMMENDATION ENGINE ==== -->
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const currentArticleId = document.querySelector('meta[name="article-id"]')?.getAttribute('content');
+                const response = await fetch('manifest.json');
+                if (!response.ok) throw new Error("Manifest could not be read.");
+                const articles = await response.json();
+
+                const remaining = articles.filter(art => art.id !== currentArticleId);
+                const recommendations = remaining.slice(0, 2);
+
+                const container = document.getElementById('continue-reading-grid');
+                if (recommendations.length > 0) {
+                    container.innerHTML = recommendations.map(art => `
+                        <a href="${art.slug}" class="group relative rounded-xl bg-slate-900/50 border border-slate-800/80 hover:border-blue-500/30 overflow-hidden flex flex-col md:flex-row items-center transition-all duration-300 hover:bg-slate-900 shadow-md">
+                            <div class="w-full md:w-1/3 aspect-[16/10] bg-slate-950 relative overflow-hidden self-stretch shrink-0">
+                                <img src="${art.image}" class="w-full h-full object-cover opacity-50 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500">
+                                <div class="absolute top-2 left-2 bg-slate-900/95 backdrop-blur border border-white/10 text-[8px] text-slate-300 px-1.5 py-0.5 rounded font-bold uppercase tracking-wider">
+                                    ${art.category}
+                                </div>
+                            </div>
+                            <div class="p-5 flex flex-col justify-center min-w-0 flex-grow">
+                                <div class="text-[9px] font-mono text-slate-500 mb-1">${art.date}</div>
+                                <h4 class="text-sm sm:text-base font-bold text-white leading-snug group-hover:text-blue-400 transition-colors truncate">
+                                    ${art.title}
+                                </h4>
+                                <p class="text-[11px] text-slate-400 leading-normal line-clamp-2 mt-1.5">
+                                    ${art.excerpt}
+                                </p>
+                            </div>
+                        </a>
+                    `).join('');
+                } else {
+                    container.innerHTML = `<p class="col-span-full text-center text-slate-600 text-xs py-8 font-mono">Next Article Cooking...</p>`;
+                }
+            } catch (err) {
+                console.error("Failed to run continuous reading index loader:", err);
+            }
+        });
+    </script>
+</body>
+
+</html>

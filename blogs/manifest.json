@@ -101,6 +101,19 @@
   "image": "https://aniclips.site/blogs/assets/bulk-download-paused-poster.webp",
   "author": "Previous Stomach",
   "authorTitle": "Creator & Lead Developer",
+  "featured": false
+},
+{
+  "id": "categories-and-tags-update",
+  "title": "Now Live: Browse by Categories & Tags",
+  "slug": "categories-and-tags-update.html",
+  "date": "December 20, 2026",
+  "readTime": "4 min read",
+  "category": "Platform Updates",
+  "excerpt": "Finding the right anime for your next edit just got way faster. Browse all 122 published anime across 8 curated categories and stackable genre tags on one scrollable page.",
+  "image": "https://aniclips.site/assets/categories/action-shonen.webp",
+  "author": "Previous Stomach",
+  "authorTitle": "Creator & Lead Developer",
   "featured": true
 }
 ]
