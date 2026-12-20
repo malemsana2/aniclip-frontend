@@ -537,7 +537,7 @@
             resEl.innerHTML = `<div class="col-span-2 p-20 text-center animate-pulse text-blue-500 font-black text-[10px] uppercase">Contacting Databases...</div>`;
 
             try {
-                const query = `query ($search: String) { Page(perPage: 10) { media(search: $search, type: ANIME) { idMal title { userPreferred romaji english } coverImage { large } episodes averageScore type seasonYear } } }`;
+                const query = `query ($search: String) { Page(perPage: 10) { media(search: $search, type: ANIME) { idMal title { userPreferred romaji english } coverImage { large } episodes averageScore type format genres tags { name rank isMediaSpoiler } seasonYear } } }`;
                 const aniRes = await fetch('https://graphql.anilist.co', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -562,7 +562,12 @@
                     images: { jpg: { small_image_url: item.coverImage.large, large_image_url: item.coverImage.large } },
                     episodes: item.episodes,
                     year: item.seasonYear,
-                    type: item.type,
+                    type: item.format || item.type,
+                    format: item.format || item.type,
+                    genres: Array.isArray(item.genres) ? item.genres : [],
+                    raw_tags: Array.isArray(item.tags)
+                        ? item.tags.filter(t => !t.isMediaSpoiler && (t.rank || 0) >= 60).map(t => t.name)
+                        : [],
                     score: item.averageScore ? (item.averageScore / 10).toFixed(1) : 'N/A'
                 }));
                 renderAnimeList(normalized, resEl);
@@ -602,11 +607,29 @@
         }
 
         function selectAnime(item) {
+            const rawGenres = Array.isArray(item.genres)
+                ? item.genres.map(g => typeof g === 'string' ? g : g?.name).filter(Boolean)
+                : [];
+            const rawThemes = Array.isArray(item.themes)
+                ? item.themes.map(t => typeof t === 'string' ? t : t?.name).filter(Boolean)
+                : [];
+            const rawDemos = Array.isArray(item.demographics)
+                ? item.demographics.map(d => typeof d === 'string' ? d : d?.name).filter(Boolean)
+                : [];
+            const rawTags = Array.isArray(item.raw_tags)
+                ? item.raw_tags.filter(Boolean)
+                : [];
+
             selectedAnime = {
                 ...item,
                 title_english: item.title_english || item.title,
                 title_japanese: item.title_japanese || item.title,
-                synopsis: item.synopsis || ""
+                synopsis: item.synopsis || "",
+                genres: rawGenres,
+                themes: rawThemes,
+                demographics: rawDemos,
+                raw_tags: rawTags,
+                format: item.format || item.type || null
             };
             document.getElementById('torrent-search-input').value = selectedAnime.title;
             setStep(2);
@@ -836,6 +859,11 @@
                         slug: selectedAnime.title.toLowerCase().replace(/[^a-z0-9]+/g, '_'),
                         poster_url: selectedAnime.images.jpg.large_image_url,
                         description: "",
+                        genres: selectedAnime.genres || [],
+                        themes: selectedAnime.themes || [],
+                        demographics: selectedAnime.demographics || [],
+                        raw_tags: selectedAnime.raw_tags || [],
+                        format: selectedAnime.format || selectedAnime.type || null,
                         source_magnet: selectedMagnet,
                         mappings: mappings
                     }),
