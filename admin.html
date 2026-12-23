@@ -178,7 +178,7 @@
                             <span class="material-symbols-rounded text-[15px]">star</span>
                             Currently Featured (<span id="featured-section-count">0</span>/5)
                         </h3>
-                        <span class="text-[9px] font-mono text-slate-500 uppercase">Spotlight Order</span>
+                        <span id="featured-order-status" class="text-[9px] font-mono text-slate-500 uppercase transition-colors">Drag to reorder</span>
                     </div>
                     <div id="featured-list" class="p-3 overflow-y-auto space-y-2 flex-grow">
                         <!-- Populated dynamically -->
@@ -447,8 +447,119 @@
             else openSettingsKeys.add(key);
         }
 
+        let draggedFeaturedId = null;
+
+        function getSortedFeatured() {
+            return tableCache
+                .filter(a => a.is_featured)
+                .sort((a, b) => {
+                    const ao = a.featured_order;
+                    const bo = b.featured_order;
+                    const aHas = ao !== null && ao !== undefined;
+                    const bHas = bo !== null && bo !== undefined;
+                    if (aHas && bHas && ao !== bo) return ao - bo;
+                    if (aHas !== bHas) return aHas ? -1 : 1;
+                    return (b.id || 0) - (a.id || 0);
+                });
+        }
+
+        function setFeaturedOrderStatus(text, colorClass = 'text-slate-500') {
+            const el = document.getElementById('featured-order-status');
+            if (!el) return;
+            el.className = `text-[9px] font-mono uppercase transition-colors ${colorClass}`;
+            el.innerText = text;
+        }
+
+        function enableFeaturedDrag(handleEl) {
+            const card = handleEl.closest('.featured-drag-item');
+            if (card) card.setAttribute('draggable', 'true');
+        }
+
+        function disableFeaturedDrag(card) {
+            if (card) card.setAttribute('draggable', 'false');
+        }
+
+        function onFeaturedDragStart(e, id) {
+            draggedFeaturedId = id;
+            const card = e.currentTarget;
+            card.classList.add('opacity-40', 'border-blue-500/60');
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', String(id));
+        }
+
+        function onFeaturedDragOver(e, targetId) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            if (draggedFeaturedId === null || draggedFeaturedId === targetId) return;
+            const card = e.currentTarget;
+            const rect = card.getBoundingClientRect();
+            const isTopHalf = (e.clientY - rect.top) < (rect.height / 2);
+            card.classList.toggle('border-t-2', isTopHalf);
+            card.classList.toggle('border-t-blue-500', isTopHalf);
+            card.classList.toggle('border-b-2', !isTopHalf);
+            card.classList.toggle('border-b-blue-500', !isTopHalf);
+        }
+
+        function onFeaturedDragLeave(e) {
+            const card = e.currentTarget;
+            card.classList.remove('border-t-2', 'border-t-blue-500', 'border-b-2', 'border-b-blue-500');
+        }
+
+        function onFeaturedDragEnd(e) {
+            draggedFeaturedId = null;
+            const card = e.currentTarget;
+            card.classList.remove('opacity-40', 'border-blue-500/60', 'border-t-2', 'border-t-blue-500', 'border-b-2', 'border-b-blue-500');
+            disableFeaturedDrag(card);
+            document.querySelectorAll('.featured-drag-item').forEach(el => {
+                el.classList.remove('opacity-40', 'border-blue-500/60', 'border-t-2', 'border-t-blue-500', 'border-b-2', 'border-b-blue-500');
+                disableFeaturedDrag(el);
+            });
+        }
+
+        async function onFeaturedDrop(e, targetId) {
+            e.preventDefault();
+            const card = e.currentTarget;
+            const rect = card.getBoundingClientRect();
+            const insertBefore = (e.clientY - rect.top) < (rect.height / 2);
+            card.classList.remove('border-t-2', 'border-t-blue-500', 'border-b-2', 'border-b-blue-500');
+
+            const sourceId = draggedFeaturedId !== null ? draggedFeaturedId : parseInt(e.dataTransfer.getData('text/plain'), 10);
+            draggedFeaturedId = null;
+            if (!Number.isInteger(sourceId) || sourceId === targetId) return;
+
+            const current = getSortedFeatured();
+            const previousOrders = new Map(current.map(a => [a.id, a.featured_order]));
+
+            const fromIdx = current.findIndex(a => a.id === sourceId);
+            const toIdx = current.findIndex(a => a.id === targetId);
+            if (fromIdx === -1 || toIdx === -1) return;
+
+            const [moved] = current.splice(fromIdx, 1);
+            let insertIdx = current.findIndex(a => a.id === targetId);
+            if (!insertBefore) insertIdx += 1;
+            current.splice(insertIdx, 0, moved);
+
+            const orderedIds = current.map(a => a.id);
+            current.forEach((a, idx) => { a.featured_order = idx; });
+
+            updateFeaturedUI();
+            setFeaturedOrderStatus('Saving order...', 'text-blue-400');
+
+            try {
+                await safeRequest('/admin/animes/featured/reorder', 'PUT', { ids: orderedIds });
+                setFeaturedOrderStatus('Order saved', 'text-emerald-400');
+                setTimeout(() => setFeaturedOrderStatus('Drag to reorder'), 1800);
+            } catch (err) {
+                current.forEach(a => { a.featured_order = previousOrders.get(a.id); });
+                updateFeaturedUI();
+                setFeaturedOrderStatus('Save failed', 'text-red-400');
+                setTimeout(() => setFeaturedOrderStatus('Drag to reorder'), 2500);
+                showError(err.message);
+            }
+        }
+
         function updateFeaturedUI() {
-            const featured = tableCache.filter(a => a.is_featured);
+            const featured = getSortedFeatured();
 
             document.getElementById('featured-count-badge').innerText = featured.length;
             document.getElementById('featured-section-count').innerText = featured.length;
@@ -465,13 +576,26 @@
                         <p class="text-[10px] text-slate-500 mt-1">Click <span class="text-blue-400">+</span> on any anime on the right to feature it.</p>
                     </div>`;
             } else {
-                list.innerHTML = featured.map(a => {
+                list.innerHTML = featured.map((a, idx) => {
                     const key = `feat-${a.id}`;
                     return `
-                        <div class="bg-slate-900/70 border border-white/10 hover:border-blue-500/30 rounded-xl p-2.5 transition-colors">
+                        <div draggable="false"
+                            data-featured-id="${a.id}"
+                            ondragstart="onFeaturedDragStart(event, ${a.id})"
+                            ondragover="onFeaturedDragOver(event, ${a.id})"
+                            ondragleave="onFeaturedDragLeave(event)"
+                            ondrop="onFeaturedDrop(event, ${a.id})"
+                            ondragend="onFeaturedDragEnd(event)"
+                            class="featured-drag-item bg-slate-900/70 border border-white/10 hover:border-blue-500/30 rounded-xl p-2.5 transition-colors">
                             <div class="flex items-center justify-between gap-2">
-                                <div class="flex items-center gap-3 min-w-0">
-                                    <img src="${escapeHtml(a.poster_url || 'https://placehold.co/40x50')}" class="w-8 h-10 object-cover rounded bg-slate-800 border border-white/10 flex-shrink-0">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <div onmousedown="enableFeaturedDrag(this)" onmouseup="disableFeaturedDrag(this.closest('.featured-drag-item'))"
+                                        title="Drag to reorder"
+                                        class="flex flex-col items-center justify-center w-6 py-1 rounded text-slate-500 hover:text-blue-400 hover:bg-white/5 cursor-grab active:cursor-grabbing select-none flex-shrink-0 transition-colors">
+                                        <span class="material-symbols-rounded text-[18px] leading-none">drag_indicator</span>
+                                        <span class="text-[8px] font-mono font-bold leading-none mt-0.5 text-slate-600">${idx + 1}</span>
+                                    </div>
+                                    <img src="${escapeHtml(a.poster_url || 'https://placehold.co/40x50')}" class="w-8 h-10 object-cover rounded bg-slate-800 border border-white/10 flex-shrink-0 pointer-events-none">
                                     <div class="min-w-0">
                                         <div class="text-xs font-bold text-white truncate">${escapeHtml(a.title || a.slug)}</div>
                                         <div class="text-[10px] font-mono text-slate-500 truncate">${escapeHtml(a.slug)}${a.background_url ? ' • <span class="text-blue-400">BG</span>' : ''}</div>
