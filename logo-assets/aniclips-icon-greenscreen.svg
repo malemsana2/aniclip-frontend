@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1024" height="1024" fill="#00FF00"/>
+  <g id="aniclips-icon">
+    <rect x="192.0" y="192.0" width="640" height="640" rx="140.8" fill="#2563EB"/>
+    <g transform="translate(352.00, 352.00) scale(13.3333)">
+      <!-- Solid white rounded clapperboard body -->
+      <rect x="2" y="4" width="20" height="16" rx="2.0" fill="#FFFFFF"/>
+      <!-- 3 rounded diagonal clapper cuts explicitly colored #2563EB (matches Material Symbols Rounded) -->
+      <line x1="5.7" y1="3.4" x2="7.7" y2="7.3" stroke="#2563EB" stroke-width="1.95" stroke-linecap="round"/>
+      <line x1="10.7" y1="3.4" x2="12.7" y2="7.3" stroke="#2563EB" stroke-width="1.95" stroke-linecap="round"/>
+      <line x1="15.7" y1="3.4" x2="17.7" y2="7.3" stroke="#2563EB" stroke-width="1.95" stroke-linecap="round"/>
+      <!-- Solid blue inner window explicitly filled #2563EB (never transparent) -->
+      <rect x="3.9" y="9.9" width="16.2" height="8.2" rx="0.4" fill="#2563EB"/>
+    </g>
+  </g>
+</svg>

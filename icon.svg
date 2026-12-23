@@ -1,10 +1,13 @@
-<svg width="256" height="256" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <!-- Blue Rounded Background (blue-600) -->
-    <rect width="256" height="256" rx="60" fill="#2563EB"/>
-    
-    <!-- White "Movie" Clapperboard Icon (Centered) -->
-    <!-- Scale: 24px icon -> scaled up to fit 256 box -->
-    <g transform="translate(64, 64) scale(5.3)">
-        <path d="M18 4L20 8H17L15 4H13L15 8H12L10 4H8L10 8H7L5 4H4C2.9 4 2.01 4.9 2.01 6L2 18C2 19.1 2.9 20 4 20H20C21.1 20 22 19.1 22 18V4H18Z" fill="white"/>
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <g id="aniclips-icon">
+    <rect x="0" y="0" width="512" height="512" rx="112" fill="#2563EB"/>
+    <g transform="translate(128, 128) scale(10.6667)">
+      <rect x="2" y="4" width="20" height="16" rx="2.0" fill="#FFFFFF"/>
+      <line x1="5.7" y1="3.4" x2="7.7" y2="7.3" stroke="#2563EB" stroke-width="1.95" stroke-linecap="round"/>
+      <line x1="10.7" y1="3.4" x2="12.7" y2="7.3" stroke="#2563EB" stroke-width="1.95" stroke-linecap="round"/>
+      <line x1="15.7" y1="3.4" x2="17.7" y2="7.3" stroke="#2563EB" stroke-width="1.95" stroke-linecap="round"/>
+      <rect x="3.9" y="9.9" width="16.2" height="8.2" rx="0.4" fill="#2563EB"/>
     </g>
+  </g>
 </svg>
