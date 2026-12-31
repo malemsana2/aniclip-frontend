@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="article-id" content="new-year-2027-clip-boards-update">
+
+    <title>Happy New Year 2027: My Clip Board, Bookmarks &amp; Player Tools | AniClips Blog</title>
+    <link rel="icon" href="/favicon.ico" sizes="48x48">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png">
+    <link rel="icon" href="/favicon-96.png" sizes="96x96" type="image/png">
+    <link rel="icon" href="/favicon-192.png" sizes="192x192" type="image/png">
+    <link rel="icon" href="/favicon-512.png" sizes="512x512" type="image/png">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
+    <meta name="description"
+        content="Ring in 2027 with AniClips' biggest workflow update yet: My Clip Board, clip bookmarking into boards, Download History, Dual Audio in boards, Screenshots, Clip Info, and mobile bottom navigation.">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Unified Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { gray: { 900: '#0f172a', 950: '#020617' }, brand: { 500: '#3b82f6', 600: '#2563eb' } },
+                    animation: { 'fade-in': 'fadeIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards' }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #020617;
+            color: #f1f5f9;
+            overflow-x: hidden;
+        }
+
+        .glass-nav {
+            background: rgba(2, 6, 23, 0.85);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-enter {
+            animation: fadeIn 0.5s ease-out forwards;
+            opacity: 0;
+        }
+
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+    </style>
+</head>
+
+<body class="antialiased min-h-screen flex flex-col bg-[#020617] relative selection:bg-blue-600 selection:text-white">
+
+    <!-- Subtle Ambient Glows -->
+    <div
+        class="absolute top-0 right-1/4 w-[500px] h-[500px] bg-blue-900/10 rounded-full blur-[150px] pointer-events-none z-0">
+    </div>
+
+    <!-- ==== GLASS NAVIGATION BAR ==== -->
+    <header class="fixed top-0 w-full z-50 glass-nav transition-all duration-300">
+        <nav class="container mx-auto px-4 h-16 flex justify-between items-center">
+            <a href="../index" class="flex items-center gap-3 group z-50">
+                <div
+                    class="w-9 h-9 bg-blue-600 rounded-lg flex items-center justify-center group-hover:bg-blue-500 transition-colors shadow-[0_0_15px_rgba(37,99,235,0.5)]">
+                    <span class="material-symbols-rounded text-white text-lg">movie</span>
+                </div>
+                <span class="font-black text-xl tracking-wide text-slate-100 group-hover:text-white transition-colors">
+                    Ani<span class="text-blue-500">Clips</span>
+                </span>
+                <span
+                    class="ml-2 px-2 py-0.5 bg-white/5 border border-white/10 rounded text-[9px] font-bold text-slate-400 uppercase tracking-widest hidden sm:block">
+                    Blog
+                </span>
+            </a>
+
+            <div class="flex items-center gap-6 z-50">
+                <a href="../my-clipboard.html"
+                    class="text-[10px] font-bold text-blue-400 hover:text-blue-300 uppercase tracking-wider transition-colors hidden sm:flex items-center gap-1">
+                    <span class="material-symbols-rounded text-sm">bookmark</span> Open My Clip Board
+                </a>
+                <a href="../blogs"
+                    class="text-[10px] font-bold text-slate-400 hover:text-white uppercase tracking-wider transition-colors flex items-center gap-1">
+                    <span class="material-symbols-rounded text-sm">arrow_back</span> Back to Blogs
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- ==== ARTICLE HERO ==== -->
+    <div class="w-full relative pt-28 pb-12 sm:pt-36 sm:pb-16 px-4 z-10 animate-enter">
+        <div class="max-w-4xl mx-auto">
+
+            <!-- Meta -->
+            <div class="flex flex-wrap items-center gap-3 mb-6">
+                <a href="../blogs"
+                    class="text-[10px] font-bold text-blue-500 hover:text-blue-400 uppercase tracking-widest transition-colors">Platform Updates</a>
+                <span class="w-1 h-1 rounded-full bg-slate-700"></span>
+                <span class="text-[10px] font-mono text-slate-400 uppercase tracking-wider">January 1, 2027</span>
+                <span class="w-1 h-1 rounded-full bg-slate-700"></span>
+                <span class="text-[10px] font-mono text-slate-400 uppercase tracking-wider flex items-center gap-1">
+                    <span class="material-symbols-rounded text-[12px]">schedule</span> 4 min read
+                </span>
+            </div>
+
+            <!-- Title -->
+            <h1 class="text-3xl sm:text-5xl md:text-6xl font-black text-white leading-[1.1] tracking-tight mb-6">
+                Happy New Year 2027: Introducing My Clip Board
+            </h1>
+
+            <!-- Subtitle -->
+            <p class="text-lg sm:text-xl text-slate-400 font-medium leading-relaxed max-w-3xl mb-10">
+                Starting the year with the update editors have been asking for most: save clips into custom boards,
+                revisit your download history, grab instant frame screenshots, and play dual-audio clips straight
+                from your collection — all while keeping AniClips simple and fast.
+            </p>
+
+            <!-- Hero Poster -->
+            <div class="relative w-full aspect-video rounded-2xl overflow-hidden border border-slate-800 shadow-2xl bg-slate-950">
+                <img src="assets/new-year-2027-clip-boards-poster.webp"
+                    alt="AniClips New Year 2027 — My Clip Board Update"
+                    class="w-full h-full object-cover">
+            </div>
+
+            <!-- Author Plate -->
+            <div class="flex items-center gap-4 border-t border-white/5 pt-6 mt-8">
+                <div
+                    class="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center font-bold text-white text-sm shadow-[0_0_10px_rgba(37,99,235,0.3)]">
+                    PS
+                </div>
+                <div>
+                    <p class="text-sm font-bold text-white">Previous Stomach</p>
+                    <p class="text-[10px] text-slate-500 uppercase tracking-wider">Creator &amp; Lead Developer</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ==== MAIN ARTICLE CONTENT ==== -->
+    <main class="max-w-3xl mx-auto w-full px-4 pb-12 z-10 animate-enter" style="animation-delay: 150ms;">
+        <article class="space-y-10">
+
+            <!-- Quick Overview Callout -->
+            <div class="p-6 rounded-2xl bg-blue-600/10 border border-blue-500/25 space-y-3">
+                <div class="flex items-center gap-2 text-blue-400 font-bold text-xs uppercase tracking-widest">
+                    <span class="material-symbols-rounded text-base">celebration</span> What's New in the 2027 Update
+                </div>
+                <ul class="space-y-2 text-sm text-slate-200 leading-relaxed">
+                    <li class="flex items-start gap-2.5">
+                        <span class="material-symbols-rounded text-blue-400 text-base mt-0.5 shrink-0">check_circle</span>
+                        <span><strong>My Clip Board:</strong> A dedicated page for your saved boards and download history.</span>
+                    </li>
+                    <li class="flex items-start gap-2.5">
+                        <span class="material-symbols-rounded text-blue-400 text-base mt-0.5 shrink-0">check_circle</span>
+                        <span><strong>Bookmark into Boards:</strong> Save any clip to the default <strong>General</strong> board or organize clips across multiple custom boards.</span>
+                    </li>
+                    <li class="flex items-start gap-2.5">
+                        <span class="material-symbols-rounded text-blue-400 text-base mt-0.5 shrink-0">check_circle</span>
+                        <span><strong>Full Player Support:</strong> Watch and download clips straight inside a board — including <strong>Dual Audio (JP / ENG)</strong> switching and track extraction.</span>
+                    </li>
+                    <li class="flex items-start gap-2.5">
+                        <span class="material-symbols-rounded text-blue-400 text-base mt-0.5 shrink-0">check_circle</span>
+                        <span><strong>Download History:</strong> Every download is logged by date and order, with episode, clip number, and timestamp.</span>
+                    </li>
+                    <li class="flex items-start gap-2.5">
+                        <span class="material-symbols-rounded text-blue-400 text-base mt-0.5 shrink-0">check_circle</span>
+                        <span><strong>New Player Tools:</strong> One-click PNG <strong>Screenshot</strong> tool and a <strong>Clip Info</strong> popover, plus a mobile bottom navigation bar.</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Intro -->
+            <section class="space-y-4">
+                <h2 class="text-2xl sm:text-3xl font-black text-white tracking-tight">Happy New Year, editors</h2>
+                <p class="text-slate-300 leading-relaxed">
+                    First off — thank you for sticking with AniClips through 2026. Over the last few weeks we've seen
+                    sites pile on heavy dashboards and flashy bloat. Our goal hasn't changed: keep AniClips clean,
+                    fast, and built around how editors actually work.
+                </p>
+                <p class="text-slate-300 leading-relaxed">
+                    Today we're kicking off 2027 by shipping the features that matter most when you're hunting for
+                    scenes at 2 AM: <strong>clip bookmarking</strong>, <strong>custom boards</strong>, and
+                    <strong>download history</strong> — all under a brand-new <strong>My Clip Board</strong> page.
+                </p>
+            </section>
+
+            <!-- Section 1: Bookmarks & Boards -->
+            <section class="space-y-4">
+                <h2 class="text-2xl sm:text-3xl font-black text-white tracking-tight flex items-center gap-2.5">
+                    <span class="material-symbols-rounded text-blue-400">bookmark</span>
+                    Bookmarks &amp; Clip Boards
+                </h2>
+                <p class="text-slate-300 leading-relaxed">
+                    Hover over any clip card (or open it in the player) and hit the <strong>bookmark icon</strong>.
+                    It opens a Pinterest-style two-column picker showing the clip preview and details table on the left
+                    and all your boards on the right — including the built-in <strong>General</strong> board.
+                </p>
+
+                <figure class="my-6 rounded-2xl overflow-hidden border border-slate-800 bg-slate-950 shadow-2xl">
+                    <img src="assets/ny2027-board-picker.webp" alt="Save to board two-column picker modal"
+                        loading="lazy" class="w-full h-auto block">
+                    <figcaption class="px-4 py-2.5 text-xs text-slate-400 border-t border-white/5 bg-slate-900/60">
+                        The two-column <strong class="text-slate-200">Save to board</strong> picker — clip preview and details table on the left, your boards and <strong class="text-slate-200">+ Create board</strong> on the right.
+                    </figcaption>
+                </figure>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                    <div class="p-4 rounded-xl bg-slate-900/60 border border-white/10 space-y-1.5">
+                        <h3 class="text-sm font-bold text-white">Multi-board saving</h3>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            Drop a single clip into as many boards as you want — <em>Fight Scenes</em>, <em>Twixtor Raw</em>,
+                            <em>Romantic</em> — and toggle memberships anytime.
+                        </p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-900/60 border border-white/10 space-y-1.5">
+                        <h3 class="text-sm font-bold text-white">Custom board covers</h3>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            The first clip you add becomes the board's cover automatically, and you can pick any other
+                            clip as the cover anytime via right-click or the player menu.
+                        </p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-900/60 border border-white/10 space-y-1.5">
+                        <h3 class="text-sm font-bold text-white">Quick right-click controls</h3>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            On desktop, right-click boards inside the picker to rename or delete them, and right-click
+                            clips inside a board to jump to their episode grid, change the cover, or remove them.
+                        </p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-900/60 border border-white/10 space-y-1.5">
+                        <h3 class="text-sm font-bold text-white">Fast &amp; private</h3>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            No account or sign-up required. Your boards and history stay saved locally in your browser's
+                            IndexedDB, while clip URLs and decryption keys resolve live when you open them.
+                        </p>
+                    </div>
+                </div>
+
+                <figure class="my-6 rounded-2xl overflow-hidden border border-slate-800 bg-slate-950 shadow-2xl">
+                    <img src="assets/ny2027-boards-overview.webp" alt="My Clip Board overview showing General, Romantic, and Fight Scenes boards"
+                        loading="lazy" class="w-full h-auto block">
+                    <figcaption class="px-4 py-2.5 text-xs text-slate-400 border-t border-white/5 bg-slate-900/60">
+                        Your boards live in one clean folder view inside <strong class="text-slate-200">My Clip Board</strong>, with cover thumbnails and clip counts.
+                    </figcaption>
+                </figure>
+
+                <figure class="my-6 rounded-2xl overflow-hidden border border-slate-800 bg-slate-950 shadow-2xl">
+                    <img src="assets/ny2027-board-detail.webp" alt="Inside the Romantic board with right-click context menu open"
+                        loading="lazy" class="w-full h-auto block">
+                    <figcaption class="px-4 py-2.5 text-xs text-slate-400 border-t border-white/5 bg-slate-900/60">
+                        Inside a board: cover banner at the top, compact clip grid, <strong class="text-slate-200">COVER</strong> badge, and right-click controls to play, open in the episode grid, set the cover, or manage boards.
+                    </figcaption>
+                </figure>
+            </section>
+
+            <!-- Section 2: Download History -->
+            <section class="space-y-4">
+                <h2 class="text-2xl sm:text-3xl font-black text-white tracking-tight flex items-center gap-2.5">
+                    <span class="material-symbols-rounded text-blue-400">history</span>
+                    Download History
+                </h2>
+                <p class="text-slate-300 leading-relaxed">
+                    Ever downloaded a great clip, closed the tab, and forgot which episode it came from? Every clip you
+                    download is now logged under the <strong>Download History</strong> tab inside My Clip Board —
+                    grouped by date and numbered in order, complete with episode, clip number, timestamp range, and
+                    duration.
+                </p>
+                <p class="text-slate-300 leading-relaxed">
+                    You can play any past download directly from history, bookmark it into a board, remove individual
+                    entries, or clear the entire log whenever you want.
+                </p>
+            </section>
+
+            <!-- Section 3: Player Tools & Quality of Life -->
+            <section class="space-y-4">
+                <h2 class="text-2xl sm:text-3xl font-black text-white tracking-tight flex items-center gap-2.5">
+                    <span class="material-symbols-rounded text-blue-400">tune</span>
+                    New Player Tools &amp; Mobile Navigation
+                </h2>
+                <p class="text-slate-300 leading-relaxed">
+                    We also slipped in a handful of small tools we've wanted for a long time:
+                </p>
+                <ul class="space-y-3 text-slate-300 text-sm leading-relaxed list-disc list-inside">
+                    <li>
+                        <strong>Clip Info popover:</strong> Click the <span class="font-mono text-slate-200">i</span>
+                        button in the player's bottom-right bar to see Anime, Episode, Timestamp, Duration, Audio track
+                        info, Fast (<span class="font-mono">520p</span>) &amp; HQ (<span class="font-mono">1080p</span>)
+                        resolutions, and a one-click copyable filename.
+                    </li>
+                    <li>
+                        <strong>Frame Screenshot tool:</strong> Click the camera icon to download the current frame as a
+                        lossless PNG (automatically using the HQ stream if it's already cached in your session).
+                    </li>
+                    <li>
+                        <strong>Open in Ep Grid:</strong> Inside any board, jump straight from a saved clip back to its
+                        exact episode and position in a new tab with the player modal opened automatically.
+                    </li>
+                    <li>
+                        <strong>Last-opened clip highlight:</strong> Both the episode grid and board grids now mark the
+                        last clip you opened with a crisp blue border so you never lose your place.
+                    </li>
+                </ul>
+
+                <figure class="my-6 rounded-2xl overflow-hidden border border-slate-800 bg-slate-950 shadow-2xl">
+                    <img src="assets/ny2027-player-tools.webp" alt="Clip Info popover and player toolbar with screenshot and dual audio toggle"
+                        loading="lazy" class="w-full h-auto block">
+                    <figcaption class="px-4 py-2.5 text-xs text-slate-400 border-t border-white/5 bg-slate-900/60">
+                        New bottom-right player toolbar (<strong class="text-slate-200">Clip Info · Screenshot · JP/ENG · Fullscreen</strong>) with the Clip Info table open.
+                    </figcaption>
+                </figure>
+
+                <!-- Last-Opened Clip Highlight mini-section -->
+                <div class="pt-4 space-y-3">
+                    <h3 class="text-xl font-black text-white tracking-tight flex items-center gap-2">
+                        <span class="material-symbols-rounded text-blue-400">border_outer</span>
+                        Never Lose Your Place: Last-Opened Clip Highlight
+                    </h3>
+                    <p class="text-slate-300 leading-relaxed">
+                        Scrolling through an episode with 140+ clips, closing the player to grab another angle, and
+                        forgetting which frame you just watched is surprisingly annoying. Both the episode grid and
+                        your boards now mark the <strong>last clip you opened</strong> with a crisp, solid
+                        <strong>2px blue border</strong>.
+                    </p>
+                    <p class="text-slate-300 leading-relaxed">
+                        The highlight follows you automatically as you step with <strong>Prev / Next</strong> or jump
+                        through the player's thumbnail strip, and stays visible when you close the modal or switch back
+                        to the grid during your session — with zero layout shifting around neighboring clips.
+                    </p>
+                </div>
+
+                <figure class="my-6 rounded-2xl overflow-hidden border border-slate-800 bg-slate-950 shadow-2xl">
+                    <img src="assets/ny2027-last-opened-clip.webp" alt="Episode grid highlighting the last opened clip with a solid blue border"
+                        loading="lazy" class="w-full h-auto block">
+                    <figcaption class="px-4 py-2.5 text-xs text-slate-400 border-t border-white/5 bg-slate-900/60">
+                        The last clip you opened stays highlighted with a crisp <strong class="text-slate-200">2px blue border</strong> across both episode grids and boards.
+                    </figcaption>
+                </figure>
+
+                <!-- Mobile bottom navigation side-by-side layout -->
+                <div class="mt-8 p-5 rounded-2xl bg-slate-900/50 border border-white/10 flex flex-col sm:flex-row items-center gap-6">
+                    <figure class="shrink-0 rounded-2xl overflow-hidden border border-slate-700/80 shadow-xl bg-slate-950">
+                        <img src="assets/ny2027-mobile-nav.webp" alt="Mobile floating bottom navigation bar"
+                            loading="lazy" class="w-48 sm:w-52 h-auto block">
+                    </figure>
+                    <div class="space-y-2.5 text-center sm:text-left">
+                        <h3 class="text-lg font-black text-white flex items-center justify-center sm:justify-start gap-2">
+                            <span class="material-symbols-rounded text-blue-400 text-xl">smartphone</span>
+                            Mobile Bottom Navigation
+                        </h3>
+                        <p class="text-sm text-slate-300 leading-relaxed">
+                            On phones, a compact glass navigation bar gives instant one-thumb access to
+                            <strong>Home</strong>, <strong>Boards</strong>, <strong>History</strong>, and
+                            <strong>Blogs</strong>.
+                        </p>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            It slides in smoothly as you scroll down on long pages, tucks away near the top so it never
+                            gets in the way, and stays visible automatically on shorter screens like empty boards.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- What's Next -->
+            <section class="space-y-4">
+                <h2 class="text-2xl sm:text-3xl font-black text-white tracking-tight">What's next?</h2>
+                <p class="text-slate-300 leading-relaxed">
+                    With clips cleanly organized into boards, features like <strong>bulk downloads inside a board</strong>
+                    become much easier to bring back thoughtfully later without overloading our servers. We're also
+                    continuing to expand the library and refine AniClips v5 behind the scenes.
+                </p>
+            </section>
+
+            <!-- CTA -->
+            <div class="p-6 sm:p-8 rounded-2xl bg-gradient-to-br from-blue-600/20 via-slate-900 to-slate-900 border border-blue-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div>
+                    <h3 class="text-lg font-black text-white">Ready to organize your edits?</h3>
+                    <p class="text-xs text-slate-400 mt-1">Open My Clip Board or start bookmarking clips from any anime page.</p>
+                </div>
+                <a href="../my-clipboard.html"
+                    class="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-xl shadow-lg shadow-blue-600/25 transition-all shrink-0">
+                    <span class="material-symbols-rounded text-base">bookmark</span>
+                    Open My Clip Board
+                </a>
+            </div>
+
+        </article>
+
+        <!-- Continue Reading -->
+        <section class="mt-16 pt-10 border-t border-white/10">
+            <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-6">Continue Reading</h3>
+            <div id="continue-reading-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+    </main>
+
+    <!-- ==== FOOTER ==== -->
+    <footer class="mt-20 border-t border-white/5 bg-slate-950/80 backdrop-blur-2xl pt-16 pb-8">
+        <div class="container mx-auto px-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8">
+                <div class="lg:col-span-4 space-y-6">
+                    <a href="/" class="flex items-center gap-3 group">
+                        <div
+                            class="w-9 h-9 bg-blue-600 rounded-lg flex items-center justify-center group-hover:bg-blue-500 transition-colors shadow-[0_0_15px_rgba(37,99,235,0.5)]">
+                            <span class="material-symbols-rounded text-white text-lg">movie</span>
+                        </div>
+                        <span class="font-black text-xl tracking-tight text-slate-100">Ani<span
+                                class="text-blue-500">Clips</span></span>
+                    </a>
+                    <p class="text-slate-400 text-sm leading-relaxed max-w-sm">
+                        A curated high-performance library designed for editors. Instant access to raw, uncompressed
+                        anime clips with zero ads blocking your creative flow.
+                    </p>
+                </div>
+
+                <div class="lg:col-span-2">
+                    <h4 class="text-white font-bold mb-6 text-xs uppercase tracking-widest">Library</h4>
+                    <ul class="space-y-4 text-slate-400 text-sm">
+                        <li><a href="/" class="hover:text-blue-400 transition-colors">Home</a></li>
+                        <li><a href="../browse" class="hover:text-blue-400 transition-colors">Categories</a></li>
+                        <li><a href="../my-clipboard.html" class="hover:text-blue-400 transition-colors">My Clip Board</a></li>
+                        <li><a href="../blogs" class="text-blue-400 hover:text-blue-300 font-medium transition-colors">Blogs</a></li>
+                    </ul>
+                </div>
+
+                <div class="lg:col-span-6">
+                    <h4 class="text-white font-bold mb-6 text-xs uppercase tracking-widest">Quick FAQ</h4>
+                    <div class="space-y-3">
+                        <details class="group bg-slate-900/50 border border-white/5 rounded-xl overflow-hidden transition-all">
+                            <summary class="flex items-center justify-between p-4 cursor-pointer list-none hover:bg-white/5">
+                                <span class="text-sm font-bold text-slate-200">Do I need an account to use boards?</span>
+                                <span class="material-symbols-rounded text-slate-500 group-open:rotate-180 transition-transform">expand_more</span>
+                            </summary>
+                            <div class="px-4 pb-4 text-sm text-slate-400 leading-relaxed">
+                                No. Everything is stored locally in your browser via IndexedDB so you can start bookmarking
+                                clips immediately without signing up.
+                            </div>
+                        </details>
+                        <details class="group bg-slate-900/50 border border-white/5 rounded-xl overflow-hidden transition-all">
+                            <summary class="flex items-center justify-between p-4 cursor-pointer list-none hover:bg-white/5">
+                                <span class="text-sm font-bold text-slate-200">How many clips can a board hold?</span>
+                                <span class="material-symbols-rounded text-slate-500 group-open:rotate-180 transition-transform">expand_more</span>
+                            </summary>
+                            <div class="px-4 pb-4 text-sm text-slate-400 leading-relaxed">
+                                Each board supports up to 200 clips, and you can create as many custom boards as you need.
+                            </div>
+                        </details>
+                    </div>
+                </div>
+            </div>
+
+            <div
+                class="mt-16 pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-4 text-[10px] text-slate-500 font-bold uppercase tracking-widest">
+                <p>&copy; 2027 AniClips Library. All rights reserved.</p>
+                <div class="flex gap-6">
+                    <a href="../privacy" class="hover:text-white transition-colors">Privacy</a>
+                    <a href="../terms" class="hover:text-white transition-colors">Terms</a>
+                    <a href="../feedback" class="hover:text-white transition-colors">Contact</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==== DYNAMIC CONTINUOUS READING ENGINE ==== -->
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const currentArticleId = document.querySelector('meta[name="article-id"]')?.getAttribute('content');
+                const response = await fetch('manifest.json');
+                if (!response.ok) throw new Error("Manifest could not be read.");
+                const articles = await response.json();
+
+                const remaining = articles.filter(art => art.id !== currentArticleId);
+                const recommendations = remaining.slice(-2).reverse();
+
+                const container = document.getElementById('continue-reading-grid');
+                if (recommendations.length > 0) {
+                    container.innerHTML = recommendations.map(art => `
+                        <a href="${art.slug}" class="group relative rounded-xl bg-slate-900/50 border border-slate-800/80 hover:border-blue-500/30 overflow-hidden flex flex-col md:flex-row items-center transition-all duration-300 hover:bg-slate-900 shadow-md">
+                            <div class="w-full md:w-1/3 aspect-[16/10] bg-slate-950 relative overflow-hidden self-stretch shrink-0">
+                                <img src="${art.image}" class="w-full h-full object-cover opacity-50 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500">
+                                <div class="absolute top-2 left-2 bg-slate-900/95 backdrop-blur border border-white/10 text-[8px] text-slate-300 px-1.5 py-0.5 rounded font-bold uppercase tracking-wider">
+                                    ${art.category}
+                                </div>
+                            </div>
+                            <div class="p-5 flex flex-col justify-center min-w-0 flex-grow">
+                                <div class="text-[9px] font-mono text-slate-500 mb-1">${art.date}</div>
+                                <h4 class="text-sm sm:text-base font-bold text-white leading-snug group-hover:text-blue-400 transition-colors truncate">
+                                    ${art.title}
+                                </h4>
+                                <p class="text-[11px] text-slate-400 leading-normal line-clamp-2 mt-1.5">
+                                    ${art.excerpt}
+                                </p>
+                            </div>
+                        </a>
+                    `).join('');
+                }
+            } catch (err) {
+                console.error("Failed to load recommendations:", err);
+            }
+        });
+    </script>
+    <script src="../js/mobile-nav.js"></script>
+</body>
+
+</html>

@@ -16,10 +16,11 @@
         href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
     <!-- Static Tailwind AFTER the icon font: utilities must come last so text-*
          sizes beat the font's own 24px base (same as Play CDN's runtime order) -->
-    <link rel="stylesheet" href="dist/tailwind.css?v=20261216">
+    <link rel="stylesheet" href="dist/tailwind.css?v=20261230">
     <!-- Dual Audio demuxing & remuxing libraries -->
     <script src="https://cdn.jsdelivr.net/npm/mp4box@0.5.2/dist/mp4box.all.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/mp4-muxer/build/mp4-muxer.js"></script>
+    <script src="js/clipboard-store.js"></script>
 
     <!-- Adsterra in page push in (Social bar) - async so it never blocks first paint -->
     <script data-cfasync="false" src="https://bauval.org/14/e7d65715dc9c4d8e9f6b6776a81f6e99"></script>
@@ -127,6 +128,22 @@
             to { transform: rotate(360deg); }
         }
 
+        @keyframes statsPopoverIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px) scale(0.94);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .stats-popover-anim {
+            transform-origin: bottom right;
+            animation: statsPopoverIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
         /* Download File Size Corner Label */
         .dl-size-corner {
             position: absolute;
@@ -166,6 +183,16 @@
 
         .clip-card:hover img {
             opacity: 0;
+        }
+
+        .clip-card.clip-last-opened::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border: 2px solid #3b82f6;
+            border-radius: inherit;
+            pointer-events: none;
+            z-index: 25;
         }
 
         .shimmer {
@@ -222,9 +249,14 @@
                 <span class="font-black text-xl tracking-tight text-slate-100">Ani<span
                         class="text-blue-500">Clips</span></span>
             </a>
-            <a href="/"
-                class="text-xs font-bold text-slate-500 hover:text-white transition-colors flex items-center gap-1 uppercase tracking-wider"><span
-                    class="material-symbols-rounded text-sm">arrow_back</span> Library</a>
+            <div class="flex items-center gap-4">
+                <a href="my-clipboard.html"
+                    class="text-xs font-bold text-slate-400 hover:text-blue-400 transition-colors flex items-center gap-1.5 uppercase tracking-wider"><span
+                        class="material-symbols-rounded text-base">bookmark</span><span class="hidden sm:inline">My Clip Board</span></a>
+                <a href="/"
+                    class="text-xs font-bold text-slate-500 hover:text-white transition-colors flex items-center gap-1 uppercase tracking-wider"><span
+                        class="material-symbols-rounded text-sm">arrow_back</span> Library</a>
+            </div>
         </nav>
     </header>
 
@@ -340,10 +372,40 @@
                                 </div>
                             </div>
 
-                            <!-- Right Controls: Audio Track Switcher (Sub/Dub), Fullscreen -->
-                            <div class="flex items-center gap-2 sm:gap-3">
+                            <!-- Right Controls: Info, Screenshot, Audio Track Switcher (Sub/Dub), Fullscreen -->
+                            <div class="flex items-center gap-1.5 sm:gap-2">
+                                <!-- Stats for Nerds -->
+                                <div id="player-stats-wrap" class="relative flex items-center">
+                                    <button id="player-stats-btn" type="button" onclick="togglePlayerStats(event)"
+                                        class="hover:text-blue-400 transition-colors p-1 flex items-center focus:outline-none"
+                                        title="Clip info & stats" aria-haspopup="dialog" aria-expanded="false">
+                                        <span class="material-symbols-rounded text-xl">info</span>
+                                    </button>
+                                    <div id="player-stats-popover" onclick="event.stopPropagation()"
+                                        class="hidden stats-popover-anim absolute right-0 bottom-full mb-3 w-72 bg-slate-950/95 backdrop-blur-xl border border-white/10 rounded-xl shadow-2xl overflow-hidden z-50 text-xs">
+                                        <div class="flex items-center justify-between px-3 py-2 border-b border-white/[0.07]">
+                                            <span class="font-bold text-white flex items-center gap-1.5 text-[11px] uppercase tracking-wider">
+                                                <span class="material-symbols-rounded text-blue-400 text-sm">info</span> Clip Info
+                                            </span>
+                                            <button type="button" onclick="closePlayerStats()" class="text-slate-400 hover:text-white p-0.5 rounded">
+                                                <span class="material-symbols-rounded text-sm leading-none">close</span>
+                                            </button>
+                                        </div>
+                                        <table class="w-full text-xs border-collapse">
+                                            <tbody id="player-stats-body" class="divide-y divide-white/[0.06]"></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <!-- Screenshot Tool -->
+                                <button id="player-screenshot-btn" type="button" onclick="capturePlayerScreenshot(event)"
+                                    class="hover:text-blue-400 transition-colors p-1 flex items-center focus:outline-none"
+                                    title="Screenshot current frame (PNG)">
+                                    <span class="material-symbols-rounded text-xl" id="player-screenshot-icon">photo_camera</span>
+                                </button>
+
                                 <!-- Dual Audio Pill Toggle (hidden for single-audio clips) -->
-                                <div id="player-audio-toggle" class="hidden items-center bg-slate-900/90 border border-slate-700/80 rounded-full p-0.5 shadow-inner">
+                                <div id="player-audio-toggle" class="hidden items-center bg-slate-900/90 border border-slate-700/80 rounded-full p-0.5 shadow-inner ml-1">
                                     <button id="audio-sub-btn" type="button" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase transition-all bg-blue-600 text-white shadow" title="Switch to Sub (Japanese)">Jp</button>
                                     <button id="audio-dub-btn" type="button" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase transition-all text-slate-400 hover:text-white" title="Switch to Dub (English)">Eng</button>
                                 </div>
@@ -370,10 +432,18 @@
 
             <div
                 class="w-full lg:w-[30%] bg-slate-900 p-6 lg:p-8 flex flex-col border-t lg:border-t-0 lg:border-l border-slate-800 overflow-y-auto custom-scrollbar">
-                <div class="mb-4 flex items-center justify-between">
-                    <span
-                        class="bg-blue-600/20 text-blue-400 text-[10px] font-bold px-2 py-1 rounded border border-blue-500/30 uppercase tracking-widest">HD
-                        Source</span>
+                <div class="mb-4 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span
+                            class="bg-blue-600/20 text-blue-400 text-[10px] font-bold px-2 py-1 rounded border border-blue-500/30 uppercase tracking-widest">HD
+                            Source</span>
+                        <button id="modal-bookmark-btn" type="button" onclick="openActiveModalBookmark()"
+                            class="flex items-center gap-1 px-2 py-1 rounded border border-slate-700 bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white text-[10px] font-bold uppercase tracking-wider transition-colors"
+                            title="Save to Board">
+                            <span class="material-symbols-rounded text-sm leading-none" data-bm-icon>bookmark</span>
+                            <span data-bm-label>Save</span>
+                        </button>
+                    </div>
                     <label class="flex items-center gap-2 cursor-pointer group">
                         <span class="text-xs text-slate-400 font-medium group-hover:text-slate-200">Auto Play</span>
                         <input type="checkbox" id="autoplay-toggle" class="sr-only peer">
@@ -724,7 +794,40 @@
                 createListStructure();
                 populateNavGrid();
                 if (state.episodesList.length > 0) {
-                    selectEpisode(0, { scroll: false });
+                    const params = new URLSearchParams(window.location.search);
+                    const reqEp = params.get('ep');
+                    const reqClip = params.get('clip');
+                    const epFromClip = (!reqEp && reqClip && reqClip.includes('-')) ? reqClip.split('-')[1] : null;
+                    const desiredEp = reqEp || epFromClip;
+
+                    let targetEpIdx = 0;
+                    if (desiredEp !== null) {
+                        const foundIdx = state.episodesList.findIndex(e => String(e.number) === String(desiredEp));
+                        if (foundIdx >= 0) targetEpIdx = foundIdx;
+                    }
+
+                    await selectEpisode(targetEpIdx, { scroll: Boolean(reqClip) });
+
+                    if (reqClip) {
+                        const epObj = state.episodesList[targetEpIdx];
+                        const epData = epObj ? state.clipsCache[epObj.id] : null;
+                        const clips = epData?.clips || epData || [];
+                        const clipIdx = clips.findIndex(c => c.id === reqClip);
+                        if (clipIdx >= 0) {
+                            setTimeout(() => {
+                                const card = document.querySelector(`.clip-card[data-clip-id="${reqClip}"]`);
+                                if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            }, 120);
+                            openPreview(epObj.id, clipIdx);
+                            // Strip ?clip= so a later page reload won't re-open the modal
+                            try {
+                                params.delete('clip');
+                                const newQs = params.toString();
+                                const newUrl = window.location.pathname + (newQs ? `?${newQs}` : '') + window.location.hash;
+                                window.history.replaceState({}, '', newUrl);
+                            } catch (e) {}
+                        }
+                    }
                 }
                 initThumbRetryObserver();
                 initFeedbackPromptLogic();
@@ -918,7 +1021,7 @@
             updateStickyHeader(idx);
             renderBottomNav(idx);
             populateNavGrid();
-            mountEpisode(idx);
+            await mountEpisode(idx);
             if (isEpisodeChange) {
                 refreshBannerAds();
             }
@@ -1747,6 +1850,186 @@
             }, thumbBackoff(rec.attempts));
         }
 
+        function syncBookmarkButtonEl(btn, isBookmarked) {
+            if (!btn) return;
+            const icon = btn.querySelector('[data-bm-icon]') || btn.querySelector('.material-symbols-rounded');
+            const label = btn.querySelector('[data-bm-label]');
+            btn.setAttribute('data-bookmarked', isBookmarked ? '1' : '0');
+            if (icon) {
+                icon.style.fontVariationSettings = isBookmarked ? "'FILL' 1" : "'FILL' 0";
+            }
+            if (btn.id === 'modal-bookmark-btn') {
+                btn.classList.toggle('border-blue-500/50', isBookmarked);
+                btn.classList.toggle('bg-blue-600/20', isBookmarked);
+                btn.classList.toggle('text-blue-400', isBookmarked);
+                btn.classList.toggle('border-slate-700', !isBookmarked);
+                btn.classList.toggle('bg-slate-800/80', !isBookmarked);
+                btn.classList.toggle('text-slate-300', !isBookmarked);
+                if (label) label.textContent = isBookmarked ? 'Saved' : 'Save';
+            } else {
+                btn.classList.toggle('opacity-100', isBookmarked);
+                btn.classList.toggle('text-blue-400', isBookmarked);
+                btn.classList.toggle('bg-slate-950/90', isBookmarked);
+                btn.classList.toggle('border-blue-500/50', isBookmarked);
+                btn.classList.toggle('opacity-0', !isBookmarked);
+                btn.classList.toggle('group-hover:opacity-100', !isBookmarked);
+                btn.classList.toggle('text-white/90', !isBookmarked);
+                btn.classList.toggle('bg-black/60', !isBookmarked);
+                btn.classList.toggle('border-white/15', !isBookmarked);
+            }
+        }
+
+        function syncBookmarkIconsForClip(clipId, isBookmarked) {
+            document.querySelectorAll(`.clip-bookmark-btn[data-clip-id="${clipId}"]`).forEach(btn => {
+                syncBookmarkButtonEl(btn, isBookmarked);
+            });
+            const modalBtn = document.getElementById('modal-bookmark-btn');
+            if (modalBtn && modalBtn.getAttribute('data-clip-id') === clipId) {
+                syncBookmarkButtonEl(modalBtn, isBookmarked);
+            }
+        }
+
+        function openClipBookmark(event, clipId) {
+            if (event) {
+                event.stopPropagation();
+                event.preventDefault();
+            }
+            if (!window.ClipboardStore || !clipId) return;
+
+            let thumbSrc = '';
+            let duration = '';
+            let epNum = '';
+
+            // Pull already-rendered thumbnail & duration straight from the clip card (zero extra fetches)
+            const cardEl = document.querySelector(`.clip-card[data-clip-id="${clipId}"]`);
+            if (cardEl) {
+                const imgEl = cardEl.querySelector('.clip-thumb');
+                if (imgEl && imgEl.getAttribute('src')) {
+                    thumbSrc = imgEl.getAttribute('src');
+                }
+                const durBadge = cardEl.querySelector('span.font-mono');
+                if (durBadge) duration = durBadge.textContent.trim();
+
+                const epIdxAttr = cardEl.getAttribute('data-ep-idx');
+                if (epIdxAttr !== null && state.episodesList) {
+                    const epObj = state.episodesList[parseInt(epIdxAttr, 10)];
+                    if (epObj && epObj.number !== undefined) epNum = epObj.number;
+                }
+            }
+
+            if (epNum === '' && activeCtx?.epId && state.episodesList) {
+                const epObj = state.episodesList.find(e => e.id == activeCtx.epId);
+                if (epObj && epObj.number !== undefined) epNum = epObj.number;
+            }
+
+            const animeTitle = (document.title || '').replace(/\s*\|\s*AniClips.*$/i, '').trim() || state.animeSlug || '';
+            const subtitle = [animeTitle, epNum !== '' ? `Ep ${epNum}` : ''].filter(Boolean).join(' · ');
+
+            let videoSrc = '';
+            // If saving from inside the player modal and the current clip is already playing as a blob, reuse it
+            if (state.activeModal && els.player?.src?.startsWith('blob:')) {
+                const modalBtn = document.getElementById('modal-bookmark-btn');
+                if (modalBtn?.getAttribute('data-clip-id') === clipId) {
+                    videoSrc = els.player.src;
+                }
+            }
+            // Otherwise reuse an already-loaded hover preview video blob on the card if present
+            if (!videoSrc && cardEl) {
+                const hoverVid = cardEl.querySelector('video');
+                if (hoverVid?.src?.startsWith('blob:')) videoSrc = hoverVid.src;
+            }
+
+            let clipName = '';
+            // Pull exact filename from player modal if open for this clip
+            if (state.activeModal) {
+                const modalBtn = document.getElementById('modal-bookmark-btn');
+                if (modalBtn?.getAttribute('data-clip-id') === clipId && activeCtx?.idx >= 0 && epNum !== '') {
+                    clipName = `${state.animeSlug}-ep${epNum}-${activeCtx.idx + 1}.mp4`;
+                }
+            }
+            // Otherwise compute exact serial index from the episode grid
+            if (!clipName && cardEl && epNum !== '') {
+                const siblingCards = Array.from(cardEl.parentElement?.querySelectorAll('.clip-card') || []);
+                const serialIdx = siblingCards.indexOf(cardEl);
+                if (serialIdx >= 0) {
+                    clipName = `${state.animeSlug}-ep${epNum}-${serialIdx + 1}.mp4`;
+                }
+            }
+
+            const epObjForAudio = epNum !== '' && state.episodesList
+                ? state.episodesList.find(e => String(e.number) === String(epNum))
+                : null;
+
+            window.ClipboardStore.openBoardPicker({
+                clipId,
+                slug: state.animeSlug,
+                clipName,
+                thumbSrc,
+                videoSrc,
+                duration,
+                title: animeTitle,
+                subtitle,
+                apiUrl: API_URL,
+                getThumbForClip: (cid) => {
+                    const el = document.querySelector(`.clip-card[data-clip-id="${cid}"] .clip-thumb`);
+                    const src = el?.getAttribute('src') || '';
+                    return src || '';
+                },
+                getAudioInfo: async () => {
+                    if (typeof AniAudioEngine === 'undefined' || !epObjForAudio) return null;
+                    const epData = state.clipsCache?.[epObjForAudio.id];
+                    const epClips = epData?.clips || epData || [];
+                    if (!epClips.length) return null;
+
+                    // 1. Reuse any clip from this episode already inspected in AniAudioEngine
+                    for (const c of epClips) {
+                        const prevUrl = c?.sources?.preview || c?.video_url || '';
+                        if (prevUrl && AniAudioEngine.clipAudioCache.has(prevUrl)) {
+                            const cached = AniAudioEngine.clipAudioCache.get(prevUrl);
+                            return cached;
+                        }
+                    }
+
+                    // 2. Reuse any already-decrypted preview buffer from this episode
+                    const targetClip = epClips.find(c => {
+                        const u = c?.sources?.preview || c?.video_url || '';
+                        return u && decryptedBufferCache[u];
+                    }) || epClips.find(c => c.id === clipId) || epClips[0];
+
+                    const targetUrl = targetClip?.sources?.preview || targetClip?.video_url || '';
+                    if (!targetUrl) return null;
+
+                    let buffer = decryptedBufferCache[targetUrl];
+                    if (!buffer) {
+                        await DecryptionManager.getBlobUrl(targetUrl, targetClip.id, 1, null, null, epObjForAudio.index);
+                        buffer = decryptedBufferCache[targetUrl];
+                    }
+                    if (!buffer || !window.MP4Box) return null;
+
+                    const info = await AniAudioEngine._parseMp4(buffer);
+                    const tracks = info?.audioTracks || [];
+                    return { isDualAudio: tracks.length > 1, tracks };
+                },
+                onChange: ({ isBookmarked }) => {
+                    syncBookmarkIconsForClip(clipId, isBookmarked);
+                }
+            });
+        }
+
+        function openActiveModalBookmark() {
+            const modalBtn = document.getElementById('modal-bookmark-btn');
+            const clipId = modalBtn?.getAttribute('data-clip-id');
+            if (!clipId) return;
+            openClipBookmark(null, clipId);
+        }
+
+        function highlightLastOpenedClip(clipId) {
+            if (!clipId) return;
+            state.lastOpenedClipId = clipId;
+            document.querySelectorAll('.clip-card.clip-last-opened').forEach(el => el.classList.remove('clip-last-opened'));
+            document.querySelectorAll(`.clip-card[data-clip-id="${clipId}"]`).forEach(el => el.classList.add('clip-last-opened'));
+        }
+
         function renderClips(container, epId, data, epIdx, abortSignal = null) {
             const clips = data.clips || data;
             if (!clips || !clips.length) { container.innerHTML = '<div class="h-12 px-4 text-xs text-slate-500">No clips.</div>'; return; }
@@ -1757,13 +2040,31 @@
                     <div class="relative group clip-card cursor-pointer overflow-hidden rounded-md bg-slate-950 aspect-16-9" onclick="openPreview('${epId}', ${i})" onmouseenter="playPreview(this, '${hoverRaw}', '${c.id}', ${epIdx})" onmouseleave="stopPreview(this, '${c.id}')" oncontextmenu="return false" data-thumb-raw="${thumbRaw}" data-clip-id="${c.id}" data-ep-idx="${epIdx}">
                         <div class="absolute inset-0 flex items-center justify-center animate-pulse"><span class="material-symbols-rounded text-slate-700 text-2xl">image</span></div>
                         <img src="" loading="lazy" draggable="false" class="clip-thumb absolute inset-0 w-full h-full object-cover opacity-80 group-hover:opacity-0 transition-opacity z-10 hidden select-none pointer-events-none">
+                        <button type="button" data-clip-id="${c.id}" onclick="openClipBookmark(event, '${c.id}')" title="Save to Board"
+                            class="clip-bookmark-btn absolute top-1.5 right-1.5 z-30 w-7 h-7 rounded-md border border-white/15 bg-black/60 hover:bg-slate-900 text-white/90 hover:text-blue-400 flex items-center justify-center opacity-0 group-hover:opacity-100 focus:opacity-100 transition-all backdrop-blur-sm">
+                            <span class="material-symbols-rounded text-base leading-none" data-bm-icon>bookmark</span>
+                        </button>
                         <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-20 pointer-events-none"><span class="material-symbols-rounded text-4xl text-white">play_circle</span></div>
                         <span class="absolute bottom-1 right-1 bg-black/70 text-white text-[10px] px-1 rounded z-20 font-mono">10s</span>
                     </div>`}).join('')}</div>`;
 
+            if (window.ClipboardStore) {
+                window.ClipboardStore.getAllBookmarkedClipIds().then(bookmarkedSet => {
+                    container.querySelectorAll('.clip-bookmark-btn').forEach(btn => {
+                        const cid = btn.getAttribute('data-clip-id');
+                        if (bookmarkedSet.has(cid)) {
+                            syncBookmarkButtonEl(btn, true);
+                        }
+                    });
+                }).catch(() => {});
+            }
+
             setTimeout(() => {
                 const cards = Array.from(container.querySelectorAll('.clip-card'));
                 for (const card of cards) {
+                    if (state.lastOpenedClipId && card.getAttribute('data-clip-id') === state.lastOpenedClipId) {
+                        card.classList.add('clip-last-opened');
+                    }
                     if (!card.getAttribute('data-thumb-raw')) continue;
                     loadThumbImg(card, epIdx, (epIdx === state.currentFocusIdx) ? 5 : 6);
                 }
@@ -2751,6 +3052,9 @@
 
         async function forceDownload(rawUrl, clipId, filename, suffix) {
             trackDownload();
+            if (window.ClipboardStore && clipId && state.animeSlug) {
+                window.ClipboardStore.logDownload(clipId, state.animeSlug).catch(() => {});
+            }
 
             const audioChoice = (state.currentAudioMode === 'dual') ? (state.selectedDownloadAudio || 'sub') : 'single';
             const dlQuality = (suffix === 'HQ') ? 'hq' : 'fast';
@@ -2860,6 +3164,20 @@
             let dur = clip.duration || ((clip.end || clip.end_time || clip.end_ms || 0) - (clip.start || clip.start_time || clip.start_ms || 0));
             if (dur > 2000) dur = dur / 1000;
             const durText = (!dur || isNaN(dur)) ? "??" : dur.toFixed(1) + 's';
+            highlightLastOpenedClip(clip.id);
+
+            const modalBmBtn = document.getElementById('modal-bookmark-btn');
+            if (modalBmBtn) {
+                modalBmBtn.setAttribute('data-clip-id', clip.id);
+                syncBookmarkButtonEl(modalBmBtn, false);
+                if (window.ClipboardStore) {
+                    window.ClipboardStore.getBoardsForClip(clip.id).then(ids => {
+                        if (modalBmBtn.getAttribute('data-clip-id') === clip.id) {
+                            syncBookmarkButtonEl(modalBmBtn, ids.length > 0);
+                        }
+                    }).catch(() => {});
+                }
+            }
 
             // Check if preview clip is already decrypted and in RAM
             const isCachedInRam = Boolean(blobCache[previewRaw] || (decryptedBufferCache[previewRaw] && blobCache[previewRaw]));
@@ -3362,6 +3680,226 @@
             const cooldown = Date.now() + (days * 24 * 60 * 60 * 1000);
             localStorage.setItem(ADBLOCK_STORAGE.DISMISSED_UNTIL, cooldown.toString());
         }
+
+        // --- Stats for Nerds & Screenshot Tool ---
+        function formatStatsMsRange(clipId) {
+            const parts = String(clipId || '').split('-');
+            if (parts.length < 4) return '';
+            const s = parseInt(parts[2], 10);
+            const e = parseInt(parts[3], 10);
+            if (!Number.isFinite(s) || !Number.isFinite(e) || e < s) return '';
+            const fmt = (ms) => {
+                const sec = Math.max(0, Math.floor(ms / 1000));
+                const m = Math.floor(sec / 60);
+                const r = sec % 60;
+                return `${m}:${r < 10 ? '0' : ''}${r}`;
+            };
+            return `${fmt(s)} – ${fmt(e)}`;
+        }
+
+        function escapeStatsHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function getActivePlayerClipObj() {
+            if (!activeCtx?.epId || activeCtx.idx < 0) return null;
+            const epData = state.clipsCache?.[activeCtx.epId];
+            const clips = epData?.clips || epData || [];
+            return clips[activeCtx.idx] || null;
+        }
+
+        function renderPlayerStatsTable() {
+            const tbody = document.getElementById('player-stats-body');
+            const clip = getActivePlayerClipObj();
+            if (!tbody || !clip) return;
+            const epObj = state.episodesList.find(e => e.id == activeCtx.epId);
+            const epNum = epObj ? epObj.number : '?';
+            const serial = activeCtx.idx + 1;
+            const fileName = `${state.animeSlug}-ep${epNum}-${serial}.mp4`;
+            const animeTitle = (document.title || '').replace(/\s*\|\s*AniClips.*$/i, '').trim() || state.animeSlug || '';
+            const range = formatStatsMsRange(clip.id);
+            let dur = clip.duration || ((clip.end || clip.end_time || clip.end_ms || 0) - (clip.start || clip.start_time || clip.start_ms || 0));
+            if (dur > 2000) dur = dur / 1000;
+            const durText = (!dur || isNaN(dur)) ? '10s' : `${dur.toFixed(dur % 1 === 0 ? 0 : 1)}s`;
+
+            let audioLabel = 'Single audio';
+            if (state.currentAudioMode === 'dual') {
+                audioLabel = 'Dual (JP / EN)';
+            } else if (typeof AniAudioEngine !== 'undefined' && AniAudioEngine.tracks?.length === 1) {
+                const lang = String(AniAudioEngine.tracks[0]?.language || AniAudioEngine.tracks[0]?.lang || '').toLowerCase();
+                if (lang.startsWith('jp') || lang === 'ja') audioLabel = 'Single (JP)';
+                else if (lang.startsWith('en')) audioLabel = 'Single (EN)';
+            }
+
+            const rows = [
+                { label: 'Anime', value: animeTitle, mono: false },
+                { label: 'Episode', value: String(epNum), mono: true },
+                ...(range ? [{ label: 'Timestamp', value: range, mono: true }] : []),
+                { label: 'Duration', value: durText, mono: true },
+                { label: 'Audio', value: audioLabel, mono: false },
+                { label: 'Fast Res', value: '520p', mono: true },
+                { label: 'HQ Res', value: '1080p', mono: true }
+            ];
+
+            tbody.innerHTML = rows.map(r => `
+                <tr>
+                    <th scope="row" class="py-1.5 pl-3 pr-2 text-left font-medium text-slate-500 whitespace-nowrap w-24">${escapeStatsHtml(r.label)}</th>
+                    <td class="py-1.5 pr-3 text-right ${r.mono ? 'font-mono text-slate-200' : 'font-semibold text-white'} truncate max-w-[160px]" title="${escapeStatsHtml(r.value)}">${escapeStatsHtml(r.value)}</td>
+                </tr>
+            `).join('') + `
+                <tr>
+                    <th scope="row" class="py-1.5 pl-3 pr-2 text-left font-medium text-slate-500 whitespace-nowrap">File</th>
+                    <td class="py-1 pr-2 text-right">
+                        <div class="inline-flex items-center justify-end gap-1 max-w-full">
+                            <code class="text-[10px] font-mono text-slate-200 truncate max-w-[138px]" title="${escapeStatsHtml(fileName)}">${escapeStatsHtml(fileName)}</code>
+                            <button type="button" onclick="copyStatsFileName(this, '${escapeStatsHtml(fileName)}')" title="Copy file name"
+                                class="w-5 h-5 rounded flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition-colors shrink-0">
+                                <span class="material-symbols-rounded text-[13px] leading-none">content_copy</span>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }
+
+        function copyStatsFileName(btn, name) {
+            navigator.clipboard?.writeText(name).then(() => {
+                const icon = btn.querySelector('.material-symbols-rounded');
+                if (icon) {
+                    icon.textContent = 'check';
+                    btn.classList.add('text-emerald-400');
+                    setTimeout(() => {
+                        icon.textContent = 'content_copy';
+                        btn.classList.remove('text-emerald-400');
+                    }, 1300);
+                }
+            }).catch(() => {});
+        }
+
+        function togglePlayerStats(event) {
+            if (event) event.stopPropagation();
+            const pop = document.getElementById('player-stats-popover');
+            const btn = document.getElementById('player-stats-btn');
+            if (!pop) return;
+            const willOpen = pop.classList.contains('hidden');
+            if (willOpen) {
+                renderPlayerStatsTable();
+                pop.classList.remove('hidden');
+                btn?.setAttribute('aria-expanded', 'true');
+            } else {
+                closePlayerStats();
+            }
+        }
+
+        function closePlayerStats() {
+            const pop = document.getElementById('player-stats-popover');
+            const btn = document.getElementById('player-stats-btn');
+            if (pop) pop.classList.add('hidden');
+            btn?.setAttribute('aria-expanded', 'false');
+        }
+
+        document.addEventListener('click', (e) => {
+            const wrap = document.getElementById('player-stats-wrap');
+            if (wrap && !wrap.contains(e.target)) closePlayerStats();
+        });
+
+        async function captureFrameFromVideoEl(videoEl) {
+            const w = videoEl.videoWidth;
+            const h = videoEl.videoHeight;
+            if (!w || !h) throw new Error('Video frame not ready');
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(videoEl, 0, 0, w, h);
+            return new Promise((resolve, reject) => {
+                canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('PNG export failed')), 'image/png');
+            });
+        }
+
+        async function capturePlayerScreenshot(event) {
+            if (event) event.stopPropagation();
+            const clip = getActivePlayerClipObj();
+            const btn = document.getElementById('player-screenshot-btn');
+            const icon = document.getElementById('player-screenshot-icon');
+            if (!clip || !els.player?.videoWidth) return;
+
+            const curTime = els.player.currentTime || 0;
+            const tsLabel = `${Math.floor(curTime / 60)}m${String(Math.floor(curTime % 60)).padStart(2, '0')}s`;
+            const epObj = state.episodesList.find(e => e.id == activeCtx.epId);
+            const epNum = epObj ? epObj.number : '?';
+            const baseName = `${state.animeSlug}-ep${epNum}-${activeCtx.idx + 1}`;
+            const hqUrl = clip.sources?.hq || clip.videohq_url || '';
+            const hasCachedHq = Boolean(hqUrl && blobCache[hqUrl]);
+
+            if (btn) btn.disabled = true;
+            let blob = null;
+            let isHqCapture = false;
+
+            try {
+                // Option B: use cached HQ blob if user already downloaded it
+                if (hasCachedHq) {
+                    const tempVid = document.createElement('video');
+                    tempVid.muted = true;
+                    tempVid.playsInline = true;
+                    tempVid.src = blobCache[hqUrl];
+                    await new Promise((resolve, reject) => {
+                        tempVid.addEventListener('loadeddata', resolve, { once: true });
+                        tempVid.addEventListener('error', reject, { once: true });
+                    });
+                    tempVid.currentTime = Math.min(curTime, Math.max(0, (tempVid.duration || curTime) - 0.01));
+                    await new Promise((resolve, reject) => {
+                        tempVid.addEventListener('seeked', resolve, { once: true });
+                        tempVid.addEventListener('error', reject, { once: true });
+                    });
+                    blob = await captureFrameFromVideoEl(tempVid);
+                    isHqCapture = true;
+                }
+            } catch (e) {
+                blob = null;
+            }
+
+            try {
+                if (!blob) blob = await captureFrameFromVideoEl(els.player);
+                const dlUrl = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = dlUrl;
+                a.download = `aniclips.site-${baseName}_${tsLabel}${isHqCapture ? '_HQ' : ''}.png`;
+                document.body.appendChild(a);
+                a.click();
+                setTimeout(() => {
+                    a.remove();
+                    URL.revokeObjectURL(dlUrl);
+                }, 150);
+
+                // Brief visual flash inside video stage + checkmark on camera icon
+                const stage = document.getElementById('video-stage');
+                if (stage) {
+                    const flash = document.createElement('div');
+                    flash.className = 'absolute inset-0 bg-white/50 pointer-events-none z-40 transition-opacity duration-200';
+                    stage.appendChild(flash);
+                    requestAnimationFrame(() => { flash.style.opacity = '0'; });
+                    setTimeout(() => flash.remove(), 220);
+                }
+                if (icon) {
+                    icon.textContent = 'check';
+                    btn?.classList.add('text-emerald-400');
+                    setTimeout(() => {
+                        icon.textContent = 'photo_camera';
+                        btn?.classList.remove('text-emerald-400');
+                    }, 1200);
+                }
+            } catch (e) {
+                console.warn('Screenshot failed:', e);
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
     </script>
 
     <!-- ==== FOOTER ==== -->
@@ -3477,6 +4015,7 @@
     </footer>
 <!-- Deferred third-party: vignette + adshield (ex-obfuscated head payload) load after first paint -->
 
+<script src="js/mobile-nav.js"></script>
 </body>
 
 

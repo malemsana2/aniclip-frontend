@@ -1,0 +1,2841 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Clip Board — AniClips</title>
+    <link rel="icon" href="/favicon.ico" sizes="48x48">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png">
+    <link rel="icon" href="/favicon-96.png" sizes="96x96" type="image/png">
+    <link rel="icon" href="/favicon-192.png" sizes="192x192" type="image/png">
+    <link rel="icon" href="/favicon-512.png" sizes="512x512" type="image/png">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    <link rel="stylesheet" href="dist/tailwind.css?v=20261230">
+    <script src="https://cdn.jsdelivr.net/npm/mp4box@0.5.2/dist/mp4box.all.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mp4-muxer/build/mp4-muxer.js"></script>
+    <script src="js/clipboard-store.js"></script>
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #020617;
+            background-image:
+                radial-gradient(ellipse 65% 45% at 50% -10%, rgba(37, 99, 235, 0.22), transparent 70%),
+                radial-gradient(ellipse 40% 30% at 85% 15%, rgba(99, 102, 241, 0.10), transparent 70%),
+                radial-gradient(rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 24px 24px;
+            background-attachment: fixed;
+        }
+
+        .aspect-16-9 {
+            aspect-ratio: 16 / 9;
+        }
+
+        :where(.material-symbols-rounded) {
+            font-size: 24px;
+        }
+
+        @keyframes cardReveal {
+            from {
+                opacity: 0;
+                transform: translateY(10px) scale(0.985);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes viewFade {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes menuPop {
+            from {
+                opacity: 0;
+                transform: scale(0.94);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes statsPopoverIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px) scale(0.94);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .stats-popover-anim {
+            transform-origin: bottom right;
+            animation: statsPopoverIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        .reveal-card {
+            animation: cardReveal 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        .view-animate {
+            animation: viewFade 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        .context-menu-pop {
+            animation: menuPop 0.14s cubic-bezier(0.16, 1, 0.3, 1) both;
+            transform-origin: top left;
+        }
+
+        .fancy-card {
+            transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+                        border-color 0.22s ease,
+                        box-shadow 0.24s ease;
+        }
+
+        .fancy-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(59, 130, 246, 0.45);
+            box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.65),
+                        0 0 0 1px rgba(59, 130, 246, 0.18),
+                        0 0 24px -8px rgba(59, 130, 246, 0.28);
+        }
+
+        .clip-card:hover .clip-thumb-img {
+            transform: scale(1.04);
+        }
+
+        .clip-thumb-img {
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.5);
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(100, 116, 139, 0.45);
+            border-radius: 999px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: rgba(148, 163, 184, 0.65);
+        }
+
+        .player-spinner-ring {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            border: 3px solid rgba(59, 130, 246, 0.15);
+            border-top-color: #3b82f6;
+            border-right-color: #60a5fa;
+            animation: playerSpin 0.85s cubic-bezier(0.4, 0.1, 0.2, 1) infinite;
+        }
+
+        .thumbnail-slider::-webkit-scrollbar {
+            height: 4px;
+        }
+
+        .thumbnail-slider::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+
+        .thumbnail-slider::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+
+        .thumbnail-slider .active-thumbnail {
+            outline: 2px solid #3b82f6;
+            opacity: 1;
+            filter: brightness(1.2);
+        }
+
+        #player-volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #3b82f6;
+            cursor: pointer;
+        }
+
+        #player-volume-slider::-moz-range-thumb {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #3b82f6;
+            cursor: pointer;
+        }
+
+        #preview-modal {
+            visibility: hidden;
+            opacity: 0;
+            transition: all 0.2s ease-out;
+        }
+
+        #preview-modal.active {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        @keyframes playerSpin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .clip-card img,
+        .clip-card video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .clip-card video {
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .clip-card:hover video.preview-ready {
+            opacity: 1;
+        }
+
+        .clip-card.clip-last-opened::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border: 2px solid #3b82f6;
+            border-radius: inherit;
+            pointer-events: none;
+            z-index: 25;
+        }
+
+        .dl-size-corner {
+            position: absolute;
+            bottom: 4px;
+            right: 8px;
+            font-size: 10px;
+            line-height: 1;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            pointer-events: none;
+            opacity: 0.85;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        .shimmer {
+            background: linear-gradient(90deg, rgba(30, 41, 59, 0.55) 25%, rgba(51, 65, 85, 0.55) 50%, rgba(30, 41, 59, 0.55) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.4s infinite linear;
+        }
+    </style>
+</head>
+
+<body class="text-slate-100 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="sticky top-0 z-40 border-b border-white/5 bg-slate-950/80 backdrop-blur-xl">
+        <nav class="container mx-auto px-4 h-16 flex justify-between items-center gap-4">
+            <a href="/" class="flex items-center gap-3 group shrink-0">
+                <div
+                    class="w-9 h-9 bg-blue-600 rounded-lg flex items-center justify-center group-hover:bg-blue-500 transition-colors shadow-[0_0_15px_rgba(37,99,235,0.5)]">
+                    <span class="material-symbols-rounded text-white text-lg">movie</span>
+                </div>
+                <span class="font-black text-xl tracking-tight text-slate-100">Ani<span
+                        class="text-blue-500">Clips</span></span>
+            </a>
+
+            <div class="flex items-center gap-4">
+                <a href="browse"
+                    class="hidden sm:flex text-xs font-bold text-slate-500 hover:text-white transition-colors items-center gap-1 uppercase tracking-wider">
+                    Categories
+                </a>
+                <a href="/"
+                    class="text-xs font-bold text-slate-400 hover:text-white transition-colors flex items-center gap-1 uppercase tracking-wider">
+                    <span class="material-symbols-rounded text-sm">arrow_back</span> Library
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow container mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <!-- Page Header & Tabs (hidden when viewing inside a specific board) -->
+        <div id="clipboard-page-header">
+            <div class="flex items-center justify-between gap-4 mb-5">
+                <h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight">My Clip Board</h1>
+                <div id="header-actions" class="flex items-center gap-2 shrink-0"></div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="flex items-center gap-1 p-1 bg-slate-900/80 border border-white/10 rounded-xl w-fit mb-6">
+                <button id="tab-boards" type="button" onclick="switchTab('boards')"
+                    class="px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5">
+                    <span class="material-symbols-rounded text-base">folder</span> Boards
+                </button>
+                <button id="tab-history" type="button" onclick="switchTab('history')"
+                    class="px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5">
+                    <span class="material-symbols-rounded text-base">history</span> Download History
+                </button>
+            </div>
+        </div>
+
+        <!-- Views -->
+        <section id="view-boards" class="space-y-6"></section>
+        <section id="view-history" class="hidden space-y-6"></section>
+    </main>
+
+    <!-- Board Create/Rename Modal -->
+    <div id="board-name-modal"
+        class="fixed inset-0 z-[90] flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm hidden">
+        <div class="w-full max-w-sm bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-white/10">
+                <h3 id="board-modal-title" class="text-sm font-bold text-white">New Board</h3>
+                <button type="button" onclick="closeBoardNameModal()"
+                    class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-white/5 transition-colors">
+                    <span class="material-symbols-rounded text-xl leading-none">close</span>
+                </button>
+            </div>
+            <form id="board-name-form" class="p-5 space-y-3">
+                <input id="board-name-input" type="text" maxlength="50" autocomplete="off"
+                    placeholder="e.g. Fight Scenes, Twixtor Raw"
+                    class="w-full bg-slate-950 border border-slate-700 focus:border-blue-500 rounded-lg px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition-colors">
+                <p id="board-modal-error" class="hidden text-xs text-red-400"></p>
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeBoardNameModal()"
+                        class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold rounded-lg transition-colors">Cancel</button>
+                    <button type="submit" id="board-modal-submit"
+                        class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-lg transition-colors">Create</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Right-click Context Menu for Board Clips -->
+    <div id="clip-context-menu"
+        class="fixed z-[95] hidden min-w-[190px] bg-slate-900/95 backdrop-blur-xl border border-white/10 rounded-xl shadow-2xl p-1.5 text-xs context-menu-pop">
+        <button type="button" data-ctx="play"
+            class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-200 hover:bg-white/10 hover:text-white transition-colors text-left font-medium">
+            <span class="material-symbols-rounded text-base text-blue-400">play_arrow</span>
+            <span>Play Clip</span>
+        </button>
+        <button type="button" data-ctx="open-ep"
+            class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-200 hover:bg-white/10 hover:text-white transition-colors text-left font-medium">
+            <span class="material-symbols-rounded text-base text-slate-400">open_in_new</span>
+            <span>Open in Ep Grid</span>
+        </button>
+        <button type="button" data-ctx="cover"
+            class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-200 hover:bg-white/10 hover:text-white transition-colors text-left font-medium">
+            <span class="material-symbols-rounded text-base text-slate-400">image</span>
+            <span id="ctx-cover-label">Set as Board Cover</span>
+        </button>
+        <button type="button" data-ctx="manage"
+            class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-200 hover:bg-white/10 hover:text-white transition-colors text-left font-medium">
+            <span class="material-symbols-rounded text-base text-slate-400">bookmark</span>
+            <span>Manage Boards…</span>
+        </button>
+        <div class="my-1 border-t border-white/10"></div>
+        <button type="button" data-ctx="remove"
+            class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-red-300 hover:bg-red-500/15 hover:text-red-200 transition-colors text-left font-medium">
+            <span class="material-symbols-rounded text-base">bookmark_remove</span>
+            <span id="ctx-remove-label">Remove from Board</span>
+        </button>
+    </div>
+
+    <!-- Inline Preview / Player Modal (identical layout & styling to anime.html) -->
+    <div id="preview-modal"
+        class="fixed inset-0 z-50 p-4 opacity-0 invisible transition-all duration-300 flex items-center justify-center">
+        <div onclick="closePreview()" class="absolute inset-0 bg-slate-950/80 backdrop-blur-md transition-opacity">
+        </div>
+
+        <div
+            class="relative w-full max-w-7xl h-[90vh] md:max-h-[90vh] bg-slate-900 rounded-xl overflow-hidden border border-slate-700 shadow-2xl flex flex-col lg:flex-row shadow-[0_0_60px_rgba(0,0,0,0.6)] z-10">
+            <!-- Mobile close button (desktop uses inline button in right panel header) -->
+            <button onclick="closePreview()" type="button"
+                class="lg:hidden absolute top-2 right-2 z-50 bg-black/50 hover:bg-red-500/80 text-white p-1 rounded-full transition-colors backdrop-blur-sm">
+                <span class="material-symbols-rounded">close</span>
+            </button>
+
+            <div id="video-container" class="w-full lg:w-[70%] bg-black flex flex-col relative group/video select-none">
+                <div class="relative w-full flex-grow flex items-center justify-center bg-black overflow-hidden cursor-pointer"
+                    id="video-stage">
+                    <video id="video-player" class="w-full max-h-[65vh] aspect-16-9 object-contain outline-none"
+                        autoplay playsinline></video>
+
+                    <!-- Center Play/Pause Ripple Indicator -->
+                    <div id="player-center-icon"
+                        class="absolute w-16 h-16 rounded-full bg-black/60 backdrop-blur-sm flex items-center justify-center text-white pointer-events-none opacity-0 scale-75 transition-all duration-300 z-20">
+                        <span class="material-symbols-rounded text-4xl" id="player-center-icon-symbol">play_arrow</span>
+                    </div>
+
+                    <!-- Video Loading / Decrypting Spinner Overlay -->
+                    <div id="player-loading-spinner"
+                        class="absolute inset-0 flex flex-col items-center justify-center bg-black/70 backdrop-blur-sm z-20 pointer-events-none transition-opacity duration-300 opacity-0 hidden">
+                        <div class="relative flex items-center justify-center">
+                            <div class="absolute w-14 h-14 rounded-full bg-blue-500/20 blur-md animate-pulse"></div>
+                            <div class="player-spinner-ring"></div>
+                            <div
+                                class="absolute w-8 h-8 rounded-full bg-slate-900 border border-blue-500/40 flex items-center justify-center shadow-lg shadow-blue-500/20">
+                                <span class="material-symbols-rounded text-blue-400 text-lg animate-pulse">play_arrow</span>
+                            </div>
+                        </div>
+                        <div class="mt-3 flex items-center gap-2">
+                            <span id="player-loading-text"
+                                class="text-xs font-bold tracking-wider uppercase text-blue-400 drop-shadow">Decrypting Stream...</span>
+                            <span id="player-loading-pct" class="text-xs font-mono font-semibold text-slate-300 hidden"></span>
+                        </div>
+                    </div>
+
+                    <!-- Navigation Chevrons -->
+                    <button id="prev-clip-btn" type="button"
+                        class="absolute left-0 top-0 bottom-14 w-20 flex items-center justify-start pl-4 bg-gradient-to-r from-black/60 to-transparent opacity-0 group-hover/video:opacity-100 transition-opacity disabled:hidden focus:outline-none z-20">
+                        <span class="material-symbols-rounded text-5xl text-white/90 drop-shadow-lg transform active:scale-95 transition-transform">chevron_left</span>
+                    </button>
+                    <button id="next-clip-btn" type="button"
+                        class="absolute right-0 top-0 bottom-14 w-20 flex items-center justify-end pr-4 bg-gradient-to-l from-black/60 to-transparent opacity-0 group-hover/video:opacity-100 transition-opacity disabled:hidden focus:outline-none z-20">
+                        <span class="material-symbols-rounded text-5xl text-white/90 drop-shadow-lg transform active:scale-95 transition-transform">chevron_right</span>
+                    </button>
+
+                    <!-- Native-Feel Custom Player Controls Overlay -->
+                    <div id="custom-player-controls"
+                        class="custom-player-bar absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/95 via-black/70 to-transparent pt-6 pb-2 px-3 sm:px-4 flex flex-col gap-1.5 opacity-100 z-30 transition-opacity duration-300">
+                        <!-- Progress / Scrubber Bar -->
+                        <div id="player-scrub-container"
+                            class="relative w-full h-3 group/scrub flex items-center cursor-pointer">
+                            <div class="w-full h-1 bg-white/20 rounded-full overflow-hidden transition-all group-hover/scrub:h-1.5 relative pointer-events-none">
+                                <div id="player-buffer-bar" class="absolute inset-y-0 left-0 bg-white/30 w-0 transition-all duration-150"></div>
+                                <div id="player-progress-bar" class="absolute inset-y-0 left-0 bg-blue-500 w-0"></div>
+                            </div>
+                            <div id="player-progress-thumb"
+                                class="absolute top-1/2 -translate-y-1/2 w-3.5 h-3.5 bg-blue-500 rounded-full shadow border border-white/40 opacity-0 group-hover/scrub:opacity-100 transition-opacity pointer-events-none -translate-x-1/2">
+                            </div>
+                            <div id="player-scrub-tooltip"
+                                class="absolute -top-7 px-1.5 py-0.5 bg-slate-900/90 text-[10px] text-white rounded font-mono pointer-events-none -translate-x-1/2 hidden border border-white/20 shadow">0:00</div>
+                        </div>
+
+                        <!-- Buttons & Controls Row -->
+                        <div class="flex items-center justify-between text-white text-xs gap-2">
+                            <div class="flex items-center gap-2 sm:gap-3">
+                                <button id="player-play-btn" type="button"
+                                    class="hover:text-blue-400 transition-colors p-1 flex items-center focus:outline-none"
+                                    title="Play/Pause (Space)">
+                                    <span class="material-symbols-rounded text-2xl" id="player-play-icon">play_arrow</span>
+                                </button>
+
+                                <div class="flex items-center gap-1 group/vol">
+                                    <button id="player-mute-btn" type="button"
+                                        class="hover:text-blue-400 transition-colors p-1 flex items-center focus:outline-none"
+                                        title="Mute/Unmute (M)">
+                                        <span class="material-symbols-rounded text-xl" id="player-mute-icon">volume_up</span>
+                                    </button>
+                                    <input id="player-volume-slider" type="range" min="0" max="1" step="0.05" value="1"
+                                        class="w-14 sm:w-18 h-1 bg-white/30 rounded-lg appearance-none cursor-pointer accent-blue-500 hidden sm:block">
+                                </div>
+
+                                <div class="font-mono text-[11px] text-slate-300 ml-1">
+                                    <span id="player-cur-time">0:00</span> <span class="text-slate-500">/</span> <span
+                                        id="player-total-time">0:00</span>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-1.5 sm:gap-2">
+                                <!-- Stats for Nerds -->
+                                <div id="player-stats-wrap" class="relative flex items-center">
+                                    <button id="player-stats-btn" type="button" onclick="togglePlayerStats(event)"
+                                        class="hover:text-blue-400 transition-colors p-1 flex items-center focus:outline-none"
+                                        title="Clip info & stats" aria-haspopup="dialog" aria-expanded="false">
+                                        <span class="material-symbols-rounded text-xl">info</span>
+                                    </button>
+                                    <div id="player-stats-popover" onclick="event.stopPropagation()"
+                                        class="hidden stats-popover-anim absolute right-0 bottom-full mb-3 w-72 bg-slate-950/95 backdrop-blur-xl border border-white/10 rounded-xl shadow-2xl overflow-hidden z-50 text-xs">
+                                        <div class="flex items-center justify-between px-3 py-2 border-b border-white/[0.07]">
+                                            <span class="font-bold text-white flex items-center gap-1.5 text-[11px] uppercase tracking-wider">
+                                                <span class="material-symbols-rounded text-blue-400 text-sm">info</span> Clip Info
+                                            </span>
+                                            <button type="button" onclick="closePlayerStats()" class="text-slate-400 hover:text-white p-0.5 rounded">
+                                                <span class="material-symbols-rounded text-sm leading-none">close</span>
+                                            </button>
+                                        </div>
+                                        <table class="w-full text-xs border-collapse">
+                                            <tbody id="player-stats-body" class="divide-y divide-white/[0.06]"></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <!-- Screenshot Tool -->
+                                <button id="player-screenshot-btn" type="button" onclick="capturePlayerScreenshot(event)"
+                                    class="hover:text-blue-400 transition-colors p-1 flex items-center focus:outline-none"
+                                    title="Screenshot current frame (PNG)">
+                                    <span class="material-symbols-rounded text-xl" id="player-screenshot-icon">photo_camera</span>
+                                </button>
+
+                                <!-- Dual Audio Pill Toggle (hidden for single-audio clips) -->
+                                <div id="player-audio-toggle" class="hidden items-center bg-slate-900/90 border border-slate-700/80 rounded-full p-0.5 shadow-inner ml-1">
+                                    <button id="audio-sub-btn" type="button" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase transition-all bg-blue-600 text-white shadow" title="Switch to Sub (Japanese)">Jp</button>
+                                    <button id="audio-dub-btn" type="button" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase transition-all text-slate-400 hover:text-white" title="Switch to Dub (English)">Eng</button>
+                                </div>
+
+                                <button id="player-fullscreen-btn" type="button"
+                                    class="hover:text-blue-400 transition-colors p-1 flex items-center focus:outline-none"
+                                    title="Fullscreen (F)">
+                                    <span class="material-symbols-rounded text-xl" id="player-fullscreen-icon">fullscreen</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Thumbnail Slider (matches anime.html) -->
+                <div class="h-24 bg-slate-950 border-t border-white/10 flex flex-col justify-center relative">
+                    <div id="thumbnail-slider"
+                        class="thumbnail-slider flex gap-2 overflow-x-auto overflow-y-hidden px-4 py-2 snap-x items-center scroll-smooth">
+                    </div>
+                    <div
+                        class="absolute left-0 top-0 bottom-0 w-8 bg-gradient-to-r from-slate-950 to-transparent pointer-events-none">
+                    </div>
+                    <div
+                        class="absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-slate-950 to-transparent pointer-events-none">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Right Panel -->
+            <div
+                class="w-full lg:w-[30%] bg-slate-900 p-6 lg:p-8 flex flex-col border-t lg:border-t-0 lg:border-l border-slate-800 overflow-y-auto custom-scrollbar">
+                <div class="mb-4 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span
+                            class="bg-blue-600/20 text-blue-400 text-[10px] font-bold px-2 py-1 rounded border border-blue-500/30 uppercase tracking-widest whitespace-nowrap shrink-0">HD Source</span>
+                        <button id="modal-bookmark-btn" type="button" onclick="openActiveModalBookmark()"
+                            class="flex items-center gap-1 px-2 py-1 rounded border border-slate-700 bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white text-[10px] font-bold uppercase tracking-wider transition-colors whitespace-nowrap shrink-0"
+                            title="Save to Board">
+                            <span class="material-symbols-rounded text-sm leading-none" data-bm-icon>bookmark</span>
+                            <span data-bm-label>Save</span>
+                        </button>
+                    </div>
+
+                    <div class="flex items-center gap-2 shrink-0">
+                        <label class="flex items-center gap-1.5 cursor-pointer group">
+                            <span class="text-xs text-slate-400 font-medium group-hover:text-slate-200">Loop</span>
+                            <input type="checkbox" id="loop-toggle" class="sr-only peer" checked>
+                            <div
+                                class="w-9 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600 relative top-0.5">
+                            </div>
+                        </label>
+
+                        <!-- Settings menu (contains Set as board cover) -->
+                        <div id="modal-settings-wrap" class="relative hidden">
+                            <button id="modal-settings-btn" type="button" onclick="toggleModalSettingsMenu(event)"
+                                class="w-7 h-7 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 flex items-center justify-center transition-colors"
+                                title="More options" aria-haspopup="menu" aria-expanded="false">
+                                <span class="material-symbols-rounded text-[20px] leading-none">more_vert</span>
+                            </button>
+                            <div id="modal-settings-menu"
+                                class="hidden absolute right-0 top-full mt-1.5 min-w-[190px] bg-slate-900/95 backdrop-blur-xl border border-white/10 rounded-xl shadow-2xl p-1.5 z-50 text-xs context-menu-pop">
+                                <button id="modal-open-ep-btn" type="button" onclick="openActiveModalClipInEpGrid()"
+                                    class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left font-medium text-slate-200 hover:bg-white/10 hover:text-white transition-colors">
+                                    <span class="material-symbols-rounded text-base text-slate-400">open_in_new</span>
+                                    <span>Open in Ep Grid</span>
+                                </button>
+                                <button id="modal-cover-btn" type="button" onclick="setActiveModalClipAsCover()"
+                                    class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left font-medium text-slate-200 hover:bg-white/10 hover:text-white transition-colors">
+                                    <span class="material-symbols-rounded text-base text-slate-400" data-cover-icon>image</span>
+                                    <span data-cover-label>Set as board cover</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <button onclick="closePreview()" type="button"
+                            class="hidden lg:flex w-7 h-7 items-center justify-center bg-black/40 hover:bg-red-500/80 text-white p-1 rounded-full transition-colors backdrop-blur-sm"
+                            title="Close (Esc)">
+                            <span class="material-symbols-rounded text-lg leading-none">close</span>
+                        </button>
+                    </div>
+                </div>
+
+                <h3 id="preview-anime-title" class="text-[11px] font-bold text-blue-400 uppercase tracking-wider mb-1 truncate">...</h3>
+                <h4 id="preview-filename"
+                    class="text-lg md:text-xl font-bold text-white mb-2 font-mono break-words leading-tight">...</h4>
+                <p id="preview-meta" class="text-xs text-slate-400 mb-6"></p>
+
+                <div class="flex-1 min-h-0"></div>
+
+                <!-- Download Options Header: Info Icon (Left) & Audio Track Selector (Right) -->
+                <div id="download-header-bar" class="flex items-center justify-between gap-2 mb-2 px-0.5 min-h-[30px]">
+                    <div class="relative flex items-center">
+                        <button id="dl-info-btn" type="button" class="w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors focus:outline-none" title="Download options info">
+                            <span class="material-symbols-rounded text-lg">info</span>
+                        </button>
+                        <div id="dl-info-popover" class="hidden absolute left-0 bottom-full mb-2 w-72 p-3 bg-slate-900/95 border border-slate-700/80 rounded-xl shadow-2xl backdrop-blur-md z-50 text-left text-xs text-slate-300">
+                            <div class="flex items-center justify-between pb-1.5 mb-2 border-b border-slate-800">
+                                <span class="font-bold text-white flex items-center gap-1.5 text-xs">
+                                    <span class="material-symbols-rounded text-blue-400 text-sm">info</span> Download Options
+                                </span>
+                                <button id="dl-info-close" type="button" class="text-slate-400 hover:text-white p-0.5 rounded">
+                                    <span class="material-symbols-rounded text-sm">close</span>
+                                </button>
+                            </div>
+                            <div class="space-y-2 text-[11px] leading-snug">
+                                <div>
+                                    <p class="font-bold text-slate-200">⚡ Fast Clip</p>
+                                    <p class="text-slate-400">Lightweight preview stream. Fast download, optimal for quick sharing or previewing.</p>
+                                </div>
+                                <div>
+                                    <p class="font-bold text-blue-400">✨ High Quality Clip</p>
+                                    <p class="text-slate-400">Source quality video with higher bitrate and crystal clear clarity.</p>
+                                </div>
+                                <div>
+                                    <p class="font-bold text-slate-200">🎧 SUB / DUB Toggle</p>
+                                    <p class="text-slate-400">Select whether to save the clip with Japanese original audio (SUB) or English dub (DUB). Processed cleanly in your browser.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="download-audio-selector" class="hidden items-center ml-auto">
+                        <div class="inline-flex p-0.5 bg-slate-900 border border-slate-700/80 rounded-lg shadow-inner">
+                            <button id="dl-audio-sub-btn" type="button" class="dl-audio-pill active px-3 py-0.5 rounded-md text-xs font-bold uppercase transition-all bg-blue-600 text-white shadow" title="Download clip with Sub (Japanese)">Jp</button>
+                            <button id="dl-audio-dub-btn" type="button" class="dl-audio-pill px-3 py-0.5 rounded-md text-xs font-bold uppercase transition-all text-slate-400 hover:text-white hover:bg-slate-800" title="Download clip with Dub (English)">Eng</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="download-container" class="space-y-3 pb-4"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'https://api.aniclips.site/api';
+        const KEY_BANDAGE_URL = 'https://bandagekey.aniclips.site';
+        const FALLBACK_LEVEL = 2;
+
+        // --- In-memory Caches ---
+        const cryptoCache = {};
+        const ivCache = {};
+        const blobCache = {};
+        const decryptedBufferCache = {};
+        const resolvedClipsCache = {}; // clip_id -> clip object
+        const missingClipsSet = new Set();
+
+        const appState = {
+            activeTab: 'boards',
+            activeBoardId: null, // null = folder grid view
+            activeBoardCoverClipId: null,
+            boards: [],
+            boardCounts: {},
+            history: [],
+            modalClips: [], // current ordered list of resolved clip objects for prev/next
+            modalIdx: -1,
+            activeModal: false,
+            modalAbortController: null,
+            currentAudioMode: 'single', // 'single' or 'dual'
+            selectedAudioTrack: (function () {
+                try { return localStorage.getItem('aniclip_audio_pref') || 'sub'; } catch (e) { return 'sub'; }
+            })(),
+            selectedDownloadAudio: (function () {
+                try { return localStorage.getItem('aniclip_dl_audio_pref') || 'sub'; } catch (e) { return 'sub'; }
+            })()
+        };
+
+        // --- URL Helpers (copied from anime.html) ---
+        function getJsDelivrUrl(url) {
+            if (!url) return null;
+            if (url.includes('cdn.jsdelivr.net/gh/')) return url;
+            const match = url.match(/raw\.githubusercontent\.com\/([^/]+)\/([^/]+)\/([^/]+)\/(.+)/);
+            if (match) return `https://cdn.jsdelivr.net/gh/${match[1]}/${match[2]}@${match[3]}/${match[4]}`;
+            return null;
+        }
+
+        function getGitHubUrl(url) {
+            if (!url) return null;
+            if (url.includes('raw.githubusercontent.com/')) return url;
+            const match = url.match(/cdn\.jsdelivr\.net\/gh\/([^/]+)\/([^/@]+)@([^/]+)\/(.+)/);
+            if (match) return `https://raw.githubusercontent.com/${match[1]}/${match[2]}/${match[3]}/${match[4]}`;
+            return null;
+        }
+
+        function getProxyUrl(url, slug, clipId, type) {
+            if (!slug || !clipId) return null;
+            const variant = type === 'image' ? 'thumbnail' : (url && url.includes('_hover.bin') ? 'hover' : (url && url.includes('_prev.bin') ? 'preview' : 'hq'));
+            return `https://cdn.aniclips.site/asset/${slug}/${clipId}/${variant}`;
+        }
+
+        function buildUrlChain(url, slug, clipId, type) {
+            if (!url) return [];
+            const isGDriveOrTelegram = url.startsWith('gd=') || url.includes('gd=') || url.includes('aniclips.site');
+            const jsDelivrUrl = getJsDelivrUrl(url);
+            const gitHubUrl = getGitHubUrl(url);
+            const proxyUrl = getProxyUrl(url, slug, clipId, type);
+
+            const chain = [];
+            if (isGDriveOrTelegram) {
+                if (url.startsWith('gd=')) {
+                    if (proxyUrl) chain.push(proxyUrl);
+                } else {
+                    chain.push(url);
+                }
+            } else {
+                if (FALLBACK_LEVEL === 1) {
+                    if (jsDelivrUrl) chain.push(jsDelivrUrl);
+                    if (gitHubUrl) chain.push(gitHubUrl);
+                    if (proxyUrl) chain.push(proxyUrl);
+                } else if (FALLBACK_LEVEL === 2) {
+                    if (gitHubUrl) chain.push(gitHubUrl);
+                    if (proxyUrl) chain.push(proxyUrl);
+                } else {
+                    if (proxyUrl) chain.push(proxyUrl);
+                }
+                if (chain.length === 0) chain.push(url);
+            }
+            return chain;
+        }
+
+        // --- Crypto Helpers (pre-seeded directly from /api/clips/resolve keys) ---
+        async function seedCryptoKeys(keysMap) {
+            if (!keysMap) return;
+            await Promise.all(Object.entries(keysMap).map(async ([token, data]) => {
+                if (cryptoCache[token] || !data?.key || !data?.iv_seed) return;
+                try {
+                    const keyBytes = new Uint8Array(data.key.match(/.{1,2}/g).map(b => parseInt(b, 16)));
+                    const ivSeedBytes = new Uint8Array(data.iv_seed.match(/.{1,2}/g).map(b => parseInt(b, 16)));
+                    const cryptoKey = await crypto.subtle.importKey('raw', keyBytes, { name: 'AES-CTR' }, false, ['decrypt']);
+                    cryptoCache[token] = { key: cryptoKey, ivSeed: ivSeedBytes };
+                } catch (e) {
+                    console.warn('Failed to import key for', token, e);
+                }
+            }));
+        }
+
+        async function getEpisodeCrypto(malId, epNum) {
+            const token = `${malId}-${epNum}`;
+            if (cryptoCache[token]) return cryptoCache[token];
+
+            // Fallback only if somehow a key was not present in resolve response
+            const relPath = `/episodes/${malId}/${epNum}/key`;
+            let data;
+            try {
+                const res = await fetch(`${API_URL}${relPath}`);
+                if (!res.ok) throw new Error(`Key fetch ${res.status}`);
+                data = await res.json();
+            } catch (err) {
+                const bRes = await fetch(`${KEY_BANDAGE_URL}${relPath}`);
+                if (!bRes.ok) throw err;
+                data = await bRes.json();
+            }
+            await seedCryptoKeys({ [token]: data });
+            return cryptoCache[token];
+        }
+
+        async function deriveClipIV(ivSeed, clipId) {
+            if (ivCache[clipId]) return ivCache[clipId];
+            const key = await crypto.subtle.importKey('raw', ivSeed, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+            const idBytes = new TextEncoder().encode(clipId);
+            const sig = await crypto.subtle.sign('HMAC', key, idBytes);
+            ivCache[clipId] = new Uint8Array(sig).slice(0, 16);
+            return ivCache[clipId];
+        }
+
+        // --- Decryption Engine (standalone copy) ---
+        const pendingDecrypts = new Map();
+
+        async function decryptToBlobUrl(url, slug, clipId, type, { signal, onProgress } = {}) {
+            if (!url) return '';
+            if (!url.endsWith('.bin') && !url.endsWith('.ebp')) return url;
+            if (blobCache[url]) {
+                if (onProgress) onProgress(100);
+                return blobCache[url];
+            }
+            if (pendingDecrypts.has(url)) {
+                return pendingDecrypts.get(url);
+            }
+
+            const job = (async () => {
+                const parts = clipId.split('-');
+                const epCrypto = await getEpisodeCrypto(parts[0], parts[1]);
+                const clipIv = await deriveClipIV(epCrypto.ivSeed, clipId);
+                const chain = buildUrlChain(url, slug, clipId, type);
+
+                let response = null;
+                for (let i = 0; i < chain.length; i++) {
+                    const timeoutMs = type === 'image' ? 2500 : 12000;
+                    const ctrl = new AbortController();
+                    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+                    const onAbort = () => ctrl.abort();
+                    if (signal) signal.addEventListener('abort', onAbort);
+
+                    try {
+                        const r = await fetch(chain[i], { signal: ctrl.signal });
+                        clearTimeout(timer);
+                        if (signal) signal.removeEventListener('abort', onAbort);
+                        if (r.ok) {
+                            response = r;
+                            break;
+                        }
+                    } catch (e) {
+                        clearTimeout(timer);
+                        if (signal) signal.removeEventListener('abort', onAbort);
+                        if (signal && signal.aborted) {
+                            throw new DOMException('Aborted', 'AbortError');
+                        }
+                    }
+                }
+
+                if (!response || !response.ok) {
+                    throw new Error('Could not fetch clip asset');
+                }
+
+                const contentLength = +response.headers.get('Content-Length') || 0;
+                const reader = response.body.getReader();
+                let received = 0;
+                const chunks = [];
+
+                while (true) {
+                    if (signal && signal.aborted) throw new DOMException('Aborted', 'AbortError');
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    chunks.push(value);
+                    received += value.length;
+                    if (onProgress && contentLength) {
+                        onProgress(Math.round((received / contentLength) * 100));
+                    }
+                }
+
+                const ciphertext = new Uint8Array(received);
+                let offset = 0;
+                for (const c of chunks) {
+                    ciphertext.set(c, offset);
+                    offset += c.length;
+                }
+
+                const decrypted = await crypto.subtle.decrypt(
+                    { name: 'AES-CTR', counter: clipIv, length: 128 },
+                    epCrypto.key,
+                    ciphertext
+                );
+
+                const mimeType = type === 'image' ? 'image/webp' : 'video/mp4';
+                const blobUrl = URL.createObjectURL(new Blob([decrypted], { type: mimeType }));
+                blobCache[url] = blobUrl;
+                if (type !== 'image') {
+                    decryptedBufferCache[url] = decrypted;
+                }
+                return blobUrl;
+            })().finally(() => {
+                pendingDecrypts.delete(url);
+            });
+
+            pendingDecrypts.set(url, job);
+            return job;
+        }
+
+        // --- Resolve helper with local cache ---
+        async function ensureResolved(items) {
+            const toFetch = [];
+            const seen = new Set();
+            for (const item of items) {
+                const cid = item?.clip_id;
+                if (!cid || seen.has(cid)) continue;
+                seen.add(cid);
+                if (!resolvedClipsCache[cid] && !missingClipsSet.has(cid)) {
+                    toFetch.push({ slug: item.slug || '', clip_id: cid });
+                }
+            }
+            if (toFetch.length === 0) return;
+
+            const result = await window.ClipboardStore.resolveClips(toFetch, API_URL);
+            await seedCryptoKeys(result.keys || {});
+            Object.entries(result.clips || {}).forEach(([id, data]) => {
+                resolvedClipsCache[id] = data;
+            });
+            (result.missing || []).forEach(id => missingClipsSet.add(id));
+        }
+
+        // --- Utility ---
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function formatDuration(clip) {
+            let dur = clip?.duration ?? ((clip?.end || 0) - (clip?.start || 0));
+            if (dur > 2000) dur = dur / 1000;
+            if (!dur || isNaN(dur)) return '10s';
+            return `${dur.toFixed(dur % 1 === 0 ? 0 : 1)}s`;
+        }
+
+        function formatTime(sec) {
+            if (!sec || isNaN(sec)) return '0:00';
+            const m = Math.floor(sec / 60);
+            const s = Math.floor(sec % 60);
+            return `${m}:${s < 10 ? '0' : ''}${s}`;
+        }
+
+        function formatDateHeading(ts) {
+            const d = new Date(ts);
+            const today = new Date();
+            const yest = new Date(today);
+            yest.setDate(today.getDate() - 1);
+            if (d.toDateString() === today.toDateString()) return 'Today';
+            if (d.toDateString() === yest.toDateString()) return 'Yesterday';
+            return d.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+        }
+
+        function loadCardThumb(imgEl, clip) {
+            const thumbUrl = clip?.sources?.thumbnail;
+            if (!imgEl || !thumbUrl) return;
+            if (blobCache[thumbUrl]) {
+                imgEl.src = blobCache[thumbUrl];
+                imgEl.classList.remove('hidden');
+                imgEl.previousElementSibling?.classList.add('hidden');
+                return;
+            }
+            decryptToBlobUrl(thumbUrl, clip.slug, clip.id, 'image')
+                .then(blobUrl => {
+                    if (!imgEl.isConnected) return;
+                    imgEl.src = blobUrl;
+                    imgEl.classList.remove('hidden');
+                    imgEl.previousElementSibling?.classList.add('hidden');
+                })
+                .catch(() => {});
+        }
+
+        const hoverTimers = new Map();
+        function playCardHover(cardEl, clipId) {
+            const clip = resolvedClipsCache[clipId];
+            const hoverUrl = clip?.sources?.hover;
+            if (!hoverUrl) return;
+
+            const mediaWrap = cardEl.querySelector('.aspect-16-9') || cardEl;
+            const t = setTimeout(async () => {
+                let video = mediaWrap.querySelector('video.hover-vid');
+                if (!video) {
+                    video = document.createElement('video');
+                    video.className = 'hover-vid absolute inset-0 w-full h-full object-cover z-10 pointer-events-none';
+                    video.muted = true;
+                    video.loop = true;
+                    video.playsInline = true;
+                    mediaWrap.appendChild(video);
+                }
+                try {
+                    const blobUrl = await decryptToBlobUrl(hoverUrl, clip.slug, clip.id, 'video');
+                    if (!cardEl.matches(':hover')) return;
+                    if (video.src !== blobUrl) video.src = blobUrl;
+                    video.classList.add('preview-ready');
+                    video.play().catch(() => {});
+                } catch (e) {}
+            }, 180);
+            hoverTimers.set(cardEl, t);
+        }
+
+        function stopCardHover(cardEl) {
+            const t = hoverTimers.get(cardEl);
+            if (t) {
+                clearTimeout(t);
+                hoverTimers.delete(cardEl);
+            }
+            const video = cardEl.querySelector('video.hover-vid');
+            if (video) {
+                video.pause();
+                video.classList.remove('preview-ready');
+            }
+        }
+
+        // --- Tabs ---
+        function switchTab(tab) {
+            appState.activeTab = tab;
+            const tabBoards = document.getElementById('tab-boards');
+            const tabHistory = document.getElementById('tab-history');
+            const viewBoards = document.getElementById('view-boards');
+            const viewHistory = document.getElementById('view-history');
+
+            const activeCls = 'bg-blue-600 text-white shadow';
+            const idleCls = 'text-slate-400 hover:text-white';
+
+            const pageHeader = document.getElementById('clipboard-page-header');
+            if (tab === 'boards') {
+                tabBoards.className = `px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${activeCls}`;
+                tabHistory.className = `px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${idleCls}`;
+                viewBoards.classList.remove('hidden');
+                viewHistory.classList.add('hidden');
+                if (pageHeader) pageHeader.classList.toggle('hidden', Boolean(appState.activeBoardId));
+                renderBoardsView();
+            } else {
+                if (pageHeader) pageHeader.classList.remove('hidden');
+                tabHistory.className = `px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${activeCls}`;
+                tabBoards.className = `px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${idleCls}`;
+                viewHistory.classList.remove('hidden');
+                viewBoards.classList.add('hidden');
+                renderHistoryView();
+            }
+        }
+
+        // --- Board Name Modal (Create / Rename) ---
+        let boardModalMode = { type: 'create', boardId: null };
+
+        function openCreateBoardModal() {
+            boardModalMode = { type: 'create', boardId: null };
+            document.getElementById('board-modal-title').textContent = 'Create New Board';
+            document.getElementById('board-modal-submit').textContent = 'Create';
+            document.getElementById('board-name-input').value = '';
+            document.getElementById('board-modal-error').classList.add('hidden');
+            document.getElementById('board-name-modal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('board-name-input').focus(), 40);
+        }
+
+        function openRenameBoardModal(boardId, currentName) {
+            boardModalMode = { type: 'rename', boardId };
+            document.getElementById('board-modal-title').textContent = 'Rename Board';
+            document.getElementById('board-modal-submit').textContent = 'Save';
+            document.getElementById('board-name-input').value = currentName || '';
+            document.getElementById('board-modal-error').classList.add('hidden');
+            document.getElementById('board-name-modal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('board-name-input').focus(), 40);
+        }
+
+        function closeBoardNameModal() {
+            document.getElementById('board-name-modal').classList.add('hidden');
+        }
+
+        document.getElementById('board-name-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const input = document.getElementById('board-name-input');
+            const errEl = document.getElementById('board-modal-error');
+            errEl.classList.add('hidden');
+            try {
+                if (boardModalMode.type === 'create') {
+                    await window.ClipboardStore.createBoard(input.value);
+                } else {
+                    await window.ClipboardStore.renameBoard(boardModalMode.boardId, input.value);
+                }
+                closeBoardNameModal();
+                renderBoardsView();
+            } catch (err) {
+                errEl.textContent = err.message || 'Could not save board.';
+                errEl.classList.remove('hidden');
+            }
+        });
+
+        async function confirmDeleteBoard(boardId, boardName) {
+            if (!confirm(`Delete board "${boardName}"? Clips inside will only be removed from this board.`)) return;
+            try {
+                await window.ClipboardStore.deleteBoard(boardId);
+                if (appState.activeBoardId === boardId) appState.activeBoardId = null;
+                renderBoardsView();
+            } catch (err) {
+                alert(err.message || 'Could not delete board.');
+            }
+        }
+
+        // --- Boards View ---
+        async function renderBoardsView() {
+            const container = document.getElementById('view-boards');
+            const actionsEl = document.getElementById('header-actions');
+
+            if (appState.activeBoardId) {
+                return renderBoardDetailView(appState.activeBoardId);
+            }
+
+            const pageHeader = document.getElementById('clipboard-page-header');
+            if (pageHeader) pageHeader.classList.remove('hidden');
+
+            actionsEl.innerHTML = `
+                <button type="button" onclick="openCreateBoardModal()"
+                    class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-xl shadow-lg flex items-center gap-1.5 transition-colors">
+                    <span class="material-symbols-rounded text-base">create_new_folder</span> New Board
+                </button>
+            `;
+
+            container.innerHTML = `<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5 view-animate">
+                ${Array(5).fill(0).map(() => `<div class="aspect-16-9 rounded-2xl shimmer border border-white/5"></div>`).join('')}
+            </div>`;
+
+            const [boards, allItems] = await Promise.all([
+                window.ClipboardStore.getBoards(),
+                window.ClipboardStore.getAllBoardItems()
+            ]);
+
+            appState.boards = boards;
+            const grouped = {};
+            const previewItems = [];
+            for (const b of boards) grouped[b.id] = [];
+            for (const item of allItems) {
+                if (!grouped[item.board_id]) grouped[item.board_id] = [];
+                grouped[item.board_id].push(item);
+            }
+            for (const b of boards) {
+                const boardItems = grouped[b.id] || [];
+                const coverItem = window.ClipboardStore.pickBoardCoverItem(b, boardItems);
+                if (coverItem) previewItems.push(coverItem);
+            }
+
+            // Resolve only the cover clip per board for fast overview
+            try {
+                await ensureResolved(previewItems);
+            } catch (e) {
+                console.warn('Preview resolve failed:', e);
+            }
+
+            container.innerHTML = `
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5 view-animate">
+                    ${boards.map((b, bIdx) => {
+                        const items = grouped[b.id] || [];
+                        const count = items.length;
+                        const countLabel = `${count} ${count === 1 ? 'clip' : 'clips'}`;
+                        const coverItem = window.ClipboardStore.pickBoardCoverItem(b, items);
+                        const coverClip = coverItem ? resolvedClipsCache[coverItem.clip_id] : null;
+                        const delay = Math.min(bIdx * 45, 360);
+                        return `
+                            <div class="group fancy-card reveal-card bg-slate-900/65 backdrop-blur-sm border border-white/10 rounded-2xl overflow-hidden flex flex-col cursor-pointer"
+                                style="animation-delay: ${delay}ms"
+                                onclick="openBoard('${escapeHtml(b.id)}')">
+                                <div class="relative aspect-16-9 bg-slate-950 overflow-hidden flex items-center justify-center">
+                                    ${coverClip ? `
+                                        <span class="material-symbols-rounded text-slate-700 text-3xl">movie</span>
+                                        <img data-cover-clip="${escapeHtml(coverClip.id)}" src="" alt=""
+                                            class="hidden clip-thumb-img absolute inset-0 w-full h-full object-cover">
+                                    ` : `
+                                        <span class="material-symbols-rounded text-slate-700/80 text-4xl group-hover:scale-110 transition-transform duration-300">folder</span>
+                                    `}
+                                    <div class="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-slate-950/95 via-slate-950/40 to-transparent pointer-events-none"></div>
+                                    <span class="absolute bottom-2 left-2.5 text-[10px] font-mono text-slate-200 bg-black/60 backdrop-blur-sm px-2 py-0.5 rounded-md border border-white/10">
+                                        ${countLabel}
+                                    </span>
+                                </div>
+                                <div class="p-3 flex items-center justify-between gap-2">
+                                    <div class="flex items-center gap-2 min-w-0">
+                                        <span class="material-symbols-rounded text-lg shrink-0 ${b.is_default ? 'text-blue-400' : 'text-slate-400'}">
+                                            ${b.is_default ? 'bookmarks' : 'folder'}
+                                        </span>
+                                        <h3 class="text-xs font-bold text-white truncate">${escapeHtml(b.name)}</h3>
+                                    </div>
+                                    ${!b.is_default ? `
+                                        <div class="flex items-center gap-0.5 shrink-0" onclick="event.stopPropagation()">
+                                            <button type="button" onclick="openRenameBoardModal('${escapeHtml(b.id)}', '${escapeHtml(b.name)}')"
+                                                title="Rename board"
+                                                class="w-6 h-6 rounded-md text-slate-400 hover:text-white hover:bg-white/10 flex items-center justify-center transition-colors">
+                                                <span class="material-symbols-rounded text-[15px]">edit</span>
+                                            </button>
+                                            <button type="button" onclick="confirmDeleteBoard('${escapeHtml(b.id)}', '${escapeHtml(b.name)}')"
+                                                title="Delete board"
+                                                class="w-6 h-6 rounded-md text-slate-400 hover:text-red-400 hover:bg-red-500/10 flex items-center justify-center transition-colors">
+                                                <span class="material-symbols-rounded text-[15px]">delete</span>
+                                            </button>
+                                        </div>
+                                    ` : `<span class="text-[9px] font-bold uppercase tracking-wider text-blue-400/80 bg-blue-500/10 border border-blue-500/20 px-1.5 py-0.5 rounded shrink-0">Default</span>`}
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+
+            container.querySelectorAll('img[data-cover-clip]').forEach(img => {
+                const clip = resolvedClipsCache[img.getAttribute('data-cover-clip')];
+                if (clip) loadCardThumb(img, clip);
+            });
+        }
+
+        function openBoard(boardId) {
+            appState.activeBoardId = boardId;
+            renderBoardDetailView(boardId);
+        }
+
+        function backToBoards() {
+            appState.activeBoardId = null;
+            renderBoardsView();
+        }
+
+        async function renderBoardDetailView(boardId) {
+            const container = document.getElementById('view-boards');
+            const actionsEl = document.getElementById('header-actions');
+
+            const boards = await window.ClipboardStore.getBoards();
+            const board = boards.find(b => b.id === boardId);
+            if (!board) {
+                appState.activeBoardId = null;
+                return renderBoardsView();
+            }
+
+            const pageHeader = document.getElementById('clipboard-page-header');
+            if (pageHeader) pageHeader.classList.add('hidden');
+
+            const items = await window.ClipboardStore.getItemsInBoard(boardId);
+            actionsEl.innerHTML = '';
+
+            const countLabel = `${items.length} ${items.length === 1 ? 'clip' : 'clips'}`;
+            const boardActionsHtml = !board.is_default ? `
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="openRenameBoardModal('${escapeHtml(board.id)}', '${escapeHtml(board.name)}')"
+                        class="px-3 py-1.5 bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-xs font-bold rounded-lg flex items-center gap-1 transition-colors border border-white/10">
+                        <span class="material-symbols-rounded text-base">edit</span> Rename
+                    </button>
+                    <button type="button" onclick="confirmDeleteBoard('${escapeHtml(board.id)}', '${escapeHtml(board.name)}')"
+                        class="px-3 py-1.5 bg-red-500/10 hover:bg-red-500/20 text-red-300 text-xs font-bold rounded-lg flex items-center gap-1 transition-colors border border-red-500/20">
+                        <span class="material-symbols-rounded text-base">delete</span> Delete
+                    </button>
+                </div>
+            ` : '';
+
+            container.innerHTML = `
+                <div class="relative overflow-hidden rounded-2xl border border-white/10 bg-slate-900/60 backdrop-blur-md p-4 sm:p-5 view-animate">
+                    <img id="board-banner-bg" src="" alt="" class="hidden pointer-events-none absolute inset-0 w-full h-full object-cover opacity-20 blur-2xl scale-110">
+                    <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/65 to-slate-950/80"></div>
+
+                    <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-center gap-4 min-w-0">
+                            <button type="button" onclick="backToBoards()" title="Back to boards"
+                                class="w-9 h-9 rounded-xl bg-slate-950/70 border border-white/10 hover:border-blue-500/40 flex items-center justify-center text-slate-300 hover:text-white transition-all shrink-0 backdrop-blur-sm">
+                                <span class="material-symbols-rounded text-lg">arrow_back</span>
+                            </button>
+
+                            <div class="relative w-28 sm:w-40 aspect-video rounded-xl overflow-hidden bg-slate-950 border border-white/15 shadow-xl shrink-0 flex items-center justify-center">
+                                <span class="material-symbols-rounded text-slate-700 text-3xl">${board.is_default ? 'bookmarks' : 'folder'}</span>
+                                <img id="board-banner-cover" src="" alt="" class="hidden absolute inset-0 w-full h-full object-cover">
+                            </div>
+
+                            <div class="min-w-0">
+                                <div class="text-[10px] font-bold uppercase tracking-widest ${board.is_default ? 'text-blue-400' : 'text-slate-400'} mb-0.5">
+                                    ${board.is_default ? 'Default Board' : 'Board'}
+                                </div>
+                                <h1 class="text-xl sm:text-3xl font-black text-white tracking-tight truncate">${escapeHtml(board.name)}</h1>
+                                <div class="mt-1 flex items-center gap-3 text-xs text-slate-400">
+                                    <span class="font-mono">${countLabel}</span>
+                                    <span class="hidden md:inline-flex items-center gap-1 text-[11px] text-slate-500">
+                                        · Right-click a clip to manage boards
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2 shrink-0 sm:self-center">
+                            ${boardActionsHtml}
+                        </div>
+                    </div>
+                </div>
+                <div id="board-clips-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 gap-2.5 view-animate">
+                    ${items.length ? Array(Math.min(items.length, 12)).fill(0).map(() => `<div class="aspect-16-9 rounded-xl shimmer border border-white/5"></div>`).join('') : ''}
+                </div>
+            `;
+
+            const grid = document.getElementById('board-clips-grid');
+            if (items.length === 0) {
+                grid.className = 'py-16 text-center bg-slate-900/40 border border-dashed border-white/10 rounded-2xl';
+                grid.innerHTML = `
+                    <span class="material-symbols-rounded text-4xl text-slate-600 mb-2">bookmark_border</span>
+                    <p class="text-sm font-semibold text-slate-300">No clips in this board yet</p>
+                    <p class="text-xs text-slate-500 mt-1">Click the bookmark icon on any clip to save it here.</p>
+                    <a href="/" class="inline-flex items-center gap-1.5 mt-4 px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-lg transition-colors">
+                        Browse Library
+                    </a>
+                `;
+                return;
+            }
+
+            try {
+                await ensureResolved(items);
+            } catch (err) {
+                grid.className = 'py-12 text-center bg-red-500/10 border border-red-500/20 rounded-2xl';
+                grid.innerHTML = `<p class="text-sm text-red-300 font-semibold">Failed to load clips: ${escapeHtml(err.message)}</p>`;
+                return;
+            }
+
+            const activeCoverItem = window.ClipboardStore.pickBoardCoverItem(board, items);
+            const activeCoverClipId = activeCoverItem ? activeCoverItem.clip_id : null;
+            appState.activeBoardCoverClipId = activeCoverClipId;
+
+            // Hydrate the board header banner cover thumbnail & subtle blurred backdrop
+            const bannerCoverClip = activeCoverClipId ? resolvedClipsCache[activeCoverClipId] : null;
+            if (bannerCoverClip?.sources?.thumbnail) {
+                const applyBannerSrc = (src) => {
+                    const covImg = document.getElementById('board-banner-cover');
+                    const bgImg = document.getElementById('board-banner-bg');
+                    if (covImg) {
+                        covImg.src = src;
+                        covImg.classList.remove('hidden');
+                    }
+                    if (bgImg) {
+                        bgImg.src = src;
+                        bgImg.classList.remove('hidden');
+                    }
+                };
+                if (blobCache[bannerCoverClip.sources.thumbnail]) {
+                    applyBannerSrc(blobCache[bannerCoverClip.sources.thumbnail]);
+                } else {
+                    decryptToBlobUrl(bannerCoverClip.sources.thumbnail, bannerCoverClip.slug, bannerCoverClip.id, 'image')
+                        .then(applyBannerSrc)
+                        .catch(() => {});
+                }
+            }
+
+            const resolvedList = [];
+            grid.innerHTML = items.map(item => {
+                const clip = resolvedClipsCache[item.clip_id];
+                if (!clip) {
+                    return `
+                        <div class="bg-slate-900/80 border border-white/10 rounded-xl p-4 aspect-16-9 flex flex-col items-center justify-center text-center gap-2">
+                            <span class="material-symbols-rounded text-2xl text-slate-500">broken_image</span>
+                            <div class="text-xs font-semibold text-slate-400">Unavailable</div>
+                            <div class="text-[10px] font-mono text-slate-600 truncate max-w-full">${escapeHtml(item.clip_id)}</div>
+                            <button type="button" onclick="removeUnavailableFromBoard('${escapeHtml(boardId)}', '${escapeHtml(item.clip_id)}')"
+                                class="mt-1 px-2.5 py-1 bg-slate-800 hover:bg-red-500/20 text-slate-300 hover:text-red-300 text-[10px] font-bold rounded-md transition-colors">
+                                Remove
+                            </button>
+                        </div>
+                    `;
+                }
+
+                const playIdx = resolvedList.length;
+                resolvedList.push(clip);
+                const durLabel = formatDuration(clip);
+                const isCover = clip.id === activeCoverClipId;
+                const delay = Math.min(playIdx * 30, 360);
+
+                return `
+                    <div data-clip-id="${escapeHtml(clip.id)}" class="group clip-card fancy-card reveal-card relative rounded-xl overflow-hidden bg-slate-950 border border-white/10 cursor-pointer ${appState.lastOpenedClipId === clip.id ? 'clip-last-opened' : ''}"
+                        style="animation-delay: ${delay}ms"
+                        onclick="openBoardClipModal(${playIdx})"
+                        onmouseenter="playCardHover(this, '${escapeHtml(clip.id)}')"
+                        onmouseleave="stopCardHover(this)"
+                        oncontextmenu="openClipContextMenu(event, '${escapeHtml(boardId)}', '${escapeHtml(board.name)}', '${escapeHtml(clip.id)}', '${escapeHtml(clip.slug)}', ${playIdx}, ${isCover ? 'true' : 'false'})">
+                        <div class="relative aspect-16-9 bg-slate-950 overflow-hidden flex items-center justify-center">
+                            <span class="material-symbols-rounded text-slate-700 text-2xl">image</span>
+                            <img data-clip-thumb="${escapeHtml(clip.id)}" src="" alt="" draggable="false"
+                                class="hidden clip-thumb-img absolute inset-0 w-full h-full object-cover z-10 select-none pointer-events-none">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent opacity-80 pointer-events-none z-20"></div>
+                            ${isCover ? `
+                                <span title="Board cover"
+                                    class="absolute top-1.5 left-1.5 z-20 flex items-center gap-0.5 bg-slate-950/75 backdrop-blur-sm text-blue-400 border border-blue-500/35 text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded pointer-events-none">
+                                    <span class="material-symbols-rounded text-[11px] leading-none">image</span> Cover
+                                </span>
+                            ` : ''}
+                            <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 z-20 pointer-events-none">
+                                <div class="w-9 h-9 rounded-full bg-black/55 backdrop-blur-sm border border-white/20 flex items-center justify-center scale-90 group-hover:scale-100 transition-transform duration-200">
+                                    <span class="material-symbols-rounded text-2xl text-white">play_arrow</span>
+                                </div>
+                            </div>
+                            <span class="absolute bottom-1 right-1 bg-black/75 backdrop-blur-sm text-white text-[9px] px-1.5 py-0.5 rounded z-20 font-mono border border-white/10">${escapeHtml(durLabel)}</span>
+                        </div>
+                        <div class="px-2 py-1.5 bg-slate-900/95 border-t border-white/5 flex items-center justify-between gap-1.5">
+                            <span class="text-[11px] font-semibold text-slate-200 truncate group-hover:text-white transition-colors">${escapeHtml(clip.anime_title || clip.slug)}</span>
+                            <span class="text-[9px] font-mono text-slate-400 shrink-0">Ep ${escapeHtml(clip.episode ?? '?')}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            appState.modalClips = resolvedList;
+
+            grid.querySelectorAll('img[data-clip-thumb]').forEach(img => {
+                const clip = resolvedClipsCache[img.getAttribute('data-clip-thumb')];
+                if (clip) loadCardThumb(img, clip);
+            });
+        }
+
+        async function removeUnavailableFromBoard(boardId, clipId) {
+            await window.ClipboardStore.removeClipFromBoard(boardId, clipId);
+            renderBoardDetailView(boardId);
+        }
+
+        function openBoardClipModal(idx) {
+            hideClipContextMenu();
+            openModalAt(appState.modalClips, idx);
+        }
+
+        // --- Right-click Context Menu ---
+        let ctxTarget = null;
+        const ctxMenu = document.getElementById('clip-context-menu');
+
+        function openClipContextMenu(event, boardId, boardName, clipId, slug, playIdx, isCover = false) {
+            event.preventDefault();
+            event.stopPropagation();
+            ctxTarget = { boardId, boardName, clipId, slug, playIdx, isCover };
+            const removeLabel = document.getElementById('ctx-remove-label');
+            if (removeLabel) removeLabel.textContent = `Remove from ${boardName}`;
+            const coverBtn = ctxMenu.querySelector('[data-ctx="cover"]');
+            const coverLabel = document.getElementById('ctx-cover-label');
+            if (coverBtn && coverLabel) {
+                coverLabel.textContent = isCover ? 'Current Board Cover' : 'Set as Board Cover';
+                coverBtn.disabled = Boolean(isCover);
+                coverBtn.classList.toggle('opacity-50', Boolean(isCover));
+                coverBtn.classList.toggle('cursor-default', Boolean(isCover));
+            }
+
+            ctxMenu.classList.remove('hidden');
+            const menuW = ctxMenu.offsetWidth || 200;
+            const menuH = ctxMenu.offsetHeight || 160;
+            const maxX = window.innerWidth - menuW - 8;
+            const maxY = window.innerHeight - menuH - 8;
+            const x = Math.min(Math.max(8, event.clientX), maxX);
+            const y = Math.min(Math.max(8, event.clientY), maxY);
+            ctxMenu.style.left = `${x}px`;
+            ctxMenu.style.top = `${y}px`;
+        }
+
+        function hideClipContextMenu() {
+            if (!ctxMenu) return;
+            ctxMenu.classList.add('hidden');
+            ctxTarget = null;
+        }
+
+        function buildEpGridUrl(clip) {
+            if (!clip || !clip.slug || !clip.id) return '';
+            const params = new URLSearchParams();
+            params.set('name', clip.slug);
+            if (clip.episode != null) params.set('ep', String(clip.episode));
+            params.set('clip', clip.id);
+            return `anime.html?${params.toString()}`;
+        }
+
+        function openClipInEpGrid(clip) {
+            const url = buildEpGridUrl(clip);
+            if (!url) return;
+            window.open(url, '_blank', 'noopener');
+        }
+
+        function openActiveModalClipInEpGrid() {
+            const clip = appState.modalClips[appState.modalIdx];
+            closeModalSettingsMenu();
+            openClipInEpGrid(clip);
+        }
+
+        ctxMenu.querySelector('[data-ctx="play"]').addEventListener('click', () => {
+            if (!ctxTarget) return;
+            const idx = ctxTarget.playIdx;
+            hideClipContextMenu();
+            openBoardClipModal(idx);
+        });
+
+        ctxMenu.querySelector('[data-ctx="open-ep"]').addEventListener('click', () => {
+            if (!ctxTarget) return;
+            const clip = resolvedClipsCache[ctxTarget.clipId];
+            hideClipContextMenu();
+            openClipInEpGrid(clip);
+        });
+
+        ctxMenu.querySelector('[data-ctx="cover"]').addEventListener('click', async () => {
+            if (!ctxTarget || ctxTarget.isCover) return;
+            const { boardId, clipId } = ctxTarget;
+            hideClipContextMenu();
+            await window.ClipboardStore.setBoardCover(boardId, clipId);
+            renderBoardDetailView(boardId);
+        });
+
+        ctxMenu.querySelector('[data-ctx="manage"]').addEventListener('click', () => {
+            if (!ctxTarget) return;
+            const { clipId, slug } = ctxTarget;
+            hideClipContextMenu();
+            openCardBookmark(null, clipId, slug);
+        });
+
+        ctxMenu.querySelector('[data-ctx="remove"]').addEventListener('click', async () => {
+            if (!ctxTarget) return;
+            const { boardId, clipId } = ctxTarget;
+            hideClipContextMenu();
+            await window.ClipboardStore.removeClipFromBoard(boardId, clipId);
+            renderBoardDetailView(boardId);
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!ctxMenu.classList.contains('hidden') && !ctxMenu.contains(e.target)) {
+                hideClipContextMenu();
+            }
+        });
+        window.addEventListener('scroll', hideClipContextMenu, true);
+        window.addEventListener('resize', hideClipContextMenu);
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !ctxMenu.classList.contains('hidden')) {
+                hideClipContextMenu();
+            }
+        });
+
+        // --- Download History View ---
+        async function renderHistoryView() {
+            const container = document.getElementById('view-history');
+            const actionsEl = document.getElementById('header-actions');
+
+            const history = await window.ClipboardStore.getHistory();
+            appState.history = history;
+
+            actionsEl.innerHTML = history.length ? `
+                <button type="button" onclick="confirmClearHistory()"
+                    class="px-3.5 py-2 bg-red-500/10 hover:bg-red-500/20 text-red-300 text-xs font-bold rounded-xl flex items-center gap-1.5 transition-colors border border-red-500/20">
+                    <span class="material-symbols-rounded text-base">delete_sweep</span> Clear All
+                </button>
+            ` : '';
+
+            if (history.length === 0) {
+                container.innerHTML = `
+                    <div class="py-16 text-center bg-slate-900/40 border border-dashed border-white/10 rounded-2xl">
+                        <span class="material-symbols-rounded text-4xl text-slate-600 mb-2">history</span>
+                        <p class="text-sm font-semibold text-slate-300">No download history yet</p>
+                        <p class="text-xs text-slate-500 mt-1">Clips you download will appear here in order.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = `<div class="space-y-2">${Array(Math.min(history.length, 6)).fill(0).map(() => `<div class="h-16 rounded-xl shimmer"></div>`).join('')}</div>`;
+
+            let bookmarkedSet = new Set();
+            try {
+                const [, bmSet] = await Promise.all([
+                    ensureResolved(history),
+                    window.ClipboardStore.getAllBookmarkedClipIds()
+                ]);
+                bookmarkedSet = bmSet;
+            } catch (err) {
+                container.innerHTML = `<div class="py-12 text-center bg-red-500/10 border border-red-500/20 rounded-2xl text-sm text-red-300">Failed to load history: ${escapeHtml(err.message)}</div>`;
+                return;
+            }
+
+            // Group by date string while preserving newest-first order
+            const dateGroups = [];
+            const dateMap = new Map();
+            const historyResolvedList = [];
+
+            for (const entry of history) {
+                const label = formatDateHeading(entry.downloaded_at);
+                if (!dateMap.has(label)) {
+                    const group = { label, entries: [] };
+                    dateMap.set(label, group);
+                    dateGroups.push(group);
+                }
+                dateMap.get(label).entries.push(entry);
+            }
+
+            container.innerHTML = dateGroups.map(group => {
+                const totalInDay = group.entries.length;
+                const rowsHtml = group.entries.map((entry, idxInDay) => {
+                    const orderNum = totalInDay - idxInDay; // #1 = earliest that day, #N = latest
+                    const clip = resolvedClipsCache[entry.clip_id];
+                    const isSaved = bookmarkedSet.has(entry.clip_id);
+
+                    let playIdx = -1;
+                    if (clip) {
+                        playIdx = historyResolvedList.length;
+                        historyResolvedList.push(clip);
+                    }
+
+                    const clipNum = clip ? Math.floor((clip.start || 0) / 10000) + 1 : null;
+                    const tsRange = clip ? formatMsRange(clip.id) : '';
+                    const histMetaText = clip
+                        ? [
+                            `Ep ${clip.episode ?? '?'}`,
+                            `Clip ${clipNum}`,
+                            tsRange,
+                            formatDuration(clip)
+                        ].filter(Boolean).join(' · ')
+                        : entry.clip_id;
+
+                    return `
+                        <div class="reveal-card flex items-center gap-3 p-2.5 bg-slate-900/65 backdrop-blur-sm border border-white/5 hover:border-blue-500/35 hover:bg-slate-900/90 rounded-xl transition-all"
+                            style="animation-delay: ${Math.min(idxInDay * 30, 300)}ms">
+                            <span class="w-8 text-center text-[11px] font-mono text-slate-500 shrink-0">#${orderNum}</span>
+                            <div class="relative w-24 sm:w-28 aspect-16-9 rounded-lg overflow-hidden bg-slate-950 shrink-0 flex items-center justify-center ${clip ? 'cursor-pointer' : ''}"
+                                ${clip ? `onclick="openHistoryClipModal(${playIdx})"` : ''}>
+                                ${clip ? `
+                                    <span class="material-symbols-rounded text-slate-700 text-lg">image</span>
+                                    <img data-hist-thumb="${escapeHtml(clip.id)}" src="" alt="" class="hidden absolute inset-0 w-full h-full object-cover">
+                                ` : `<span class="material-symbols-rounded text-slate-600 text-lg">broken_image</span>`}
+                            </div>
+                            <div class="flex-1 min-w-0 ${clip ? 'cursor-pointer' : ''}" ${clip ? `onclick="openHistoryClipModal(${playIdx})"` : ''}>
+                                <div class="text-sm font-semibold text-white truncate">
+                                    ${clip ? escapeHtml(clip.anime_title || clip.slug) : 'Unavailable Clip'}
+                                </div>
+                                <div class="text-[11px] text-slate-400 font-mono truncate">
+                                    ${escapeHtml(histMetaText)}
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1 shrink-0">
+                                ${clip ? `
+                                    <button type="button" data-clip-id="${escapeHtml(clip.id)}"
+                                        onclick="openCardBookmark(event, '${escapeHtml(clip.id)}', '${escapeHtml(clip.slug)}')"
+                                        title="Save to Board"
+                                        class="clip-bookmark-btn w-8 h-8 rounded-lg border flex items-center justify-center transition-colors ${isSaved ? 'border-blue-500/50 bg-blue-600/20 text-blue-400' : 'border-white/10 bg-slate-800/60 text-slate-400 hover:text-white'}">
+                                        <span class="material-symbols-rounded text-lg leading-none" style="font-variation-settings: 'FILL' ${isSaved ? 1 : 0};">bookmark</span>
+                                    </button>
+                                ` : ''}
+                                <button type="button" onclick="deleteHistoryRow(${entry.id})"
+                                    title="Remove from history"
+                                    class="w-8 h-8 rounded-lg text-slate-500 hover:text-red-400 hover:bg-red-500/10 flex items-center justify-center transition-colors">
+                                    <span class="material-symbols-rounded text-lg">close</span>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="space-y-2">
+                        <div class="flex items-center gap-2 px-1">
+                            <span class="text-xs font-bold text-slate-300 uppercase tracking-wider">${escapeHtml(group.label)}</span>
+                            <span class="text-[10px] font-mono text-slate-500">(${totalInDay})</span>
+                        </div>
+                        <div class="space-y-2">${rowsHtml}</div>
+                    </div>
+                `;
+            }).join('');
+
+            appState.modalClips = historyResolvedList;
+
+            container.querySelectorAll('img[data-hist-thumb]').forEach(img => {
+                const clip = resolvedClipsCache[img.getAttribute('data-hist-thumb')];
+                if (clip) loadCardThumb(img, clip);
+            });
+        }
+
+        function openHistoryClipModal(idx) {
+            openModalAt(appState.modalClips, idx);
+        }
+
+        async function deleteHistoryRow(id) {
+            await window.ClipboardStore.deleteHistoryItem(id);
+            renderHistoryView();
+        }
+
+        async function confirmClearHistory() {
+            if (!confirm('Clear all download history?')) return;
+            await window.ClipboardStore.clearHistory();
+            renderHistoryView();
+        }
+
+        // --- Bookmark Sync ---
+        function openCardBookmark(event, clipId, slug) {
+            if (event) {
+                event.stopPropagation();
+                event.preventDefault();
+            }
+            const clip = resolvedClipsCache[clipId];
+            const thumbUrl = clip?.sources?.thumbnail || '';
+            const thumbSrc = (thumbUrl && blobCache[thumbUrl]) ? blobCache[thumbUrl] : '';
+            const duration = clip ? formatDuration(clip) : '';
+            const animeTitle = clip ? (clip.anime_title || clip.slug || '') : (slug || '');
+            const subtitle = clip
+                ? [animeTitle, clip.episode != null ? `Ep ${clip.episode}` : ''].filter(Boolean).join(' · ')
+                : animeTitle;
+
+            const previewUrl = clip?.sources?.preview || '';
+            const hoverUrl = clip?.sources?.hover || '';
+            const videoSrc = (previewUrl && blobCache[previewUrl])
+                ? blobCache[previewUrl]
+                : ((hoverUrl && blobCache[hoverUrl]) ? blobCache[hoverUrl] : '');
+
+            const clipName = (clip && clip.slug && clip.episode != null)
+                ? `${clip.slug}-ep${clip.episode}-${Math.floor((clip.start || 0) / 10000) + 1}.mp4`
+                : '';
+
+            window.ClipboardStore.openBoardPicker({
+                clipId,
+                slug,
+                clipName,
+                thumbSrc,
+                videoSrc,
+                duration,
+                title: animeTitle,
+                subtitle,
+                apiUrl: API_URL,
+                getThumbForClip: (cid) => {
+                    const c = resolvedClipsCache[cid];
+                    const tUrl = c?.sources?.thumbnail || '';
+                    return (tUrl && blobCache[tUrl]) ? blobCache[tUrl] : '';
+                },
+                getAudioInfo: async () => {
+                    if (!clip || !window.MP4Box) return null;
+                    const pUrl = clip.sources?.preview || clip.sources?.hq || '';
+                    if (!pUrl) return null;
+                    const blobUrl = blobCache[pUrl] || await decryptToBlobUrl(pUrl, clip.slug, clip.id, 'video');
+                    if (!blobUrl) return null;
+                    const buf = await (await fetch(blobUrl)).arrayBuffer();
+                    const info = await new Promise((resolve, reject) => {
+                        const mp4box = MP4Box.createFile();
+                        mp4box.onError = reject;
+                        mp4box.onReady = resolve;
+                        const copy = buf.slice(0);
+                        copy.fileStart = 0;
+                        mp4box.appendBuffer(copy);
+                        mp4box.flush();
+                    });
+                    const tracks = info?.audioTracks || [];
+                    return { isDualAudio: tracks.length > 1, tracks };
+                },
+                onChange: ({ isBookmarked }) => {
+                    syncBookmarkButtons(clipId, isBookmarked);
+                    // If currently inside a board and clip was unchecked from it, refresh grid
+                    if (appState.activeTab === 'boards' && appState.activeBoardId && !appState.activeModal) {
+                        renderBoardDetailView(appState.activeBoardId);
+                    }
+                }
+            });
+        }
+
+        function openActiveModalBookmark() {
+            const clip = appState.modalClips[appState.modalIdx];
+            if (!clip) return;
+            openCardBookmark(null, clip.id, clip.slug);
+        }
+
+        function toggleModalSettingsMenu(event) {
+            if (event) event.stopPropagation();
+            const menu = document.getElementById('modal-settings-menu');
+            const btn = document.getElementById('modal-settings-btn');
+            if (!menu) return;
+            const willOpen = menu.classList.contains('hidden');
+            menu.classList.toggle('hidden', !willOpen);
+            if (btn) btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        }
+
+        function closeModalSettingsMenu() {
+            const menu = document.getElementById('modal-settings-menu');
+            const btn = document.getElementById('modal-settings-btn');
+            if (menu) menu.classList.add('hidden');
+            if (btn) btn.setAttribute('aria-expanded', 'false');
+        }
+
+        document.addEventListener('click', (e) => {
+            const wrap = document.getElementById('modal-settings-wrap');
+            if (wrap && !wrap.contains(e.target)) closeModalSettingsMenu();
+        });
+
+        function syncModalCoverBtn(clipId) {
+            const wrap = document.getElementById('modal-settings-wrap');
+            const btn = document.getElementById('modal-cover-btn');
+            if (!wrap || !btn) return;
+            const inBoard = appState.activeTab === 'boards' && Boolean(appState.activeBoardId);
+            if (!inBoard) {
+                wrap.classList.add('hidden');
+                closeModalSettingsMenu();
+                return;
+            }
+            wrap.classList.remove('hidden');
+            const isCover = appState.activeBoardCoverClipId === clipId;
+            const label = btn.querySelector('[data-cover-label]');
+            const icon = btn.querySelector('[data-cover-icon]');
+            btn.disabled = isCover;
+            if (label) label.textContent = isCover ? 'Current board cover' : 'Set as board cover';
+            if (icon) {
+                icon.textContent = isCover ? 'check_circle' : 'image';
+                icon.classList.toggle('text-blue-400', isCover);
+                icon.classList.toggle('text-slate-400', !isCover);
+            }
+            btn.classList.toggle('opacity-60', isCover);
+            btn.classList.toggle('cursor-default', isCover);
+        }
+
+        async function setActiveModalClipAsCover() {
+            const clip = appState.modalClips[appState.modalIdx];
+            if (!clip || !appState.activeBoardId) return;
+            if (appState.activeBoardCoverClipId === clip.id) {
+                closeModalSettingsMenu();
+                return;
+            }
+            await window.ClipboardStore.setBoardCover(appState.activeBoardId, clip.id);
+            appState.activeBoardCoverClipId = clip.id;
+            syncModalCoverBtn(clip.id);
+            closeModalSettingsMenu();
+        }
+
+        function syncBookmarkButtons(clipId, isBookmarked) {
+            document.querySelectorAll(`.clip-bookmark-btn[data-clip-id="${clipId}"]`).forEach(btn => {
+                const icon = btn.querySelector('.material-symbols-rounded');
+                if (icon) icon.style.fontVariationSettings = `'FILL' ${isBookmarked ? 1 : 0}`;
+                btn.classList.toggle('border-blue-500/50', isBookmarked);
+                btn.classList.toggle('bg-blue-600/20', isBookmarked);
+                btn.classList.toggle('text-blue-400', isBookmarked);
+                btn.classList.toggle('border-white/10', !isBookmarked);
+                btn.classList.toggle('bg-slate-800/60', !isBookmarked);
+                btn.classList.toggle('text-slate-400', !isBookmarked);
+            });
+            const modalBtn = document.getElementById('modal-bookmark-btn');
+            if (modalBtn && modalBtn.getAttribute('data-clip-id') === clipId) {
+                const icon = modalBtn.querySelector('[data-bm-icon]');
+                const label = modalBtn.querySelector('[data-bm-label]');
+                if (icon) icon.style.fontVariationSettings = `'FILL' ${isBookmarked ? 1 : 0}`;
+                if (label) label.textContent = isBookmarked ? 'Saved' : 'Save';
+                modalBtn.classList.toggle('border-blue-500/50', isBookmarked);
+                modalBtn.classList.toggle('bg-blue-600/20', isBookmarked);
+                modalBtn.classList.toggle('text-blue-400', isBookmarked);
+                modalBtn.classList.toggle('border-slate-700', !isBookmarked);
+                modalBtn.classList.toggle('bg-slate-800/80', !isBookmarked);
+                modalBtn.classList.toggle('text-slate-300', !isBookmarked);
+            }
+        }
+
+        // --- Dual Audio Engine & MP4 Remuxer (copied standalone from anime.html) ---
+        async function remuxAndExtractTrack(arrayBuffer, targetAudioTrackType) {
+            if (!window.MP4Box || !window.Mp4Muxer) {
+                return new Blob([arrayBuffer], { type: 'video/mp4' });
+            }
+
+            return new Promise((resolve, reject) => {
+                const mp4box = MP4Box.createFile();
+                let videoTrack = null;
+                let selectedAudioTrack = null;
+                let muxer = null;
+
+                mp4box.onError = (e) => reject(new Error('MP4Box parse error: ' + e));
+                mp4box.onReady = (info) => {
+                    videoTrack = info.videoTracks && info.videoTracks[0];
+                    const audioTracks = info.audioTracks || [];
+                    if (!videoTrack) {
+                        reject(new Error('No video track found in MP4'));
+                        return;
+                    }
+
+                    let targetAudioIndex = 0;
+                    if (targetAudioTrackType === 'dub') {
+                        const engIdx = audioTracks.findIndex(t => (t.language && t.language.startsWith('en')) || (t.name && t.name.toLowerCase().includes('dub')));
+                        targetAudioIndex = engIdx !== -1 ? engIdx : (audioTracks.length > 1 ? 1 : 0);
+                    } else {
+                        const jpnIdx = audioTracks.findIndex(t => (t.language && t.language.startsWith('jp')) || (t.name && t.name.toLowerCase().includes('sub')));
+                        targetAudioIndex = jpnIdx !== -1 ? jpnIdx : 0;
+                    }
+                    selectedAudioTrack = audioTracks[targetAudioIndex];
+
+                    let videoCodec = 'avc';
+                    if (videoTrack.codec.startsWith('hvc1') || videoTrack.codec.startsWith('hev1')) videoCodec = 'hevc';
+                    else if (videoTrack.codec.startsWith('vp09')) videoCodec = 'vp9';
+                    else if (videoTrack.codec.startsWith('av01')) videoCodec = 'av1';
+
+                    try {
+                        muxer = new Mp4Muxer.Muxer({
+                            target: new Mp4Muxer.ArrayBufferTarget(),
+                            video: {
+                                codec: videoCodec,
+                                width: videoTrack.video.width,
+                                height: videoTrack.video.height
+                            },
+                            audio: selectedAudioTrack ? {
+                                codec: selectedAudioTrack.codec.startsWith('opus') ? 'opus' : 'aac',
+                                sampleRate: selectedAudioTrack.audio.sample_rate,
+                                numberOfChannels: selectedAudioTrack.audio.channel_count
+                            } : undefined,
+                            fastStart: 'in-memory',
+                            firstTimestampBehavior: 'offset'
+                        });
+                    } catch (err) {
+                        reject(err);
+                        return;
+                    }
+
+                    mp4box.setExtractionOptions(videoTrack.id, 'video', { nbSamples: 2000 });
+                    if (selectedAudioTrack) {
+                        mp4box.setExtractionOptions(selectedAudioTrack.id, 'audio', { nbSamples: 2000 });
+                    }
+                    mp4box.start();
+                };
+
+                let videoExtradataSent = false;
+                function getVideoExtradata() {
+                    try {
+                        const trak = mp4box.moov?.traks?.find(t => t.tkhd.track_id === videoTrack.id);
+                        const entry = trak?.mdia?.minf?.stbl?.stsd?.entries[0];
+                        const box = entry?.avcC || entry?.hvcC;
+                        if (box) {
+                            const StreamClass = window.DataStream || (window.MP4Box && window.MP4Box.DataStream);
+                            if (StreamClass) {
+                                const stream = new StreamClass(undefined, 0, StreamClass.BIG_ENDIAN);
+                                box.write(stream);
+                                return new Uint8Array(stream.buffer.slice(8));
+                            }
+                        }
+                    } catch (e) {}
+                    return null;
+                }
+
+                let videoFirstDts = null;
+                let audioFirstDts = null;
+
+                mp4box.onSamples = (trackId, user, samples) => {
+                    for (const s of samples) {
+                        if (user === 'video') {
+                            if (videoFirstDts === null) videoFirstDts = s.dts;
+                            const relDts = s.dts - videoFirstDts;
+                            const relCts = s.cts !== undefined ? (s.cts - videoFirstDts) : relDts;
+                            const pts = Math.max(0, Math.round((relCts / s.timescale) * 1_000_000));
+                            const dur = Math.max(1, Math.round((s.duration / s.timescale) * 1_000_000));
+                            const ctsOffset = Math.round(((s.cts !== undefined ? (s.cts - s.dts) : 0) / s.timescale) * 1_000_000);
+
+                            let meta = undefined;
+                            if (!videoExtradataSent) {
+                                const extradata = getVideoExtradata();
+                                if (extradata) {
+                                    meta = { decoderConfig: { codec: videoTrack.codec, description: extradata } };
+                                    videoExtradataSent = true;
+                                }
+                            }
+                            muxer.addVideoChunkRaw(s.data, s.is_sync ? 'key' : 'delta', pts, dur, meta, ctsOffset);
+                        } else if (user === 'audio') {
+                            if (audioFirstDts === null) audioFirstDts = s.dts;
+                            const relDts = s.dts - audioFirstDts;
+                            const pts = Math.max(0, Math.round((relDts / s.timescale) * 1_000_000));
+                            const dur = Math.max(1, Math.round((s.duration / s.timescale) * 1_000_000));
+                            muxer.addAudioChunkRaw(s.data, 'key', pts, dur);
+                        }
+                    }
+                };
+
+                const bufferCopy = arrayBuffer.slice(0);
+                bufferCopy.fileStart = 0;
+                mp4box.appendBuffer(bufferCopy);
+                mp4box.flush();
+
+                try {
+                    muxer.finalize();
+                    resolve(new Blob([muxer.target.buffer], { type: 'video/mp4' }));
+                } catch (e) {
+                    reject(e);
+                }
+            });
+        }
+
+        const AniAudioEngine = {
+            audioCtx: null,
+            gainNode: null,
+            tracks: [],
+            isDualAudio: false,
+            currentTrackIndex: 0,
+            activeSource: null,
+            startTime: 0,
+            isPlaying: false,
+            clipAudioCache: new Map(),
+
+            init() {
+                if (!this.audioCtx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioCtx) return;
+                    this.audioCtx = new AudioCtx();
+                    this.gainNode = this.audioCtx.createGain();
+                    this.gainNode.connect(this.audioCtx.destination);
+                    this.gainNode.gain.value = player.muted ? 0 : player.volume;
+                }
+                if (this.audioCtx.state === 'suspended') {
+                    this.audioCtx.resume().catch(() => {});
+                }
+            },
+
+            setVolume(vol) {
+                if (this.gainNode && this.audioCtx) {
+                    const v = Math.max(0, Math.min(1, vol));
+                    this.gainNode.gain.setValueAtTime(v, this.audioCtx.currentTime);
+                }
+            },
+
+            _parseMp4(arrayBuffer) {
+                return new Promise((resolve, reject) => {
+                    const mp4box = MP4Box.createFile();
+                    mp4box.onError = reject;
+                    mp4box.onReady = resolve;
+                    const bufferCopy = arrayBuffer.slice(0);
+                    bufferCopy.fileStart = 0;
+                    mp4box.appendBuffer(bufferCopy);
+                    mp4box.flush();
+                });
+            },
+
+            _decodeTrackToAudioBuffer(arrayBuffer, track) {
+                return new Promise((resolve) => {
+                    if (!this.audioCtx) { resolve(null); return; }
+                    const mp4box = MP4Box.createFile();
+                    const sampleRate = track.audio.sample_rate || 44100;
+                    const numberOfChannels = track.audio.channel_count || 2;
+                    const audioDataChunks = [];
+                    let totalFrames = 0;
+                    let decoder = null;
+
+                    try {
+                        decoder = new AudioDecoder({
+                            output: (audioData) => {
+                                totalFrames += audioData.numberOfFrames;
+                                audioDataChunks.push(audioData);
+                            },
+                            error: () => {}
+                        });
+                        const freqMap = [96000, 88200, 64000, 48000, 44100, 32000, 24000, 22050, 16000, 12000, 11025, 8000, 7350];
+                        const freqIdx = freqMap.indexOf(sampleRate) !== -1 ? freqMap.indexOf(sampleRate) : 4;
+                        const b0 = (2 << 3) | (freqIdx >> 1);
+                        const b1 = ((freqIdx & 1) << 7) | (numberOfChannels << 3);
+                        decoder.configure({
+                            codec: track.codec || 'mp4a.40.2',
+                            sampleRate,
+                            numberOfChannels,
+                            description: new Uint8Array([b0, b1])
+                        });
+                    } catch (err) {
+                        resolve(null);
+                        return;
+                    }
+
+                    mp4box.onReady = () => {
+                        mp4box.setExtractionOptions(track.id, null, { nbSamples: 2000 });
+                        mp4box.start();
+                    };
+
+                    mp4box.onSamples = (trackId, user, samples) => {
+                        for (const s of samples) {
+                            try {
+                                decoder.decode(new EncodedAudioChunk({
+                                    type: s.is_sync ? 'key' : 'delta',
+                                    timestamp: Math.round((s.dts / s.timescale) * 1_000_000),
+                                    duration: Math.round((s.duration / s.timescale) * 1_000_000),
+                                    data: s.data
+                                }));
+                            } catch (e) {}
+                        }
+                    };
+
+                    const bufferCopy = arrayBuffer.slice(0);
+                    bufferCopy.fileStart = 0;
+                    mp4box.appendBuffer(bufferCopy);
+                    mp4box.flush();
+
+                    decoder.flush().then(() => {
+                        if (!totalFrames || !audioDataChunks.length) { resolve(null); return; }
+                        const audioBuffer = this.audioCtx.createBuffer(numberOfChannels, totalFrames, sampleRate);
+                        let offset = 0;
+                        for (const chunk of audioDataChunks) {
+                            for (let ch = 0; ch < numberOfChannels; ch++) {
+                                const channelData = new Float32Array(chunk.numberOfFrames);
+                                chunk.copyTo(channelData, { planeIndex: ch });
+                                audioBuffer.copyToChannel(channelData, ch, offset);
+                            }
+                            offset += chunk.numberOfFrames;
+                            chunk.close();
+                        }
+                        resolve(audioBuffer);
+                    }).catch(() => resolve(null));
+                });
+            },
+
+            async processClipBuffer(arrayBuffer, url) {
+                this.init();
+                this.stop();
+
+                let result = url ? this.clipAudioCache.get(url) : null;
+                if (!result) {
+                    try {
+                        if (!arrayBuffer || !window.MP4Box) {
+                            result = { isDualAudio: false, tracks: [] };
+                        } else {
+                            const info = await this._parseMp4(arrayBuffer);
+                            const audioTracks = info.audioTracks || [];
+                            if (audioTracks.length <= 1) {
+                                result = { isDualAudio: false, tracks: audioTracks };
+                            } else if (typeof AudioDecoder === 'undefined') {
+                                result = { isDualAudio: true, tracks: audioTracks, fallback: true };
+                            } else {
+                                const decodedTracks = [];
+                                for (let i = 0; i < Math.min(2, audioTracks.length); i++) {
+                                    const track = audioTracks[i];
+                                    const buf = await this._decodeTrackToAudioBuffer(arrayBuffer, track);
+                                    if (buf) {
+                                        decodedTracks.push({
+                                            id: track.id,
+                                            name: i === 0 ? 'Sub' : 'Dub',
+                                            lang: track.language || (i === 0 ? 'jpn' : 'eng'),
+                                            buffer: buf
+                                        });
+                                    }
+                                }
+                                result = { isDualAudio: decodedTracks.length > 1, tracks: decodedTracks };
+                            }
+                        }
+                    } catch (err) {
+                        result = { isDualAudio: false, tracks: [] };
+                    }
+                    if (url) this.clipAudioCache.set(url, result);
+                }
+
+                this.isDualAudio = result.isDualAudio;
+                this.tracks = result.tracks || [];
+                const pref = appState.selectedAudioTrack || 'sub';
+                this.currentTrackIndex = (pref === 'dub' && this.tracks.length > 1) ? 1 : 0;
+                return result;
+            },
+
+            playAt(currentTime) {
+                if (!this.isDualAudio || !this.tracks.length || !this.audioCtx) return;
+                this.stop();
+                if (this.audioCtx.state === 'suspended') this.audioCtx.resume().catch(() => {});
+                const track = this.tracks[this.currentTrackIndex];
+                if (!track || !track.buffer) return;
+                const offset = Math.max(0, Math.min(currentTime, track.buffer.duration - 0.05));
+                if (offset >= track.buffer.duration) return;
+                try {
+                    this.activeSource = this.audioCtx.createBufferSource();
+                    this.activeSource.buffer = track.buffer;
+                    this.activeSource.connect(this.gainNode);
+                    this.activeSource.start(0, offset);
+                    this.startTime = this.audioCtx.currentTime - offset;
+                    this.isPlaying = true;
+                } catch (e) {}
+            },
+
+            stop() {
+                if (this.activeSource) {
+                    try { this.activeSource.stop(); } catch (e) {}
+                    try { this.activeSource.disconnect(); } catch (e) {}
+                    this.activeSource = null;
+                }
+                this.isPlaying = false;
+            },
+
+            switchTrack(trackName, currentTime) {
+                const newIndex = String(trackName).toLowerCase() === 'dub' ? 1 : 0;
+                if (newIndex >= this.tracks.length) return;
+                this.currentTrackIndex = newIndex;
+                appState.selectedAudioTrack = newIndex === 1 ? 'dub' : 'sub';
+                try { localStorage.setItem('aniclip_audio_pref', appState.selectedAudioTrack); } catch (e) {}
+                if (!player.paused) this.playAt(currentTime);
+            },
+
+            destroy() {
+                this.stop();
+                this.tracks = [];
+                this.isDualAudio = false;
+            }
+        };
+
+        // --- Inline Player Modal ---
+        const player = document.getElementById('video-player');
+        const modal = document.getElementById('preview-modal');
+        const spinner = document.getElementById('player-loading-spinner');
+        const spinnerText = document.getElementById('player-loading-text');
+        const spinnerPct = document.getElementById('player-loading-pct');
+        const playBtn = document.getElementById('player-play-btn');
+        const playIcon = document.getElementById('player-play-icon');
+        const muteBtn = document.getElementById('player-mute-btn');
+        const muteIcon = document.getElementById('player-mute-icon');
+        const volSlider = document.getElementById('player-volume-slider');
+        const fsBtn = document.getElementById('player-fullscreen-btn');
+        const scrubContainer = document.getElementById('player-scrub-container');
+        const progressBar = document.getElementById('player-progress-bar');
+        const progressThumb = document.getElementById('player-progress-thumb');
+        const bufferBar = document.getElementById('player-buffer-bar');
+        const curTimeEl = document.getElementById('player-cur-time');
+        const totalTimeEl = document.getElementById('player-total-time');
+        const loopToggle = document.getElementById('loop-toggle');
+        const prevBtn = document.getElementById('prev-clip-btn');
+        const nextBtn = document.getElementById('next-clip-btn');
+        const playerAudioToggle = document.getElementById('player-audio-toggle');
+        const audioSubBtn = document.getElementById('audio-sub-btn');
+        const audioDubBtn = document.getElementById('audio-dub-btn');
+        const dlAudioSelector = document.getElementById('download-audio-selector');
+        const dlAudioSubBtn = document.getElementById('dl-audio-sub-btn');
+        const dlAudioDubBtn = document.getElementById('dl-audio-dub-btn');
+
+        function updatePlayerAudioToggleUI(track) {
+            const isDub = track === 'dub';
+            audioSubBtn.className = `px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase transition-all ${!isDub ? 'bg-blue-600 text-white shadow' : 'text-slate-400 hover:text-white'}`;
+            audioDubBtn.className = `px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase transition-all ${isDub ? 'bg-blue-600 text-white shadow' : 'text-slate-400 hover:text-white'}`;
+        }
+
+        const sliderEl = document.getElementById('thumbnail-slider');
+        const scrubTooltip = document.getElementById('player-scrub-tooltip');
+        const centerIcon = document.getElementById('player-center-icon');
+        const centerIconSymbol = document.getElementById('player-center-icon-symbol');
+        const dlInfoBtn = document.getElementById('dl-info-btn');
+        const dlInfoPopover = document.getElementById('dl-info-popover');
+        const dlInfoClose = document.getElementById('dl-info-close');
+
+        if (dlInfoBtn && dlInfoPopover) {
+            dlInfoBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                dlInfoPopover.classList.toggle('hidden');
+            });
+            dlInfoClose?.addEventListener('click', (e) => {
+                e.stopPropagation();
+                dlInfoPopover.classList.add('hidden');
+            });
+            document.addEventListener('click', (e) => {
+                if (!dlInfoPopover.classList.contains('hidden') && !dlInfoPopover.contains(e.target) && e.target !== dlInfoBtn) {
+                    dlInfoPopover.classList.add('hidden');
+                }
+            });
+        }
+
+        function triggerCenterPlayIndicator(isPlay) {
+            if (!centerIcon || !centerIconSymbol) return;
+            centerIconSymbol.textContent = isPlay ? 'play_arrow' : 'pause';
+            centerIcon.classList.remove('opacity-0', 'scale-75');
+            centerIcon.classList.add('opacity-100', 'scale-110');
+            setTimeout(() => {
+                centerIcon.classList.remove('opacity-100', 'scale-110');
+                centerIcon.classList.add('opacity-0', 'scale-75');
+            }, 380);
+        }
+
+        function renderModalSliderBase() {
+            if (!sliderEl) return;
+            const list = appState.modalClips || [];
+            sliderEl.innerHTML = list.map((c, i) => {
+                const thumbRaw = c.sources?.thumbnail || '';
+                const cachedSrc = thumbRaw && blobCache[thumbRaw] ? blobCache[thumbRaw] : '';
+                return `
+                    <div onclick="switchModalClip(${i})" data-slider-idx="${i}" class="relative flex-shrink-0 cursor-pointer snap-center group">
+                        <img src="${cachedSrc}" data-src="${escapeHtml(thumbRaw)}" data-clip-id="${escapeHtml(c.id)}" data-slug="${escapeHtml(c.slug)}"
+                            class="slider-thumb h-16 w-28 object-cover rounded opacity-50 group-hover:opacity-100 hover:scale-105 transition-all border border-transparent group-hover:border-blue-500 ${cachedSrc ? '' : 'hidden'}">
+                        ${cachedSrc ? '' : `<div class="h-16 w-28 animate-pulse bg-slate-800 rounded"></div>`}
+                    </div>
+                `;
+            }).join('');
+
+            sliderEl.querySelectorAll('.slider-thumb').forEach(img => {
+                if (img.getAttribute('src')) return;
+                const tUrl = img.dataset.src;
+                if (!tUrl) return;
+                decryptToBlobUrl(tUrl, img.dataset.slug, img.dataset.clipId, 'image').then(dec => {
+                    if (!img.isConnected) return;
+                    img.src = dec;
+                    img.classList.remove('hidden');
+                    img.nextElementSibling?.remove();
+                }).catch(() => {});
+            });
+        }
+
+        function updateActiveSliderThumb() {
+            if (!sliderEl) return;
+            sliderEl.querySelectorAll('.slider-thumb').forEach(img => img.classList.remove('active-thumbnail'));
+            const activeWrap = sliderEl.querySelector(`[data-slider-idx="${appState.modalIdx}"]`);
+            const activeImg = activeWrap?.querySelector('.slider-thumb');
+            if (activeImg) activeImg.classList.add('active-thumbnail');
+            if (activeWrap) activeWrap.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        }
+
+        function switchModalClip(idx) {
+            if (idx === appState.modalIdx || idx < 0 || idx >= appState.modalClips.length) return;
+            appState.modalIdx = idx;
+            loadActiveModalClip();
+        }
+
+        function formatBytesShort(bytes) {
+            if (!bytes || bytes <= 0) return '';
+            if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+            return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+        }
+
+        function updateDlAudioSelectorUI(track) {
+            const isDub = track === 'dub';
+            dlAudioSubBtn.className = `dl-audio-pill px-3 py-0.5 rounded-md text-xs font-bold uppercase transition-all ${!isDub ? 'active bg-blue-600 text-white shadow' : 'text-slate-400 hover:text-white hover:bg-slate-800'}`;
+            dlAudioDubBtn.className = `dl-audio-pill px-3 py-0.5 rounded-md text-xs font-bold uppercase transition-all ${isDub ? 'active bg-blue-600 text-white shadow' : 'text-slate-400 hover:text-white hover:bg-slate-800'}`;
+        }
+
+        audioSubBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (appState.currentAudioMode !== 'dual') return;
+            AniAudioEngine.switchTrack('sub', player.currentTime || 0);
+            updatePlayerAudioToggleUI('sub');
+        });
+        audioDubBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (appState.currentAudioMode !== 'dual') return;
+            AniAudioEngine.switchTrack('dub', player.currentTime || 0);
+            updatePlayerAudioToggleUI('dub');
+        });
+        dlAudioSubBtn.addEventListener('click', () => {
+            appState.selectedDownloadAudio = 'sub';
+            try { localStorage.setItem('aniclip_dl_audio_pref', 'sub'); } catch (e) {}
+            updateDlAudioSelectorUI('sub');
+        });
+        dlAudioDubBtn.addEventListener('click', () => {
+            appState.selectedDownloadAudio = 'dub';
+            try { localStorage.setItem('aniclip_dl_audio_pref', 'dub'); } catch (e) {}
+            updateDlAudioSelectorUI('dub');
+        });
+
+        function showSpinner(text = 'Decrypting Stream...') {
+            spinnerText.textContent = text;
+            spinnerPct.classList.add('hidden');
+            spinner.classList.remove('hidden', 'opacity-0');
+        }
+
+        function hideSpinner() {
+            spinner.classList.add('opacity-0');
+            setTimeout(() => spinner.classList.add('hidden'), 200);
+        }
+
+        function openModalAt(list, idx) {
+            if (!list || idx < 0 || idx >= list.length) return;
+            appState.modalClips = list;
+            appState.modalIdx = idx;
+            appState.activeModal = true;
+
+            renderModalSliderBase();
+            modal.classList.add('active');
+            modal.classList.remove('invisible', 'opacity-0');
+            document.body.style.overflow = 'hidden';
+            loadActiveModalClip();
+        }
+
+        function closePreview() {
+            closeModalSettingsMenu();
+            closePlayerStats();
+            if (dlInfoPopover) dlInfoPopover.classList.add('hidden');
+            if (appState.modalAbortController) {
+                appState.modalAbortController.abort();
+                appState.modalAbortController = null;
+            }
+            AniAudioEngine.destroy();
+            modal.classList.add('invisible', 'opacity-0');
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+            player.pause();
+            player.src = '';
+            player.load();
+            hideSpinner();
+
+            const wasInBoard = appState.activeTab === 'boards' && appState.activeBoardId;
+            appState.activeModal = false;
+            appState.modalIdx = -1;
+            if (wasInBoard) renderBoardDetailView(appState.activeBoardId);
+        }
+
+        function highlightLastOpenedClip(clipId) {
+            if (!clipId) return;
+            appState.lastOpenedClipId = clipId;
+            document.querySelectorAll('.clip-card.clip-last-opened').forEach(el => el.classList.remove('clip-last-opened'));
+            document.querySelectorAll(`.clip-card[data-clip-id="${clipId}"]`).forEach(el => el.classList.add('clip-last-opened'));
+        }
+
+        async function loadActiveModalClip() {
+            const clip = appState.modalClips[appState.modalIdx];
+            if (!clip) return;
+            highlightLastOpenedClip(clip.id);
+
+            closeModalSettingsMenu();
+            AniAudioEngine.stop();
+            appState.currentAudioMode = 'single';
+            playerAudioToggle.classList.add('hidden');
+            playerAudioToggle.classList.remove('flex');
+            dlAudioSelector.classList.add('hidden');
+            dlAudioSelector.classList.remove('flex');
+
+            if (appState.modalAbortController) appState.modalAbortController.abort();
+            const ctrl = new AbortController();
+            appState.modalAbortController = ctrl;
+
+            const baseFileName = `${clip.slug}-ep${clip.episode ?? 'x'}-${Math.floor((clip.start || 0) / 10000) + 1}`;
+            document.getElementById('preview-anime-title').textContent = clip.anime_title || clip.slug;
+            document.getElementById('preview-filename').textContent = baseFileName + '.mp4';
+            document.getElementById('preview-meta').textContent = `Episode ${clip.episode ?? '?'} · ${formatDuration(clip)}`;
+
+            prevBtn.disabled = appState.modalIdx <= 0;
+            nextBtn.disabled = appState.modalIdx >= appState.modalClips.length - 1;
+            updateActiveSliderThumb();
+
+            // Bookmark & Cover state
+            const bmBtn = document.getElementById('modal-bookmark-btn');
+            bmBtn.setAttribute('data-clip-id', clip.id);
+            syncModalCoverBtn(clip.id);
+            window.ClipboardStore.getBoardsForClip(clip.id).then(ids => {
+                if (bmBtn.getAttribute('data-clip-id') === clip.id) {
+                    syncBookmarkButtons(clip.id, ids.length > 0);
+                }
+            }).catch(() => {});
+
+            // Render Download Buttons (supports dual-audio track extraction)
+            const dlContainer = document.getElementById('download-container');
+            dlContainer.innerHTML = '';
+
+            const addDownloadBtn = (rawUrl, label, suffix) => {
+                if (!rawUrl) return;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `relative w-full py-3.5 px-4 text-white text-center rounded-lg font-bold shadow-lg flex items-center justify-center gap-2 group transition-all active:scale-[0.98] overflow-hidden ${suffix === 'Fast' ? 'bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200' : 'bg-blue-600 hover:bg-blue-500 border border-transparent'}`;
+                const bar = document.createElement('div');
+                bar.className = 'absolute inset-0 bg-white/10 w-0 transition-all duration-300 pointer-events-none';
+                const inner = document.createElement('div');
+                inner.className = 'relative z-10 flex items-center justify-center gap-2';
+                inner.innerHTML = `<span class="material-symbols-rounded group-hover:-translate-y-0.5 transition-transform text-xl">download</span> <span class="font-bold">${label}</span>`;
+                const sizeBadge = document.createElement('span');
+                sizeBadge.className = `dl-size-corner ${suffix === 'Fast' ? 'text-slate-400' : 'text-blue-100'}`;
+                if (decryptedBufferCache[rawUrl]) {
+                    sizeBadge.textContent = formatBytesShort(decryptedBufferCache[rawUrl].byteLength);
+                }
+                btn.appendChild(bar);
+                btn.appendChild(inner);
+                btn.appendChild(sizeBadge);
+
+                btn.onclick = async () => {
+                    if (btn.disabled) return;
+                    btn.disabled = true;
+                    window.ClipboardStore.logDownload(clip.id, clip.slug).catch(() => {});
+                    const isDual = appState.currentAudioMode === 'dual';
+                    const audioChoice = isDual ? (appState.selectedDownloadAudio || 'sub') : 'single';
+                    const dlName = isDual
+                        ? `aniclips.site-${baseFileName}_${suffix}_${audioChoice === 'dub' ? 'Dub' : 'Sub'}.mp4`
+                        : `aniclips.site-${baseFileName}_${suffix}.mp4`;
+                    try {
+                        inner.querySelector('span:last-child').textContent = 'Preparing... 0%';
+                        const blobUrl = await decryptToBlobUrl(rawUrl, clip.slug, clip.id, 'video', {
+                            onProgress: (p) => {
+                                const pct = isDual ? Math.round(p * 0.75) : p;
+                                bar.style.width = `${pct}%`;
+                                inner.querySelector('span:last-child').textContent = `Downloading... ${pct}%`;
+                            }
+                        });
+                        let finalUrl = blobUrl;
+                        if (isDual) {
+                            inner.querySelector('span:last-child').textContent = `Processing ${audioChoice === 'dub' ? 'Dub' : 'Sub'}…`;
+                            bar.style.width = '90%';
+                            const rawBuf = decryptedBufferCache[rawUrl] || await (await fetch(blobUrl)).arrayBuffer();
+                            const remuxedBlob = await remuxAndExtractTrack(rawBuf, audioChoice);
+                            finalUrl = URL.createObjectURL(remuxedBlob);
+                        }
+                        const a = document.createElement('a');
+                        a.href = finalUrl;
+                        a.download = dlName;
+                        document.body.appendChild(a);
+                        a.click();
+                        setTimeout(() => a.remove(), 100);
+                        inner.querySelector('span:last-child').textContent = label;
+                    } catch (err) {
+                        inner.querySelector('span:last-child').textContent = 'Failed — Retry';
+                    } finally {
+                        bar.style.width = '0%';
+                        btn.disabled = false;
+                    }
+                };
+                dlContainer.appendChild(btn);
+            };
+
+            addDownloadBtn(clip.sources?.preview, 'Fast Clip', 'Fast');
+            addDownloadBtn(clip.sources?.hq, 'High Quality Clip', 'HQ');
+
+            // Decrypt and play preview stream
+            const previewUrl = clip.sources?.preview || clip.sources?.hq;
+            if (!previewUrl) {
+                document.getElementById('preview-filename').textContent = 'No video source available';
+                return;
+            }
+
+            player.loop = loopToggle.checked;
+            progressBar.style.width = '0%';
+            progressThumb.style.left = '0%';
+            curTimeEl.textContent = '0:00';
+            totalTimeEl.textContent = formatDuration(clip);
+
+            let blobUrl = blobCache[previewUrl];
+            if (!blobUrl) {
+                player.src = '';
+                showSpinner('Decrypting Stream...');
+                try {
+                    blobUrl = await decryptToBlobUrl(previewUrl, clip.slug, clip.id, 'video', {
+                        signal: ctrl.signal,
+                        onProgress: (p) => {
+                            if (appState.modalIdx >= 0 && appState.modalClips[appState.modalIdx]?.id === clip.id) {
+                                spinnerPct.textContent = `${p}%`;
+                                spinnerPct.classList.remove('hidden');
+                            }
+                        }
+                    });
+                } catch (err) {
+                    if (err.name === 'AbortError') return;
+                    hideSpinner();
+                    document.getElementById('preview-filename').textContent = 'Decryption Failed';
+                    return;
+                }
+            }
+
+            if (ctrl.signal.aborted) return;
+
+            // Detect Dual Audio & configure player/download toggles
+            const rawBuf = decryptedBufferCache[previewUrl] || await (await fetch(blobUrl)).arrayBuffer();
+            if (ctrl.signal.aborted) return;
+
+            const audioResult = await AniAudioEngine.processClipBuffer(rawBuf, previewUrl);
+            if (ctrl.signal.aborted) return;
+
+            if (audioResult.isDualAudio) {
+                appState.currentAudioMode = 'dual';
+                player.muted = true; // Web Audio engine handles output
+                playerAudioToggle.classList.remove('hidden');
+                playerAudioToggle.classList.add('flex');
+                dlAudioSelector.classList.remove('hidden');
+                dlAudioSelector.classList.add('flex');
+                updatePlayerAudioToggleUI(appState.selectedAudioTrack || 'sub');
+                updateDlAudioSelectorUI(appState.selectedDownloadAudio || 'sub');
+            } else {
+                appState.currentAudioMode = 'single';
+                player.muted = parseFloat(volSlider.value) === 0;
+            }
+
+            player.src = blobUrl;
+            hideSpinner();
+            player.play().then(() => {
+                if (appState.currentAudioMode === 'dual') {
+                    AniAudioEngine.playAt(player.currentTime || 0);
+                }
+            }).catch(() => {});
+        }
+
+        // Player Controls wiring
+        prevBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (appState.modalIdx > 0) {
+                appState.modalIdx--;
+                loadActiveModalClip();
+            }
+        });
+        nextBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (appState.modalIdx < appState.modalClips.length - 1) {
+                appState.modalIdx++;
+                loadActiveModalClip();
+            }
+        });
+
+        function togglePlay() {
+            if (player.paused) {
+                player.play().catch(() => {});
+                triggerCenterPlayIndicator(true);
+            } else {
+                player.pause();
+                triggerCenterPlayIndicator(false);
+            }
+        }
+        playBtn.addEventListener('click', togglePlay);
+        document.getElementById('video-stage').addEventListener('click', (e) => {
+            if (e.target.closest('#custom-player-controls') || e.target.closest('#prev-clip-btn') || e.target.closest('#next-clip-btn')) return;
+            togglePlay();
+        });
+        player.addEventListener('play', () => {
+            playIcon.textContent = 'pause';
+            if (appState.currentAudioMode === 'dual') {
+                AniAudioEngine.playAt(player.currentTime || 0);
+            }
+        });
+        player.addEventListener('pause', () => {
+            playIcon.textContent = 'play_arrow';
+            AniAudioEngine.stop();
+        });
+        player.addEventListener('seeked', () => {
+            if (appState.currentAudioMode === 'dual' && !player.paused) {
+                AniAudioEngine.playAt(player.currentTime || 0);
+            }
+        });
+        player.addEventListener('timeupdate', () => {
+            if (!player.duration) return;
+            const pct = (player.currentTime / player.duration) * 100;
+            progressBar.style.width = `${pct}%`;
+            progressThumb.style.left = `${pct}%`;
+            curTimeEl.textContent = formatTime(player.currentTime);
+            totalTimeEl.textContent = formatTime(player.duration);
+            if (appState.currentAudioMode === 'dual' && player.loop && !player.paused && player.currentTime < 0.15 && AniAudioEngine.isPlaying) {
+                const audioT = AniAudioEngine.audioCtx ? (AniAudioEngine.audioCtx.currentTime - AniAudioEngine.startTime) : 0;
+                if (audioT > 0.5) AniAudioEngine.playAt(player.currentTime);
+            }
+        });
+        player.addEventListener('progress', () => {
+            if (player.buffered.length > 0 && player.duration) {
+                bufferBar.style.width = `${(player.buffered.end(player.buffered.length - 1) / player.duration) * 100}%`;
+            }
+        });
+        scrubContainer.addEventListener('click', (e) => {
+            if (!player.duration) return;
+            const rect = scrubContainer.getBoundingClientRect();
+            const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+            player.currentTime = ratio * player.duration;
+            if (appState.currentAudioMode === 'dual' && !player.paused) {
+                AniAudioEngine.playAt(player.currentTime);
+            }
+        });
+        scrubContainer.addEventListener('mousemove', (e) => {
+            if (!scrubTooltip || !player.duration) return;
+            const rect = scrubContainer.getBoundingClientRect();
+            const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+            scrubTooltip.textContent = formatTime(ratio * player.duration);
+            scrubTooltip.style.left = `${ratio * 100}%`;
+            scrubTooltip.classList.remove('hidden');
+        });
+        scrubContainer.addEventListener('mouseleave', () => {
+            if (scrubTooltip) scrubTooltip.classList.add('hidden');
+        });
+        let audioUserMuted = false;
+        muteBtn.addEventListener('click', () => {
+            if (appState.currentAudioMode === 'dual') {
+                audioUserMuted = !audioUserMuted;
+                AniAudioEngine.setVolume(audioUserMuted ? 0 : parseFloat(volSlider.value));
+                muteIcon.textContent = audioUserMuted || parseFloat(volSlider.value) === 0 ? 'volume_off' : 'volume_up';
+            } else {
+                player.muted = !player.muted;
+                muteIcon.textContent = player.muted || player.volume === 0 ? 'volume_off' : 'volume_up';
+            }
+        });
+        volSlider.addEventListener('input', () => {
+            const v = parseFloat(volSlider.value);
+            player.volume = v;
+            if (appState.currentAudioMode === 'dual') {
+                audioUserMuted = v === 0;
+                AniAudioEngine.setVolume(v);
+                muteIcon.textContent = v === 0 ? 'volume_off' : 'volume_up';
+            } else {
+                player.muted = v === 0;
+                muteIcon.textContent = player.muted ? 'volume_off' : 'volume_up';
+            }
+        });
+        loopToggle.addEventListener('change', () => {
+            player.loop = loopToggle.checked;
+        });
+        fsBtn.addEventListener('click', () => {
+            const container = document.getElementById('video-container');
+            if (!document.fullscreenElement) container.requestFullscreen?.();
+            else document.exitFullscreen?.();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (!appState.activeModal) return;
+            if (document.getElementById('ac-board-picker-overlay')) return;
+            if (e.key === 'Escape') closePreview();
+            else if (e.key === ' ') { e.preventDefault(); togglePlay(); }
+            else if (e.key === 'ArrowLeft' && appState.modalIdx > 0) { appState.modalIdx--; loadActiveModalClip(); }
+            else if (e.key === 'ArrowRight' && appState.modalIdx < appState.modalClips.length - 1) { appState.modalIdx++; loadActiveModalClip(); }
+            else if (e.key.toLowerCase() === 'm') { muteBtn.click(); }
+            else if (e.key.toLowerCase() === 'f') { fsBtn.click(); }
+        });
+
+        // --- Stats for Nerds & Screenshot Tool ---
+        function formatMsRange(clipId) {
+            const parts = String(clipId || '').split('-');
+            if (parts.length < 4) return '';
+            const s = parseInt(parts[2], 10);
+            const e = parseInt(parts[3], 10);
+            if (!Number.isFinite(s) || !Number.isFinite(e) || e < s) return '';
+            const fmt = (ms) => {
+                const sec = Math.max(0, Math.floor(ms / 1000));
+                const m = Math.floor(sec / 60);
+                const r = sec % 60;
+                return `${m}:${r < 10 ? '0' : ''}${r}`;
+            };
+            return `${fmt(s)} – ${fmt(e)}`;
+        }
+
+        function getActiveClipStatsAudioLabel() {
+            if (appState.currentAudioMode === 'dual') return 'Dual (JP / EN)';
+            const tracks = AniAudioEngine?.tracks;
+            if (tracks && tracks.length === 1) {
+                const lang = String(tracks[0]?.language || tracks[0]?.lang || '').toLowerCase();
+                if (lang.startsWith('jp') || lang === 'ja') return 'Single (JP)';
+                if (lang.startsWith('en')) return 'Single (EN)';
+            }
+            return 'Single audio';
+        }
+
+        function renderPlayerStatsTable() {
+            const tbody = document.getElementById('player-stats-body');
+            const clip = appState.modalClips[appState.modalIdx];
+            if (!tbody || !clip) return;
+            const serial = Math.floor((clip.start || 0) / 10000) + 1;
+            const fileName = `${clip.slug}-ep${clip.episode ?? 'x'}-${serial}.mp4`;
+            const range = formatMsRange(clip.id);
+            const rows = [
+                { label: 'Anime', value: clip.anime_title || clip.slug, mono: false },
+                { label: 'Episode', value: String(clip.episode ?? '?'), mono: true },
+                ...(range ? [{ label: 'Timestamp', value: range, mono: true }] : []),
+                { label: 'Duration', value: formatDuration(clip), mono: true },
+                { label: 'Audio', value: getActiveClipStatsAudioLabel(), mono: false },
+                { label: 'Fast Res', value: '520p', mono: true },
+                { label: 'HQ Res', value: '1080p', mono: true }
+            ];
+            tbody.innerHTML = rows.map(r => `
+                <tr>
+                    <th scope="row" class="py-1.5 pl-3 pr-2 text-left font-medium text-slate-500 whitespace-nowrap w-24">${escapeHtml(r.label)}</th>
+                    <td class="py-1.5 pr-3 text-right ${r.mono ? 'font-mono text-slate-200' : 'font-semibold text-white'} truncate max-w-[160px]" title="${escapeHtml(r.value)}">${escapeHtml(r.value)}</td>
+                </tr>
+            `).join('') + `
+                <tr>
+                    <th scope="row" class="py-1.5 pl-3 pr-2 text-left font-medium text-slate-500 whitespace-nowrap">File</th>
+                    <td class="py-1 pr-2 text-right">
+                        <div class="inline-flex items-center justify-end gap-1 max-w-full">
+                            <code class="text-[10px] font-mono text-slate-200 truncate max-w-[138px]" title="${escapeHtml(fileName)}">${escapeHtml(fileName)}</code>
+                            <button type="button" onclick="copyStatsFileName(this, '${escapeHtml(fileName)}')" title="Copy file name"
+                                class="w-5 h-5 rounded flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition-colors shrink-0">
+                                <span class="material-symbols-rounded text-[13px] leading-none">content_copy</span>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }
+
+        function copyStatsFileName(btn, name) {
+            navigator.clipboard?.writeText(name).then(() => {
+                const icon = btn.querySelector('.material-symbols-rounded');
+                if (icon) {
+                    icon.textContent = 'check';
+                    btn.classList.add('text-emerald-400');
+                    setTimeout(() => {
+                        icon.textContent = 'content_copy';
+                        btn.classList.remove('text-emerald-400');
+                    }, 1300);
+                }
+            }).catch(() => {});
+        }
+
+        function togglePlayerStats(event) {
+            if (event) event.stopPropagation();
+            const pop = document.getElementById('player-stats-popover');
+            const btn = document.getElementById('player-stats-btn');
+            if (!pop) return;
+            const willOpen = pop.classList.contains('hidden');
+            if (willOpen) {
+                renderPlayerStatsTable();
+                pop.classList.remove('hidden');
+                btn?.setAttribute('aria-expanded', 'true');
+            } else {
+                closePlayerStats();
+            }
+        }
+
+        function closePlayerStats() {
+            const pop = document.getElementById('player-stats-popover');
+            const btn = document.getElementById('player-stats-btn');
+            if (pop) pop.classList.add('hidden');
+            btn?.setAttribute('aria-expanded', 'false');
+        }
+
+        document.addEventListener('click', (e) => {
+            const wrap = document.getElementById('player-stats-wrap');
+            if (wrap && !wrap.contains(e.target)) closePlayerStats();
+        });
+
+        async function captureFrameFromVideoEl(videoEl) {
+            const w = videoEl.videoWidth;
+            const h = videoEl.videoHeight;
+            if (!w || !h) throw new Error('Video frame not ready');
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(videoEl, 0, 0, w, h);
+            return new Promise((resolve, reject) => {
+                canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('PNG export failed')), 'image/png');
+            });
+        }
+
+        async function capturePlayerScreenshot(event) {
+            if (event) event.stopPropagation();
+            const clip = appState.modalClips[appState.modalIdx];
+            const btn = document.getElementById('player-screenshot-btn');
+            const icon = document.getElementById('player-screenshot-icon');
+            if (!clip || !player.videoWidth) return;
+
+            const curTime = player.currentTime || 0;
+            const tsLabel = `${Math.floor(curTime / 60)}m${String(Math.floor(curTime % 60)).padStart(2, '0')}s`;
+            const serial = Math.floor((clip.start || 0) / 10000) + 1;
+            const baseName = `${clip.slug}-ep${clip.episode ?? 'x'}-${serial}`;
+            const hqUrl = clip.sources?.hq || '';
+            const hasCachedHq = Boolean(hqUrl && blobCache[hqUrl]);
+
+            if (btn) btn.disabled = true;
+            let blob = null;
+            let isHqCapture = false;
+
+            try {
+                // Option B: use cached HQ blob if user already downloaded it
+                if (hasCachedHq) {
+                    const tempVid = document.createElement('video');
+                    tempVid.muted = true;
+                    tempVid.playsInline = true;
+                    tempVid.src = blobCache[hqUrl];
+                    await new Promise((resolve, reject) => {
+                        tempVid.addEventListener('loadeddata', resolve, { once: true });
+                        tempVid.addEventListener('error', reject, { once: true });
+                    });
+                    tempVid.currentTime = Math.min(curTime, Math.max(0, (tempVid.duration || curTime) - 0.01));
+                    await new Promise((resolve, reject) => {
+                        tempVid.addEventListener('seeked', resolve, { once: true });
+                        tempVid.addEventListener('error', reject, { once: true });
+                    });
+                    blob = await captureFrameFromVideoEl(tempVid);
+                    isHqCapture = true;
+                }
+            } catch (e) {
+                blob = null;
+            }
+
+            try {
+                if (!blob) blob = await captureFrameFromVideoEl(player);
+                const dlUrl = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = dlUrl;
+                a.download = `aniclips.site-${baseName}_${tsLabel}${isHqCapture ? '_HQ' : ''}.png`;
+                document.body.appendChild(a);
+                a.click();
+                setTimeout(() => {
+                    a.remove();
+                    URL.revokeObjectURL(dlUrl);
+                }, 150);
+
+                // Brief visual flash inside video stage + checkmark on camera icon
+                const stage = document.getElementById('video-stage');
+                if (stage) {
+                    const flash = document.createElement('div');
+                    flash.className = 'absolute inset-0 bg-white/50 pointer-events-none z-40 transition-opacity duration-200';
+                    stage.appendChild(flash);
+                    requestAnimationFrame(() => { flash.style.opacity = '0'; });
+                    setTimeout(() => flash.remove(), 220);
+                }
+                if (icon) {
+                    icon.textContent = 'check';
+                    btn?.classList.add('text-emerald-400');
+                    setTimeout(() => {
+                        icon.textContent = 'photo_camera';
+                        btn?.classList.remove('text-emerald-400');
+                    }, 1200);
+                }
+            } catch (e) {
+                console.warn('Screenshot failed:', e);
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        // Init (supports #boards and #history hashes from mobile bottom nav)
+        function initFromHash() {
+            const hash = (window.location.hash || '').toLowerCase();
+            if (hash === '#history') {
+                switchTab('history');
+            } else {
+                switchTab('boards');
+            }
+        }
+        window.addEventListener('hashchange', initFromHash);
+        initFromHash();
+    </script>
+<script src="js/mobile-nav.js"></script>
+</body>
+
+</html>

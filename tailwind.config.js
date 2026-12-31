@@ -2,6 +2,7 @@
 module.exports = {
   content: [
     "./*.html",
+    "./js/**/*.js",
     "./blogs/**/*.html",
   ],
   theme: {

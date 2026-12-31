@@ -114,6 +114,19 @@
   "image": "https://aniclips.site/blogs/assets/categories-and-tags-poster.webp",
   "author": "Previous Stomach",
   "authorTitle": "Creator & Lead Developer",
+  "featured": false
+},
+{
+  "id": "new-year-2027-clip-boards-update",
+  "title": "Happy New Year 2027: Introducing My Clip Board",
+  "slug": "new-year-2027-clip-boards-update.html",
+  "date": "January 1, 2027",
+  "readTime": "4 min read",
+  "category": "Platform Updates",
+  "excerpt": "Kick off 2027 with My Clip Board: bookmark clips into custom boards, revisit download history, take instant PNG screenshots, switch Dual Audio inside boards, and navigate faster on mobile.",
+  "image": "/blogs/assets/new-year-2027-clip-boards-poster.webp",
+  "author": "Previous Stomach",
+  "authorTitle": "Creator & Lead Developer",
   "featured": true
 }
 ]
