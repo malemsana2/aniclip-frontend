@@ -18,6 +18,13 @@
     <script src="https://cdn.jsdelivr.net/npm/mp4box@0.5.2/dist/mp4box.all.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/mp4-muxer/build/mp4-muxer.js"></script>
     <script src="js/clipboard-store.js"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-NT7KEQQ2JS"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', 'G-NT7KEQQ2JS');
+    </script>
     <style>
         html {
             scroll-behavior: smooth;
@@ -976,6 +983,7 @@
         // --- Tabs ---
         function switchTab(tab) {
             appState.activeTab = tab;
+            window.ClipboardStore?.trackGA?.('clipboard_tab_switch', { tab });
             const tabBoards = document.getElementById('tab-boards');
             const tabHistory = document.getElementById('tab-history');
             const viewBoards = document.getElementById('view-boards');
@@ -1170,6 +1178,12 @@
 
         function openBoard(boardId) {
             appState.activeBoardId = boardId;
+            const b = appState.boards.find(x => x.id === boardId);
+            window.ClipboardStore?.trackGA?.('clipboard_board_open', {
+                board_id: boardId,
+                board_name: b?.name || '',
+                is_default: Boolean(b?.is_default)
+            });
             renderBoardDetailView(boardId);
         }
 
@@ -1422,6 +1436,11 @@
         function openClipInEpGrid(clip) {
             const url = buildEpGridUrl(clip);
             if (!url) return;
+            window.ClipboardStore?.trackGA?.('clipboard_open_in_ep_grid', {
+                clip_id: clip.id,
+                anime_slug: clip.slug || '',
+                episode: clip.episode ?? ''
+            });
             window.open(url, '_blank', 'noopener');
         }
 
@@ -1622,13 +1641,19 @@
         }
 
         async function deleteHistoryRow(id) {
+            const entry = appState.history.find(h => h.id === id);
             await window.ClipboardStore.deleteHistoryItem(id);
+            window.ClipboardStore?.trackGA?.('clipboard_history_item_delete', {
+                clip_id: entry?.clip_id || ''
+            });
             renderHistoryView();
         }
 
         async function confirmClearHistory() {
             if (!confirm('Clear all download history?')) return;
+            const count = appState.history.length;
             await window.ClipboardStore.clearHistory();
+            window.ClipboardStore?.trackGA?.('clipboard_history_clear', { count });
             renderHistoryView();
         }
 
@@ -2354,6 +2379,12 @@
             prevBtn.disabled = appState.modalIdx <= 0;
             nextBtn.disabled = appState.modalIdx >= appState.modalClips.length - 1;
             updateActiveSliderThumb();
+            window.ClipboardStore?.trackGA?.('clipboard_clip_preview', {
+                clip_id: clip.id,
+                anime_slug: clip.slug || '',
+                episode: clip.episode ?? '',
+                source_tab: appState.activeTab
+            });
 
             // Bookmark & Cover state
             const bmBtn = document.getElementById('modal-bookmark-btn');
@@ -2394,6 +2425,13 @@
                     window.ClipboardStore.logDownload(clip.id, clip.slug).catch(() => {});
                     const isDual = appState.currentAudioMode === 'dual';
                     const audioChoice = isDual ? (appState.selectedDownloadAudio || 'sub') : 'single';
+                    window.ClipboardStore?.trackGA?.('clipboard_clip_download', {
+                        clip_id: clip.id,
+                        anime_slug: clip.slug || '',
+                        episode: clip.episode ?? '',
+                        quality: suffix === 'HQ' ? 'hq' : 'fast',
+                        audio: audioChoice
+                    });
                     const dlName = isDual
                         ? `aniclips.site-${baseFileName}_${suffix}_${audioChoice === 'dub' ? 'Dub' : 'Sub'}.mp4`
                         : `aniclips.site-${baseFileName}_${suffix}.mp4`;
@@ -2714,6 +2752,14 @@
                 renderPlayerStatsTable();
                 pop.classList.remove('hidden');
                 btn?.setAttribute('aria-expanded', 'true');
+                const clip = appState.modalClips[appState.modalIdx];
+                if (clip) {
+                    window.ClipboardStore?.trackGA?.('clip_info_open', {
+                        clip_id: clip.id,
+                        anime_slug: clip.slug || '',
+                        episode: clip.episode ?? ''
+                    });
+                }
             } else {
                 closePlayerStats();
             }
@@ -2800,6 +2846,12 @@
                 }, 150);
 
                 // Brief visual flash inside video stage + checkmark on camera icon
+                window.ClipboardStore?.trackGA?.('clip_screenshot', {
+                    clip_id: clip.id,
+                    anime_slug: clip.slug || '',
+                    episode: clip.episode ?? '',
+                    is_hq: isHqCapture
+                });
                 const stage = document.getElementById('video-stage');
                 if (stage) {
                     const flash = document.createElement('div');
@@ -2822,6 +2874,31 @@
                 if (btn) btn.disabled = false;
             }
         }
+
+        // Active foreground usage time tracker for GA4 (mirrors anime.html)
+        let activeTimeStart = document.visibilityState === 'visible' ? Date.now() : null;
+        let accumulatedActiveMs = 0;
+
+        function flushClipboardEngagementTimeToGA() {
+            if (activeTimeStart !== null) {
+                accumulatedActiveMs += Date.now() - activeTimeStart;
+                activeTimeStart = null;
+            }
+            const seconds = Math.round(accumulatedActiveMs / 1000);
+            if (seconds >= 3) {
+                window.ClipboardStore?.trackGA?.('clipboard_engagement_time', { active_seconds: seconds });
+                accumulatedActiveMs = 0;
+            }
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') {
+                flushClipboardEngagementTimeToGA();
+            } else if (document.visibilityState === 'visible') {
+                activeTimeStart = Date.now();
+            }
+        });
+        window.addEventListener('pagehide', flushClipboardEngagementTimeToGA);
 
         // Init (supports #boards and #history hashes from mobile bottom nav)
         function initFromHash() {

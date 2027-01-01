@@ -22,6 +22,23 @@
     const episodeAudioCache = new Map(); // "slug:ep" -> formatted audio label string
     const DEFAULT_API_URL = 'https://api.aniclips.site/api';
 
+    function getSourcePage() {
+        const p = (window.location.pathname || '').toLowerCase();
+        if (p.includes('my-clipboard')) return 'my-clipboard';
+        if (p.includes('anime')) return 'anime';
+        return p.replace(/^\/|\.html$/g, '') || 'home';
+    }
+
+    function trackGA(eventName, params = {}) {
+        if (typeof window.gtag !== 'function') return;
+        try {
+            window.gtag('event', eventName, {
+                source_page: getSourcePage(),
+                ...params
+            });
+        } catch (_) {}
+    }
+
     // --- IndexedDB Init ---
 
     function openDB() {
@@ -160,6 +177,7 @@
         const tx = db.transaction('boards', 'readwrite');
         tx.objectStore('boards').add(board);
         await txDone(tx);
+        trackGA('clipboard_board_create', { board_id: board.id, board_name: board.name });
         return board;
     }
 
@@ -193,6 +211,7 @@
         board.name = clean;
         store.put(board);
         await txDone(tx);
+        trackGA('clipboard_board_rename', { board_id: board.id, board_name: board.name });
         return board;
     }
 
@@ -219,6 +238,7 @@
         }
         boardStore.delete(boardId);
         await txDone(tx);
+        trackGA('clipboard_board_delete', { board_id: boardId });
         return true;
     }
 
@@ -233,6 +253,7 @@
         board.cover_clip_id = clipId || null;
         store.put(board);
         await txDone(tx);
+        trackGA('clipboard_board_cover_set', { board_id: boardId, clip_id: clipId || '' });
         return board;
     }
 
@@ -457,6 +478,11 @@
             added_at: Date.now()
         });
         await txDone(tx);
+        trackGA('clipboard_clip_saved', {
+            clip_id: clipId,
+            anime_slug: String(slug || '').trim(),
+            board_id: boardId
+        });
         return { added: true, alreadyExists: false };
     }
 
@@ -465,6 +491,7 @@
         const tx = db.transaction('board_items', 'readwrite');
         tx.objectStore('board_items').delete([boardId, clipId]);
         await txDone(tx);
+        trackGA('clipboard_clip_removed', { clip_id: clipId, board_id: boardId });
         return { removed: true };
     }
 
@@ -666,6 +693,10 @@
     async function openBoardPicker({ clipId, slug, clipName, thumbSrc, videoSrc, duration, title, subtitle, getThumbForClip, getAudioInfo, apiUrl, onChange } = {}) {
         if (!clipId) return;
         closeBoardPicker();
+        trackGA('clipboard_picker_open', {
+            clip_id: clipId,
+            anime_slug: String(slug || '').trim()
+        });
 
         // Prime session cover cache with the active clip's thumbnail so newly saved boards display it instantly
         if (thumbSrc && typeof thumbSrc === 'string') {
@@ -1374,6 +1405,7 @@
         clearHistory,
         resolveClips,
         formatAudioTracksLabel,
+        trackGA,
         openBoardPicker,
         closeBoardPicker
     };

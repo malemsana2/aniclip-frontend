@@ -3791,6 +3791,15 @@
                 renderPlayerStatsTable();
                 pop.classList.remove('hidden');
                 btn?.setAttribute('aria-expanded', 'true');
+                const clip = getActivePlayerClipObj();
+                const epObj = state.episodesList.find(e => e.id == activeCtx.epId);
+                if (clip) {
+                    trackGA('clip_info_open', {
+                        clip_id: clip.id,
+                        episode: epObj ? epObj.number : '',
+                        source_page: 'anime'
+                    });
+                }
             } else {
                 closePlayerStats();
             }
@@ -3878,6 +3887,12 @@
                 }, 150);
 
                 // Brief visual flash inside video stage + checkmark on camera icon
+                trackGA('clip_screenshot', {
+                    clip_id: clip.id,
+                    episode: epNum,
+                    is_hq: isHqCapture,
+                    source_page: 'anime'
+                });
                 const stage = document.getElementById('video-stage');
                 if (stage) {
                     const flash = document.createElement('div');
