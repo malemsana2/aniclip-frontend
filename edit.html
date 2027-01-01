@@ -213,31 +213,69 @@
 
                 <!-- Background Featured Poster / Hero Image -->
                 <div class="mt-2 bg-slate-950/60 border border-white/5 rounded-xl p-4">
-                    <div class="flex items-center justify-between mb-2">
-                        <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
-                            <span class="material-symbols-rounded text-sm text-purple-400">wallpaper</span>
-                            Background Featured Image (16:9)
-                        </label>
-                        <div class="flex items-center gap-3">
-                            <label class="text-[9px] font-black text-purple-400 hover:text-purple-300 uppercase cursor-pointer flex items-center gap-1">
-                                <span class="material-symbols-rounded text-[13px]">cloud_upload</span> Upload
-                                <input type="file" accept="image/*" class="hidden" onchange="if (this.files[0]) uploadEditImage(this.files[0], 'bg'); this.value='';">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2">
+                            <label class="text-[10px] font-black text-slate-300 uppercase tracking-widest flex items-center gap-1.5">
+                                <span class="material-symbols-rounded text-sm text-purple-400">wallpaper</span>
+                                Background Featured Image (16:9)
                             </label>
-                            <button type="button" onclick="clearBgPreview()" class="text-[9px] font-bold text-slate-500 hover:text-red-400 uppercase">Clear</button>
+                            <span id="bg-unsaved-badge"
+                                class="hidden text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                                Unsaved
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="searchBgOnGoogle()"
+                                title="Search Google Images for [anime name] desktop art"
+                                class="px-2.5 py-1 rounded-md bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/20 text-blue-300 hover:text-blue-200 text-[9px] font-black uppercase tracking-widest flex items-center gap-1 transition-colors">
+                                <span class="material-symbols-rounded text-[13px]">search</span> Look on Google
+                            </button>
+                            <button type="button" onclick="openBgUploadModal()"
+                                class="px-2.5 py-1 rounded-md bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/30 text-purple-300 hover:text-purple-200 text-[9px] font-black uppercase tracking-widest flex items-center gap-1 transition-colors">
+                                <span class="material-symbols-rounded text-[13px]">cloud_upload</span> Upload
+                            </button>
+                            <button type="button" id="bg-clear-btn" onclick="clearBgPreview()"
+                                class="hidden px-2.5 py-1 rounded-md bg-slate-800/70 hover:bg-red-500/15 border border-white/5 hover:border-red-500/30 text-slate-400 hover:text-red-300 text-[9px] font-black uppercase tracking-widest flex items-center gap-1 transition-colors">
+                                <span class="material-symbols-rounded text-[13px]">delete</span> Clear
+                            </button>
                         </div>
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
-                        <div class="aspect-video rounded-lg bg-black border border-white/10 overflow-hidden flex items-center justify-center">
-                            <img id="bg-preview" src="" class="w-full h-full object-cover hidden"
-                                onload="this.classList.remove('hidden'); document.getElementById('bg-placeholder').classList.add('hidden');"
-                                onerror="this.classList.add('hidden'); document.getElementById('bg-placeholder').classList.remove('hidden');">
-                            <span id="bg-placeholder" class="text-[9px] font-bold uppercase tracking-widest text-slate-600">No Background</span>
+                        <div id="bg-thumb-trigger" role="button" tabindex="0"
+                            onclick="openBgUploadModal()"
+                            onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openBgUploadModal(); }"
+                            title="Click to upload, drag & drop, or paste a background image"
+                            class="relative group aspect-video rounded-lg bg-black border border-white/10 hover:border-purple-500/60 overflow-hidden flex items-center justify-center cursor-pointer transition-all focus:outline-none focus:ring-2 focus:ring-purple-500/50">
+                            <img id="bg-preview" src="" class="w-full h-full object-cover hidden transition-transform duration-300 group-hover:scale-105"
+                                onload="handleBgPreviewLoaded(this)"
+                                onerror="handleBgPreviewError(this)">
+                            <div id="bg-placeholder" class="flex flex-col items-center gap-1.5 text-slate-500 group-hover:text-purple-300 transition-colors">
+                                <span class="material-symbols-rounded text-2xl">add_photo_alternate</span>
+                                <span class="text-[9px] font-black uppercase tracking-widest">Click to Upload</span>
+                                <span class="text-[8px] text-slate-600 uppercase tracking-wider">Drop • Paste • URL</span>
+                            </div>
+                            <span id="bg-dims-badge"
+                                class="hidden absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded bg-black/75 backdrop-blur-sm border border-white/10 text-[8px] font-mono font-bold text-slate-200 pointer-events-none">
+                            </span>
+                            <div class="absolute inset-0 bg-slate-950/70 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-1 text-white pointer-events-none">
+                                <span class="material-symbols-rounded text-xl text-purple-300">cloud_upload</span>
+                                <span id="bg-hover-label" class="text-[9px] font-black uppercase tracking-widest">Upload Image</span>
+                            </div>
                         </div>
-                        <div class="md:col-span-2">
-                            <input type="url" id="anime-background" oninput="updateBgPreview()"
-                                placeholder="Paste direct image link (e.g. https://i.ibb.co/...)"
-                                class="input-dark font-mono text-xs">
-                            <p class="text-[9px] text-slate-500 mt-1.5">Used as the hero background when featured (can be set even before featuring).</p>
+                        <div class="md:col-span-2 flex flex-col gap-2">
+                            <div class="flex gap-2">
+                                <input type="url" id="anime-background" oninput="updateBgPreview(true)"
+                                    placeholder="Direct image URL (or click thumbnail to upload / fetch via pipeline)"
+                                    class="input-dark font-mono text-xs flex-1">
+                                <a id="bg-open-link" href="#" target="_blank" rel="noopener noreferrer"
+                                    title="Open full image in new tab"
+                                    class="hidden shrink-0 w-9 h-9 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-slate-600 text-slate-400 hover:text-white flex items-center justify-center transition-colors">
+                                    <span class="material-symbols-rounded text-base">open_in_new</span>
+                                </a>
+                            </div>
+                            <p class="text-[10px] text-slate-500 leading-relaxed">
+                                Click the thumbnail to drag &amp; drop a file, paste an image (<kbd class="px-1 py-0.5 bg-slate-800 border border-white/5 rounded text-slate-300 font-mono text-[9px]">Ctrl+V</kbd>), or fetch any URL through our WebP pipeline. Ideal ratio: <span class="text-slate-400 font-medium">16:9 landscape</span>.
+                            </p>
                         </div>
                     </div>
                 </div>
@@ -367,6 +405,101 @@
                 Inspector</button>
         </div>
     </aside>
+
+    <!-- BACKGROUND IMAGE UPLOAD MODAL -->
+    <div id="bg-upload-modal"
+        role="dialog" aria-modal="true" aria-labelledby="bg-upload-modal-title"
+        class="fixed inset-0 z-[120] hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm opacity-0 transition-opacity duration-200"
+        onclick="if (event.target === this) closeBgUploadModal()">
+        <div id="bg-upload-panel"
+            class="w-full max-w-lg bg-slate-900 border border-white/10 rounded-2xl shadow-2xl overflow-hidden scale-95 transition-transform duration-200">
+            <!-- Header -->
+            <div class="px-5 py-4 border-b border-white/5 flex items-center justify-between bg-slate-950/40">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-purple-500/15 border border-purple-500/25 flex items-center justify-center">
+                        <span class="material-symbols-rounded text-purple-400 text-lg">wallpaper</span>
+                    </div>
+                    <div>
+                        <h3 id="bg-upload-modal-title" class="text-xs font-black uppercase tracking-widest text-white">Background Image</h3>
+                        <p class="text-[10px] text-slate-500">Auto-compressed to WebP &amp; uploaded to ImgBB</p>
+                    </div>
+                </div>
+                <button type="button" id="bg-close-btn" onclick="closeBgUploadModal()"
+                    class="w-8 h-8 rounded-full hover:bg-white/5 flex items-center justify-center text-slate-400 hover:text-white transition-colors disabled:opacity-40"
+                    aria-label="Close modal">
+                    <span class="material-symbols-rounded text-lg">close</span>
+                </button>
+            </div>
+
+            <!-- Body -->
+            <div class="p-5 space-y-4">
+                <!-- Drag & Drop / Browse Zone with live preview -->
+                <div id="bg-dropzone"
+                    role="button" tabindex="0"
+                    onclick="document.getElementById('bg-file-input').click()"
+                    onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); document.getElementById('bg-file-input').click(); }"
+                    class="relative rounded-xl border-2 border-dashed border-slate-700 hover:border-purple-500/70 bg-slate-950/60 hover:bg-purple-500/5 overflow-hidden flex flex-col items-center justify-center text-center cursor-pointer transition-all min-h-[180px]">
+                    <input id="bg-file-input" type="file" accept="image/*" class="hidden"
+                        onchange="handleBgFileSelected(this.files[0]); this.value='';">
+
+                    <!-- Preview layer (shown while uploading or when current bg exists) -->
+                    <img id="bg-modal-preview" src="" alt=""
+                        class="hidden absolute inset-0 w-full h-full object-cover opacity-35 transition-opacity duration-200 pointer-events-none">
+
+                    <!-- Default prompt -->
+                    <div id="bg-dropzone-prompt" class="relative z-10 p-6 flex flex-col items-center">
+                        <div class="w-12 h-12 rounded-full bg-purple-500/15 border border-purple-500/25 flex items-center justify-center mb-3 backdrop-blur-sm">
+                            <span class="material-symbols-rounded text-purple-300 text-2xl">cloud_upload</span>
+                        </div>
+                        <p class="text-xs font-bold text-white drop-shadow">Drag &amp; drop an image here, or <span class="text-purple-300 underline underline-offset-2">browse</span></p>
+                        <p class="text-[10px] text-slate-400 mt-1.5">PNG, JPG, WebP, GIF • or press <kbd class="px-1.5 py-0.5 bg-slate-800/90 border border-white/10 rounded text-slate-200 font-mono text-[9px]">Ctrl+V</kbd> anywhere</p>
+                    </div>
+
+                    <!-- Busy overlay -->
+                    <div id="bg-dropzone-busy" class="hidden absolute inset-0 z-20 bg-slate-950/70 backdrop-blur-[2px] flex flex-col items-center justify-center gap-2 pointer-events-none">
+                        <span class="material-symbols-rounded text-3xl text-purple-400 animate-spin">progress_activity</span>
+                        <span id="bg-dropzone-busy-label" class="text-[10px] font-black uppercase tracking-widest text-purple-200">Processing...</span>
+                    </div>
+                </div>
+
+                <!-- Clipboard & Google Search Actions -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <button type="button" id="bg-paste-btn" onclick="pasteBgFromClipboard()"
+                        class="w-full py-2.5 px-3 rounded-lg bg-slate-800/80 hover:bg-slate-800 border border-white/5 hover:border-purple-500/30 text-slate-200 text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-1.5 transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+                        <span class="material-symbols-rounded text-sm text-purple-400">content_paste</span>
+                        Paste Image
+                    </button>
+                    <button type="button" id="bg-google-btn" onclick="searchBgOnGoogle()"
+                        class="w-full py-2.5 px-3 rounded-lg bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/20 hover:border-blue-400/40 text-blue-300 hover:text-blue-200 text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-1.5 transition-all">
+                        <span class="material-symbols-rounded text-sm text-blue-400">search</span>
+                        Look on Google
+                    </button>
+                </div>
+
+                <!-- Divider -->
+                <div class="flex items-center gap-3">
+                    <div class="flex-1 h-px bg-white/5"></div>
+                    <span class="text-[9px] font-black uppercase tracking-widest text-slate-500">or fetch from URL</span>
+                    <div class="flex-1 h-px bg-white/5"></div>
+                </div>
+
+                <!-- URL Fetch & Upload -->
+                <form onsubmit="event.preventDefault(); fetchAndUploadBgUrl();" class="flex gap-2">
+                    <input type="url" id="bg-url-input"
+                        placeholder="https://example.com/image.jpg"
+                        class="input-dark font-mono text-xs flex-1 disabled:opacity-50">
+                    <button type="submit" id="bg-url-submit"
+                        class="px-4 py-2 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-[10px] font-black uppercase tracking-widest whitespace-nowrap transition-colors flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed">
+                        <span class="material-symbols-rounded text-sm">download</span>
+                        Fetch &amp; Upload
+                    </button>
+                </form>
+
+                <!-- Status / Error Feedback -->
+                <div id="bg-modal-status" class="hidden rounded-lg px-3.5 py-2.5 text-[11px] font-medium flex items-start gap-2"></div>
+            </div>
+        </div>
+    </div>
 
     <script>
         const API_URL = 'https://api.aniclips.site/api';
@@ -990,6 +1123,7 @@
                     body: JSON.stringify(payload)
                 });
                 if (res.ok) {
+                    document.getElementById('bg-unsaved-badge')?.classList.add('hidden');
                     status.innerText = "All Changes Saved";
                     setTimeout(() => status.style.opacity = "0", 3000);
                 }
@@ -1277,22 +1411,78 @@
             document.getElementById('poster-preview').src = document.getElementById('anime-poster').value;
         }
 
-        function updateBgPreview() {
+        function setBgUnsaved(dirty) {
+            const badge = document.getElementById('bg-unsaved-badge');
+            if (!badge) return;
+            badge.classList.toggle('hidden', !dirty);
+        }
+
+        function handleBgPreviewLoaded(img) {
+            img.classList.remove('hidden');
+            document.getElementById('bg-placeholder')?.classList.add('hidden');
+            const hoverLabel = document.getElementById('bg-hover-label');
+            if (hoverLabel) hoverLabel.innerText = 'Replace Image';
+            const dimsBadge = document.getElementById('bg-dims-badge');
+            if (dimsBadge && img.naturalWidth && img.naturalHeight) {
+                const ratio = img.naturalWidth / img.naturalHeight;
+                const isNarrow = ratio < 1.35;
+                dimsBadge.innerText = `${img.naturalWidth}×${img.naturalHeight}${isNarrow ? ' • Not 16:9' : ''}`;
+                dimsBadge.className = isNarrow
+                    ? 'absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded bg-amber-950/90 backdrop-blur-sm border border-amber-500/40 text-[8px] font-mono font-bold text-amber-200 pointer-events-none'
+                    : 'absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded bg-black/75 backdrop-blur-sm border border-white/10 text-[8px] font-mono font-bold text-slate-200 pointer-events-none';
+                dimsBadge.classList.remove('hidden');
+            }
+        }
+
+        function handleBgPreviewError(img) {
+            img.classList.add('hidden');
+            document.getElementById('bg-placeholder')?.classList.remove('hidden');
+            document.getElementById('bg-dims-badge')?.classList.add('hidden');
+            const hoverLabel = document.getElementById('bg-hover-label');
+            if (hoverLabel) hoverLabel.innerText = 'Upload Image';
+        }
+
+        function updateBgPreview(markDirty = false) {
             const url = document.getElementById('anime-background').value.trim();
             const img = document.getElementById('bg-preview');
             const placeholder = document.getElementById('bg-placeholder');
+            const clearBtn = document.getElementById('bg-clear-btn');
+            const openLink = document.getElementById('bg-open-link');
+            const dimsBadge = document.getElementById('bg-dims-badge');
+            const hoverLabel = document.getElementById('bg-hover-label');
+
+            if (markDirty) setBgUnsaved(true);
+
             if (!url) {
                 img.classList.add('hidden');
                 img.removeAttribute('src');
                 placeholder.classList.remove('hidden');
+                clearBtn?.classList.add('hidden');
+                openLink?.classList.add('hidden');
+                dimsBadge?.classList.add('hidden');
+                if (hoverLabel) hoverLabel.innerText = 'Upload Image';
                 return;
+            }
+            clearBtn?.classList.remove('hidden');
+            if (openLink) {
+                openLink.href = url;
+                openLink.classList.remove('hidden');
             }
             img.src = url;
         }
 
         function clearBgPreview() {
             document.getElementById('anime-background').value = '';
-            updateBgPreview();
+            updateBgPreview(true);
+        }
+
+        function searchBgOnGoogle() {
+            const title = (document.getElementById('anime-title')?.value || '').trim();
+            const slugVal = (document.getElementById('anime-slug')?.value || '').trim();
+            const animeName = title || slugVal || 'anime';
+            const query = `${animeName} desktop art`;
+            const url = `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(query)}`;
+            window.open(url, '_blank', 'noopener,noreferrer');
         }
 
         async function uploadEditImage(file, type) {
@@ -1322,10 +1512,316 @@
                     updateBgPreview();
                 }
                 status.innerText = `Uploaded WebP (${Math.round((data.size || 0) / 1024)} KB) — click Save Changes`;
+                return data;
             } catch (e) {
                 status.innerText = `Upload Failed: ${e.message}`;
+                throw e;
             }
         }
+
+        // --- BACKGROUND IMAGE UPLOAD MODAL ---
+        let isUploadingBg = false;
+        let bgModalTempPreviewUrl = null;
+
+        function setBgModalPreview(src) {
+            const img = document.getElementById('bg-modal-preview');
+            if (!img) return;
+            if (bgModalTempPreviewUrl && src !== bgModalTempPreviewUrl) {
+                URL.revokeObjectURL(bgModalTempPreviewUrl);
+                bgModalTempPreviewUrl = null;
+            }
+            if (!src) {
+                img.classList.add('hidden');
+                img.removeAttribute('src');
+                return;
+            }
+            img.src = src;
+            img.classList.remove('hidden');
+        }
+
+        function setBgModalStatus(message, kind = 'loading') {
+            const el = document.getElementById('bg-modal-status');
+            if (!el) return;
+            if (!message) {
+                el.classList.add('hidden');
+                el.innerHTML = '';
+                return;
+            }
+            const styles = {
+                loading: 'bg-purple-500/10 border border-purple-500/30 text-purple-200',
+                success: 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-200',
+                error: 'bg-red-500/10 border border-red-500/30 text-red-200'
+            };
+            const icons = {
+                loading: '<span class="material-symbols-rounded text-base animate-spin shrink-0">progress_activity</span>',
+                success: '<span class="material-symbols-rounded text-base shrink-0">check_circle</span>',
+                error: '<span class="material-symbols-rounded text-base shrink-0">error</span>'
+            };
+            el.className = `rounded-lg px-3.5 py-2.5 text-[11px] font-medium flex items-start gap-2 ${styles[kind] || styles.loading}`;
+            el.innerHTML = `${icons[kind] || ''}<span class="leading-snug">${escapeTagHtml(message)}</span>`;
+            el.classList.remove('hidden');
+        }
+
+        function setBgModalBusy(busy, label = 'Processing...') {
+            isUploadingBg = busy;
+            const controls = ['bg-url-submit', 'bg-url-input', 'bg-paste-btn', 'bg-close-btn'];
+            controls.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.disabled = busy;
+            });
+            const dz = document.getElementById('bg-dropzone');
+            const busyOverlay = document.getElementById('bg-dropzone-busy');
+            const busyLabel = document.getElementById('bg-dropzone-busy-label');
+            const prompt = document.getElementById('bg-dropzone-prompt');
+            if (dz) dz.classList.toggle('pointer-events-none', busy);
+            if (busyOverlay) busyOverlay.classList.toggle('hidden', !busy);
+            if (busyLabel) busyLabel.innerText = label;
+            if (prompt) prompt.classList.toggle('opacity-0', busy);
+        }
+
+        function openBgUploadModal() {
+            const modal = document.getElementById('bg-upload-modal');
+            const panel = document.getElementById('bg-upload-panel');
+            if (!modal) return;
+            setBgModalStatus('');
+            setBgModalBusy(false);
+            document.getElementById('bg-url-input').value = '';
+            const currentUrl = document.getElementById('anime-background')?.value.trim();
+            setBgModalPreview(currentUrl || '');
+            document.body.classList.add('overflow-hidden');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            requestAnimationFrame(() => {
+                modal.classList.remove('opacity-0');
+                panel?.classList.remove('scale-95');
+            });
+        }
+
+        function closeBgUploadModal() {
+            if (isUploadingBg) return;
+            const modal = document.getElementById('bg-upload-modal');
+            const panel = document.getElementById('bg-upload-panel');
+            if (!modal || modal.classList.contains('hidden')) return;
+            modal.classList.add('opacity-0');
+            panel?.classList.add('scale-95');
+            document.body.classList.remove('overflow-hidden');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                setBgModalPreview('');
+                document.getElementById('bg-thumb-trigger')?.focus();
+            }, 180);
+        }
+
+        async function processBgImageBlob(blob, label = 'Uploading') {
+            if (isUploadingBg) return;
+            if (!blob || !blob.type.startsWith('image/')) {
+                setBgModalStatus('Please provide a valid image file (PNG, JPG, WebP, GIF).', 'error');
+                return;
+            }
+            const tempUrl = URL.createObjectURL(blob);
+            bgModalTempPreviewUrl = tempUrl;
+            setBgModalPreview(tempUrl);
+            setBgModalBusy(true, 'Compressing & Uploading...');
+            setBgModalStatus(`${label} — compressing & uploading to ImgBB...`, 'loading');
+            try {
+                const data = await uploadEditImage(blob, 'bg');
+                setBgUnsaved(true);
+                setBgModalBusy(false);
+                setBgModalPreview(data.url);
+                setBgModalStatus(`Uploaded WebP (${Math.round((data.size || 0) / 1024)} KB)! Remember to click Save Metadata.`, 'success');
+                setTimeout(() => closeBgUploadModal(), 700);
+            } catch (e) {
+                setBgModalBusy(false);
+                setBgModalPreview(document.getElementById('anime-background')?.value.trim() || '');
+                setBgModalStatus(`Upload failed: ${e.message}`, 'error');
+            }
+        }
+
+        function handleBgFileSelected(file) {
+            if (!file) return;
+            processBgImageBlob(file, 'Reading file');
+        }
+
+        async function fetchAndUploadBgUrl(urlOverride) {
+            if (isUploadingBg) return;
+            const input = document.getElementById('bg-url-input');
+            const rawUrl = (urlOverride !== undefined ? urlOverride : input.value).trim();
+            if (!rawUrl) {
+                setBgModalStatus('Paste an image URL first.', 'error');
+                input?.focus();
+                return;
+            }
+            if (!/^https?:\/\/|^data:image\//i.test(rawUrl)) {
+                setBgModalStatus('URL must start with https:// or http:// (or be a data:image URL).', 'error');
+                return;
+            }
+            setBgModalBusy(true, 'Fetching Image...');
+            setBgModalStatus('Fetching image from URL...', 'loading');
+            try {
+                const res = await fetch(rawUrl);
+                if (!res.ok) throw new Error(`Server returned HTTP ${res.status}`);
+                const blob = await res.blob();
+                if (!blob.type.startsWith('image/')) {
+                    throw new Error(`URL did not return an image (got ${blob.type || 'unknown content type'}).`);
+                }
+                const tempUrl = URL.createObjectURL(blob);
+                bgModalTempPreviewUrl = tempUrl;
+                setBgModalPreview(tempUrl);
+                setBgModalBusy(true, 'Compressing & Uploading...');
+                setBgModalStatus('Compressing & uploading to ImgBB...', 'loading');
+                const data = await uploadEditImage(blob, 'bg');
+                setBgUnsaved(true);
+                setBgModalBusy(false);
+                setBgModalPreview(data.url);
+                setBgModalStatus(`Fetched & uploaded WebP (${Math.round((data.size || 0) / 1024)} KB)! Remember to click Save Metadata.`, 'success');
+                setTimeout(() => closeBgUploadModal(), 700);
+            } catch (e) {
+                setBgModalBusy(false);
+                setBgModalPreview(document.getElementById('anime-background')?.value.trim() || '');
+                const isNetwork = e instanceof TypeError || /failed to fetch/i.test(e.message);
+                const hint = isNetwork
+                    ? ' Couldn’t fetch image (this site may block cross-origin requests). Right-click → Copy Image and press Ctrl+V here, or download & drop it.'
+                    : ` ${e.message}`;
+                setBgModalStatus(`Fetch failed:${hint}`, 'error');
+            }
+        }
+
+        async function pasteBgFromClipboard() {
+            if (isUploadingBg) return;
+            if (!navigator.clipboard) {
+                setBgModalStatus('Clipboard API unavailable in this browser. Press Ctrl+V instead.', 'error');
+                return;
+            }
+            try {
+                if (navigator.clipboard.read) {
+                    const items = await navigator.clipboard.read();
+                    for (const item of items) {
+                        const imgType = item.types.find(t => t.startsWith('image/'));
+                        if (imgType) {
+                            const blob = await item.getType(imgType);
+                            await processBgImageBlob(blob, 'Reading clipboard image');
+                            return;
+                        }
+                    }
+                }
+                if (navigator.clipboard.readText) {
+                    const text = (await navigator.clipboard.readText()).trim();
+                    if (/^https?:\/\/|^data:image\//i.test(text)) {
+                        document.getElementById('bg-url-input').value = text;
+                        await fetchAndUploadBgUrl(text);
+                        return;
+                    }
+                }
+                setBgModalStatus('No image or image URL found in clipboard.', 'error');
+            } catch (e) {
+                setBgModalStatus('Clipboard access blocked. Click inside this modal and press Ctrl+V instead.', 'error');
+            }
+        }
+
+        // Bind modal drag & drop, paste, and Escape handlers
+        (function setupBgUploadModalEvents() {
+            const modal = document.getElementById('bg-upload-modal');
+            const dropzone = document.getElementById('bg-dropzone');
+            if (!modal || !dropzone) return;
+
+            function handleDropPayload(dt) {
+                if (!dt || isUploadingBg) return;
+                if (dt.files && dt.files.length > 0) {
+                    processBgImageBlob(dt.files[0], 'Reading dropped file');
+                    return;
+                }
+                const droppedUrl = (dt.getData('text/uri-list') || dt.getData('text/plain') || '').trim().split('\n')[0];
+                if (/^https?:\/\/|^data:image\//i.test(droppedUrl)) {
+                    document.getElementById('bg-url-input').value = droppedUrl;
+                    fetchAndUploadBgUrl(droppedUrl);
+                } else {
+                    setBgModalStatus('Could not find an image or image URL in what you dropped.', 'error');
+                }
+            }
+
+            // Intercept drag/drop across the whole modal so missing the dropzone never navigates away
+            ['dragenter', 'dragover'].forEach(evt => {
+                modal.addEventListener(evt, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (!isUploadingBg) {
+                        dropzone.classList.add('border-purple-400', 'bg-purple-500/10');
+                    }
+                });
+            });
+
+            ['dragleave', 'drop'].forEach(evt => {
+                modal.addEventListener(evt, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (evt === 'drop' || e.target === modal) {
+                        dropzone.classList.remove('border-purple-400', 'bg-purple-500/10');
+                    }
+                });
+            });
+
+            modal.addEventListener('drop', (e) => handleDropPayload(e.dataTransfer));
+
+            // Also allow dragging & dropping directly onto the thumbnail preview
+            const thumb = document.getElementById('bg-thumb-trigger');
+            if (thumb) {
+                ['dragenter', 'dragover'].forEach(evt => {
+                    thumb.addEventListener(evt, (e) => {
+                        e.preventDefault();
+                        thumb.classList.add('ring-2', 'ring-purple-500', 'border-purple-400');
+                    });
+                });
+                ['dragleave', 'drop'].forEach(evt => {
+                    thumb.addEventListener(evt, (e) => {
+                        e.preventDefault();
+                        thumb.classList.remove('ring-2', 'ring-purple-500', 'border-purple-400');
+                    });
+                });
+                thumb.addEventListener('drop', (e) => {
+                    const dt = e.dataTransfer;
+                    if (!dt) return;
+                    openBgUploadModal();
+                    handleDropPayload(dt);
+                });
+            }
+
+            // Paste handler when modal is open
+            document.addEventListener('paste', (e) => {
+                if (modal.classList.contains('hidden') || isUploadingBg) return;
+                const cd = e.clipboardData;
+                if (!cd) return;
+
+                // 1) Check for pasted image blob/file
+                const items = Array.from(cd.items || []);
+                const imageItem = items.find(item => item.type && item.type.startsWith('image/'));
+                if (imageItem) {
+                    const file = imageItem.getAsFile();
+                    if (file) {
+                        e.preventDefault();
+                        processBgImageBlob(file, 'Reading pasted image');
+                        return;
+                    }
+                }
+
+                // 2) If pasted outside the URL input, check for pasted image URL
+                if (document.activeElement !== document.getElementById('bg-url-input')) {
+                    const text = (cd.getData('text/plain') || '').trim();
+                    if (/^https?:\/\/|^data:image\//i.test(text)) {
+                        e.preventDefault();
+                        document.getElementById('bg-url-input').value = text;
+                        fetchAndUploadBgUrl(text);
+                    }
+                }
+            });
+
+            // Close on Escape
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+                    closeBgUploadModal();
+                }
+            });
+        })();
 
         function closeDrawer() {
             const player = document.getElementById('drawer-player');
